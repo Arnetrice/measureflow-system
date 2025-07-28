@@ -1,0 +1,226 @@
+/* General Page Styles */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #D3D3D3; /* Light Gray */
+    color: #000;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    min-height: 100vh;
+    overflow-x: hidden; /* Prevent horizontal scrolling */
+}
+
+/* Styling for h1 in the body */
+h1 {
+    color: #B22222; /* Buccaneers Red */
+    text-align: center;
+    font-size: 32px;
+    font-weight: bold;
+    margin-top: 20px;
+}
+
+/* Sidebar Navigation */
+.sidebar {
+    width: 250px;
+    height: 100vh;
+    background-color: #B22222; /* Buccaneers Red */
+    padding-top: 20px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    overflow-y: auto; /* Prevents content overflow */
+}
+
+.sidebar ul {
+    list-style-type: none;
+    padding: 0;
+}
+
+.sidebar ul li {
+    padding: 15px;
+    text-align: center;
+}
+
+.sidebar ul li a {
+    text-decoration: none;
+    color: white;
+    font-size: 18px;
+    display: block;
+    transition: background 0.3s;
+}
+
+.sidebar ul li a:hover {
+    background-color: #8B0000; /* Darker Red */
+}
+
+/* Logo Styling */
+.logo-container {
+    text-align: center;
+    padding: 10px 0;
+}
+
+.logo-container img {
+    width: 80%;
+    max-width: 150px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}
+
+/* Main Content */
+.main-content {
+    margin-left: 250px; /* Ensures content doesn't overlap the sidebar */
+    padding: 20px;
+    text-align: center;
+    width: calc(100% - 250px);
+    min-height: 100vh;
+    overflow-y: auto; /* Allows scrolling without hiding content */
+}
+
+/* Button Container - No Scrollbars */
+.button-container {
+    display: flex;
+    justify-content: space-between; /* Ensures even spacing */
+    gap: 20px;
+    margin-top: 30px;
+    max-width: 90%;
+    margin-left: auto;
+    margin-right: auto;
+    flex-wrap: wrap; /* Allows wrapping only when necessary */
+}
+
+/* Category Buttons - Make Sizes Flexible */
+.category-btn {
+    background-color: #FFF;
+    color: #B22222;
+    border: 3px solid #B22222;
+    padding: 20px;
+    font-size: 24px;
+    font-weight: bold;
+    flex: 1; /* Allows them to shrink if necessary */
+    min-width: 180px; /* Prevents buttons from getting too small */
+    max-width: 250px; /* Limits max size */
+    height: 150px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.3s ease-in-out, transform 0.2s ease-in-out;
+    border-radius: 10px;
+}
+
+/* Hover Effect */
+.category-btn:hover {
+    background-color: #B22222;
+    color: white;
+    transform: scale(1.05);
+}
+
+/* ✅ Style for Slide 3 (Current Jobs) */
+.single-column-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding: 20px;
+}
+
+.jobs-list {
+    width: 80%;
+    background-color: #fff;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.job-entry {
+    font-size: 1.1em;
+    padding: 5px 0;
+    border-bottom: 1px solid #ddd;
+}
+
+
+/* Ensure Single Row (Even on Laptops) */
+@media (max-width: 1200px) {
+    .button-container {
+        max-width: 100%;
+        justify-content: center;
+    }
+
+    .category-btn {
+        font-size: 22px;
+        height: 130px;
+    }
+}
+
+
+
+
+/* For Small Mobile Screens (500px) - Full Width Stack */
+@media (max-width: 500px) {
+    .button-container {
+        flex-direction: column;
+        align-items: center;
+        max-width: 100%;
+    }
+
+    .category-btn {
+        width: 90%;
+        height: 90px;
+        font-size: 18px;
+    }
+}
+
+
+/* For Tablets & small laptops) */
+@media (max-width: 768px) {
+    .button-container {
+        flex-wrap: wrap; /* Allows wrapping only when necessary */
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .category-btn {
+        width: 160px;
+        height: 110px;
+        font-size: 18px;
+    }
+}
+
+/* For Tmedium screens & desktops */
+@media (max-width: 992px) {
+    .button-container {
+        max-width: 95%;
+    }
+
+    .category-btn {
+        font-size: 20px;
+        height: 120px;
+    }
+}
+
+
+/* For full HD screens */
+@media (max-width: 1920px) {
+    .button-container {
+        max-width: 95%;
+    }
+
+    .category-btn {
+        font-size: 20px;
+        height: 120px;
+    }
+}
+
+/* For 4K screens / ultra-wide monitors*/
+@media (max-width: 2400px) {
+    .button-container {
+        max-width: 95%;
+    }
+
+    .category-btn {
+        font-size: 20px;
+        height: 120px;
+    }
+}

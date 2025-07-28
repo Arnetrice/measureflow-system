@@ -1,0 +1,31 @@
+# Database Configuration for STH_ERP
+# Copy this file to .env and update with your actual values
+
+# MySQL Database Settings (for Railway)
+MYSQLUSER=your-mysql-username
+MYSQLPASSWORD=your-mysql-password
+MYSQLHOST=your-mysql-host.railway.app
+MYSQLPORT=3306
+MYSQLDATABASE=your-database-name
+
+# Email Configuration (if using email features)
+SMTP_SERVER=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USERNAME=your-email@gmail.com
+SMTP_PASSWORD=your-app-password
+
+# Email Group Settings
+ADMIN_EMAIL=arnetrice@sthwindows.com
+SUPERVISOR_EMAILS=arnetrice.smith@yahoo.com,info@sthwindows.com
+
+# Application Settings
+DEBUG=True
+ENVIRONMENT=development
+
+# Local Development Settings (if needed)
+# Uncomment these for local MySQL development
+# MYSQLUSER=root
+# MYSQLPASSWORD=your-local-password
+# MYSQLHOST=localhost
+# MYSQLPORT=3306
+# MYSQLDATABASE=STH_ERP 

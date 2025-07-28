@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STH Windows - Initial Measure Sheet</title>
+    <link rel="stylesheet" href="/static/css/final_measure_styles.css">
+    <style>
+        /* Additional styles for initial measure interface */
+        .form-section {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .form-section h3 {
+            color: #8B0000;
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+            border-bottom: 2px solid #8B0000;
+            padding-bottom: 8px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #333;
+        }
+        
+        .form-group input, .form-group select, .form-group textarea {
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #8B0000;
+            box-shadow: 0 0 0 2px rgba(139, 0, 0, 0.1);
+        }
+        
+        .line-item {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 16px;
+            position: relative;
+        }
+        
+        .line-item-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .line-item-number {
+            background: #8B0000;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        
+        .remove-line-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .remove-line-btn:hover {
+            background: #c82333;
+        }
+        
+        .add-line-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            margin: 16px 0;
+            transition: background-color 0.3s;
+        }
+        
+        .add-line-btn:hover {
+            background: #218838;
+        }
+        
+        .review-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .review-table th {
+            background: #8B0000;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .review-table td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .review-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin-top: 32px;
+            padding: 24px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .btn {
+            padding: 12px 32px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 16px;
+        }
+        
+        .btn-primary {
+            background: #8B0000;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #6B0000;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+        
+        .status-badge {
+            background: #ffc107;
+            color: #212529;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+        
+        .empty-state p {
+            margin: 8px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo-placeholder">STH WINDOWS & DOORS</div>
+                    <div class="tagline">Quality Windows & Doors</div>
+                </div>
+                <div class="header-info">
+                    <h1>Initial Measure Sheet</h1>
+                    <p class="subtitle">Create a new measure sheet for customer installation</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="navigation">
+            <a href="/final-measure" class="nav-link">📏 Final Measure Sheet</a>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <form id="initialMeasureForm">
+                <!-- Customer Information Section -->
+                <section class="form-section">
+                    <h3>👤 Customer Information</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="firstName">First Name *</label>
+                            <input type="text" id="firstName" name="firstName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="lastName">Last Name *</label>
+                            <input type="text" id="lastName" name="lastName" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="email">Email *</label>
+                            <input type="email" id="email" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone *</label>
+                            <input type="tel" id="phone" name="phone" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="address">Address *</label>
+                            <input type="text" id="address" name="address" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="city">City *</label>
+                            <input type="text" id="city" name="city" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="state">State *</label>
+                            <select id="state" name="state" required>
+                                <option value="">Select State</option>
+                                <option value="FL" selected>Florida</option>
+                                <option value="TX">Texas</option>
+                                <option value="OK">Oklahoma</option>
+                                <option value="AR">Arkansas</option>
+                                <option value="LA">Louisiana</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="zip">ZIP Code *</label>
+                            <input type="text" id="zip" name="zip" required>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Sheet Metadata Section -->
+                <section class="form-section">
+                    <h3>📋 Sheet Metadata</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="createdBy">Created By *</label>
+                            <input type="text" id="createdBy" name="createdBy" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="createdDate">Date</label>
+                            <input type="date" id="createdDate" name="createdDate" value="">
+                        </div>
+                        <div class="form-group">
+                            <label for="status">Status</label>
+                            <input type="text" id="status" name="status" value="Draft" readonly>
+                        </div>
+                    </div>
+                    
+                    <!-- Project Specifications -->
+                    <h4 style="color: #8B0000; margin: 24px 0 16px 0; border-bottom: 1px solid #ddd; padding-bottom: 8px;">Project Specifications</h4>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="glassType">Glass Type *</label>
+                            <select id="glassType" name="glassType" required>
+                                <option value="">Select Glass Type</option>
+                                <option value="Impact">Impact</option>
+                                <option value="Non Impact">Non Impact</option>
+                                <option value="Mixed">Mixed</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="frameColor">Frame Color *</label>
+                            <select id="frameColor" name="frameColor" required>
+                                <option value="">Select Frame Color</option>
+                                <option value="White">White</option>
+                                <option value="Tan">Tan</option>
+                                <option value="Bronze">Bronze</option>
+                                <option value="Black">Black</option>
+                                <option value="Mixed">Mixed</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="glassColor">Glass Color *</label>
+                            <select id="glassColor" name="glassColor" required>
+                                <option value="">Select Glass Color</option>
+                                <option value="Clear">Clear</option>
+                                <option value="Turtle">Turtle</option>
+                                <option value="N/A">N/A</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="frameType">Frame Type *</label>
+                            <select id="frameType" name="frameType" required>
+                                <option value="">Select Frame Type</option>
+                                <option value="Vinyl">Vinyl</option>
+                                <option value="Aluminum">Aluminum</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="liftScaffold">Lift/Scaffold Required *</label>
+                            <select id="liftScaffold" name="liftScaffold" required>
+                                <option value="">Select Option</option>
+                                <option value="Yes">Yes</option>
+                                <option value="No">No</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="poolScreen">Pool Screen *</label>
+                            <select id="poolScreen" name="poolScreen" required>
+                                <option value="">Select Option</option>
+                                <option value="Yes">Yes</option>
+                                <option value="No">No</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="roofAccess">Roof Access *</label>
+                            <select id="roofAccess" name="roofAccess" required>
+                                <option value="">Select Option</option>
+                                <option value="Yes">Yes</option>
+                                <option value="No">No</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="finance">Finance *</label>
+                            <select id="finance" name="finance" required>
+                                <option value="">Select Option</option>
+                                <option value="Cash">Cash</option>
+                                <option value="Financed">Financed</option>
+                                <option value="Insurance">Insurance</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="manufacturers">Manufacturers</label>
+                            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px;">
+                                <label style="display: flex; align-items: center; gap: 4px; font-size: 14px;">
+                                    <input type="checkbox" name="manufacturers" value="Aldora"> Aldora
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 4px; font-size: 14px;">
+                                    <input type="checkbox" name="manufacturers" value="BHI"> BHI
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 4px; font-size: 14px;">
+                                    <input type="checkbox" name="manufacturers" value="CWS"> CWS
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 4px; font-size: 14px;">
+                                    <input type="checkbox" name="manufacturers" value="Euro Wall"> Euro Wall
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 4px; font-size: 14px;">
+                                    <input type="checkbox" name="manufacturers" value="Florida Made"> Florida Made
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 4px; font-size: 14px;">
+                                    <input type="checkbox" name="manufacturers" value="PGT"> PGT
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 4px; font-size: 14px;">
+                                    <input type="checkbox" name="manufacturers" value="Provia"> Provia
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 4px; font-size: 14px;">
+                                    <input type="checkbox" name="manufacturers" value="Therma Tru"> Therma Tru
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 4px; font-size: 14px;">
+                                    <input type="checkbox" name="manufacturers" value="Other"> Other
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="notes">General Notes</label>
+                            <textarea id="notes" name="notes" rows="3" placeholder="Enter any general notes about this measure sheet..."></textarea>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Line Items Section -->
+                <section class="form-section">
+                    <h3>➕ Measurement Line Items</h3>
+                    <div id="lineItemsContainer">
+                        <!-- Line items will be added here dynamically -->
+                    </div>
+                    <button type="button" class="add-line-btn" onclick="addLineItem()">
+                        ➕ Add Line Item
+                    </button>
+                </section>
+
+                <!-- Review Section -->
+                <section class="form-section">
+                    <h3>🧾 Review & Submit</h3>
+                    <div class="table-container">
+                        <div id="reviewTableContainer">
+                            <div class="empty-state">
+                                <p>No line items added yet.</p>
+                                <p>Add line items above to see them here.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button type="button" class="btn btn-secondary" onclick="saveDraft()">
+                        💾 Save Draft
+                    </button>
+                    <button type="button" class="btn btn-primary" onclick="submitForInstaller()">
+                        📤 Submit for Installer
+                    </button>
+                </div>
+            </form>
+        </main>
+
+        <!-- Message Container -->
+        <div id="messageContainer" style="display: none;"></div>
+    </div>
+
+    <script>
+        let lineItemCounter = 0;
+        let lineItems = [];
+
+        // Set default date to today
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('createdDate').value = today;
+        });
+
+        function addLineItem() {
+            lineItemCounter++;
+            const lineItem = {
+                id: lineItemCounter,
+                room: '',
+                floor: '1',
+                quantity: '1',
+                width: '',
+                height: '',
+                type: '',
+                tmp_obsc: '',
+                mulled: '',
+                grids_notes: '',
+                fin_flange: '',
+                stucco: '',
+                drywall: '',
+                ext_trim: '',
+                int_trim: '',
+                lift_scaf: '',
+                wocd: '',
+                notes: ''
+            };
+            lineItems.push(lineItem);
+            renderLineItems();
+            updateReviewTable();
+        }
+
+        function removeLineItem(id) {
+            lineItems = lineItems.filter(item => item.id !== id);
+            renderLineItems();
+            updateReviewTable();
+        }
+
+        function updateLineItem(id, field, value) {
+            const item = lineItems.find(item => item.id === id);
+            if (item) {
+                item[field] = value;
+                updateReviewTable();
+            }
+        }
+
+        function renderLineItems() {
+            const container = document.getElementById('lineItemsContainer');
+            container.innerHTML = '';
+
+            lineItems.forEach(item => {
+                const lineItemDiv = document.createElement('div');
+                lineItemDiv.className = 'line-item';
+                lineItemDiv.innerHTML = `
+                    <div class="line-item-header">
+                        <span class="line-item-number">Line ${item.id}</span>
+                        <button type="button" class="remove-line-btn" onclick="removeLineItem(${item.id})">
+                            ✕ Remove
+                        </button>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Room</label>
+                            <input type="text" value="${item.room}" onchange="updateLineItem(${item.id}, 'room', this.value)" placeholder="e.g., Living Room">
+                        </div>
+                        <div class="form-group">
+                            <label>Floor</label>
+                            <input type="number" value="${item.floor}" onchange="updateLineItem(${item.id}, 'floor', this.value)" min="1" max="10">
+                        </div>
+                        <div class="form-group">
+                            <label>Quantity</label>
+                            <input type="number" value="${item.quantity}" onchange="updateLineItem(${item.id}, 'quantity', this.value)" min="1">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Width (Initial)</label>
+                            <input type="number" step="0.01" value="${item.width}" onchange="updateLineItem(${item.id}, 'width', this.value)" placeholder="">
+                        </div>
+                        <div class="form-group">
+                            <label>Height (Initial)</label>
+                            <input type="number" step="0.01" value="${item.height}" onchange="updateLineItem(${item.id}, 'height', this.value)" placeholder="">
+                        </div>
+                        <div class="form-group">
+                            <label>Type</label>
+                            <select onchange="updateLineItem(${item.id}, 'type', this.value)">
+                                <option value="">Select Type</option>
+                                <option value="Double Hung" ${item.type === 'Double Hung' ? 'selected' : ''}>Double Hung</option>
+                                <option value="Single Hung" ${item.type === 'Single Hung' ? 'selected' : ''}>Single Hung</option>
+                                <option value="Casement" ${item.type === 'Casement' ? 'selected' : ''}>Casement</option>
+                                <option value="Picture" ${item.type === 'Picture' ? 'selected' : ''}>Picture</option>
+                                <option value="Slider" ${item.type === 'Slider' ? 'selected' : ''}>Slider</option>
+                                <option value="Awning" ${item.type === 'Awning' ? 'selected' : ''}>Awning</option>
+                                <option value="Bay" ${item.type === 'Bay' ? 'selected' : ''}>Bay</option>
+                                <option value="Bow" ${item.type === 'Bow' ? 'selected' : ''}>Bow</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>TMP/Obsc *</label>
+                            <select onchange="updateLineItem(${item.id}, 'tmp_obsc', this.value)" required>
+                                <option value="">Select Option</option>
+                                <option value="0" ${item.tmp_obsc === '0' ? 'selected' : ''}>No</option>
+                                <option value="1" ${item.tmp_obsc === '1' ? 'selected' : ''}>Yes</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Mulled *</label>
+                            <select onchange="updateLineItem(${item.id}, 'mulled', this.value)" required>
+                                <option value="">Select Option</option>
+                                <option value="0" ${item.mulled === '0' ? 'selected' : ''}>No</option>
+                                <option value="1" ${item.mulled === '1' ? 'selected' : ''}>Yes</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Grids/Notes</label>
+                            <input type="text" value="${item.grids_notes}" onchange="updateLineItem(${item.id}, 'grids_notes', this.value)" placeholder="Grid style or notes">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Fin/Flange *</label>
+                            <select onchange="updateLineItem(${item.id}, 'fin_flange', this.value)" required>
+                                <option value="">Select Option</option>
+                                <option value="No" ${item.fin_flange === 'No' ? 'selected' : ''}>No</option>
+                                <option value="Yes" ${item.fin_flange === 'Yes' ? 'selected' : ''}>Yes</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Stucco *</label>
+                            <select onchange="updateLineItem(${item.id}, 'stucco', this.value)" required>
+                                <option value="">Select Option</option>
+                                <option value="Flat" ${item.stucco === 'Flat' ? 'selected' : ''}>Flat</option>
+                                <option value="Textured" ${item.stucco === 'Textured' ? 'selected' : ''}>Textured</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Drywall *</label>
+                            <select onchange="updateLineItem(${item.id}, 'drywall', this.value)" required>
+                                <option value="">Select Option</option>
+                                <option value="None" ${item.drywall === 'None' ? 'selected' : ''}>None</option>
+                                <option value="Standard" ${item.drywall === 'Standard' ? 'selected' : ''}>Standard</option>
+                                <option value="Thick" ${item.drywall === 'Thick' ? 'selected' : ''}>Thick</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Ext. Trim *</label>
+                            <select onchange="updateLineItem(${item.id}, 'ext_trim', this.value)" required>
+                                <option value="">Select Option</option>
+                                <option value="Bronze" ${item.ext_trim === 'Bronze' ? 'selected' : ''}>Bronze</option>
+                                <option value="Tan" ${item.ext_trim === 'Tan' ? 'selected' : ''}>Tan</option>
+                                <option value="White" ${item.ext_trim === 'White' ? 'selected' : ''}>White</option>
+                                <option value="Black" ${item.ext_trim === 'Black' ? 'selected' : ''}>Black</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Int. Trim *</label>
+                            <select onchange="updateLineItem(${item.id}, 'int_trim', this.value)" required>
+                                <option value="">Select Option</option>
+                                <option value="Pine" ${item.int_trim === 'Pine' ? 'selected' : ''}>Pine</option>
+                                <option value="Oak" ${item.int_trim === 'Oak' ? 'selected' : ''}>Oak</option>
+                                <option value="Maple" ${item.int_trim === 'Maple' ? 'selected' : ''}>Maple</option>
+                                <option value="Other" ${item.int_trim === 'Other' ? 'selected' : ''}>Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Lift/Scaf *</label>
+                            <select onchange="updateLineItem(${item.id}, 'lift_scaf', this.value)" required>
+                                <option value="">Select Option</option>
+                                <option value="0" ${item.lift_scaf === '0' ? 'selected' : ''}>No</option>
+                                <option value="1" ${item.lift_scaf === '1' ? 'selected' : ''}>Yes</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>WOCD *</label>
+                            <select onchange="updateLineItem(${item.id}, 'wocd', this.value)" required>
+                                <option value="">Select Option</option>
+                                <option value="0" ${item.wocd === '0' ? 'selected' : ''}>No</option>
+                                <option value="1" ${item.wocd === '1' ? 'selected' : ''}>Yes</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="grid-column: span 2;">
+                            <label>Notes</label>
+                            <textarea rows="2" onchange="updateLineItem(${item.id}, 'notes', this.value)" placeholder="Any special notes for this item...">${item.notes}</textarea>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(lineItemDiv);
+            });
+        }
+
+        function updateReviewTable() {
+            const container = document.getElementById('reviewTableContainer');
+            
+            if (lineItems.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <p>No line items added yet.</p>
+                        <p>Add line items above to see them here.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let tableHTML = `
+                <table class="review-table">
+                    <thead>
+                        <tr>
+                            <th>Line #</th>
+                            <th>Room</th>
+                            <th>Floor</th>
+                            <th>Type</th>
+                            <th>Qty</th>
+                            <th>Width</th>
+                            <th>Height</th>
+                            <th>TMP/Obsc</th>
+                            <th>Mulled</th>
+                            <th>Grids/Notes</th>
+                            <th>Fin/Flange</th>
+                            <th>Stucco</th>
+                            <th>Drywall</th>
+                            <th>Ext. Trim</th>
+                            <th>Int. Trim</th>
+                            <th>Lift/Scaf</th>
+                            <th>WOCD</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            lineItems.forEach(item => {
+                tableHTML += `
+                    <tr>
+                        <td><strong>${item.id}</strong></td>
+                        <td>${item.room || '-'}</td>
+                        <td>${item.floor || '-'}</td>
+                        <td>${item.type || '-'}</td>
+                        <td>${item.quantity || '-'}</td>
+                        <td>${item.width || '-'}</td>
+                        <td>${item.height || '-'}</td>
+                        <td>${item.tmp_obsc === '1' ? 'Yes' : 'No'}</td>
+                        <td>${item.mulled === '1' ? 'Yes' : 'No'}</td>
+                        <td>${item.grids_notes || '-'}</td>
+                        <td>${item.fin_flange || '-'}</td>
+                        <td>${item.stucco || '-'}</td>
+                        <td>${item.drywall || '-'}</td>
+                        <td>${item.ext_trim || '-'}</td>
+                        <td>${item.int_trim || '-'}</td>
+                        <td>${item.lift_scaf === '1' ? 'Yes' : 'No'}</td>
+                        <td>${item.wocd === '1' ? 'Yes' : 'No'}</td>
+                        <td>${item.notes || '-'}</td>
+                    </tr>
+                `;
+            });
+
+            tableHTML += `
+                    </tbody>
+                </table>
+            `;
+
+            container.innerHTML = tableHTML;
+        }
+
+        function saveDraft() {
+            // Placeholder function for Save Draft
+            alert('Save Draft functionality will be implemented in the next phase.');
+        }
+
+        function submitForInstaller() {
+            // Collect form data
+            const formData = collectFormData();
+            
+            if (!validateFormData(formData)) {
+                return;
+            }
+            
+            // Show loading state
+            showMessage('Submitting measure sheet...', 'loading');
+            
+            // Submit to backend
+            fetch('/api/measure-sheet/create', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMessage(`✅ Success! Measure sheet created with ID: ${data.measure_sheet_id}`, 'success');
+                    // Optionally redirect or clear form
+                    // window.location.href = '/final-measure';
+                } else {
+                    showMessage(`❌ Error: ${data.message}${data.error ? '\n\n' + data.error : ''}`, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showMessage('❌ Network error occurred. Please try again.', 'error');
+            });
+        }
+
+        function showMessage(message, type) {
+            const messageContainer = document.getElementById('messageContainer');
+            messageContainer.innerHTML = `
+                <div class="message ${type}-message">
+                    <div class="message-content">
+                        <span class="message-icon">${type === 'success' ? '✅' : type === 'error' ? '❌' : '⏳'}</span>
+                        <span class="message-text">${message}</span>
+                    </div>
+                </div>
+            `;
+            messageContainer.style.display = 'block';
+            
+            // Auto-hide success messages after 5 seconds
+            if (type === 'success') {
+                setTimeout(() => {
+                    messageContainer.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        function collectFormData() {
+            // Collect customer information
+            const customerInfo = {
+                first_name: document.getElementById('firstName').value,
+                last_name: document.getElementById('lastName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                address: document.getElementById('address').value,
+                city: document.getElementById('city').value,
+                state: document.getElementById('state').value,
+                zip: document.getElementById('zip').value
+            };
+
+            // Collect sheet metadata
+            const sheetMetadata = {
+                created_by: document.getElementById('createdBy').value,
+                glass_type: document.getElementById('glassType').value,
+                frame_color: document.getElementById('frameColor').value,
+                glass_color: document.getElementById('glassColor').value,
+                frame_type: document.getElementById('frameType').value,
+                lift_scaffold: document.getElementById('liftScaffold').value,
+                pool_screen: document.getElementById('poolScreen').value,
+                roof_access: document.getElementById('roofAccess').value,
+                finance: document.getElementById('finance').value,
+                general_notes: document.getElementById('notes').value
+            };
+
+            // Collect selected manufacturers
+            const manufacturers = [];
+            document.querySelectorAll('input[name="manufacturers"]:checked').forEach(checkbox => {
+                manufacturers.push(checkbox.value);
+            });
+
+            // Collect line items
+            const processedLineItems = lineItems.map(item => ({
+                room: item.room,
+                floor: parseInt(item.floor),
+                quantity: parseInt(item.quantity),
+                width: item.width ? parseFloat(item.width) : null,
+                height: item.height ? parseFloat(item.height) : null,
+                type: item.type,
+                tmp_obsc: item.tmp_obsc === '1' ? 'Yes' : 'No',
+                mulled: item.mulled === '1' ? 'Yes' : 'No',
+                grids_notes: item.grids_notes,
+                fin_flange: item.fin_flange,
+                stucco: item.stucco,
+                drywall: item.drywall,
+                ext_trim: item.ext_trim,
+                int_trim: item.int_trim,
+                lift_scaf: item.lift_scaf === '1' ? 'Yes' : 'No',
+                wocd: item.wocd === '1' ? 'Yes' : 'No',
+                notes: item.notes
+            }));
+
+            return {
+                customer_info: customerInfo,
+                sheet_metadata: sheetMetadata,
+                manufacturers: manufacturers,
+                line_items: processedLineItems
+            };
+        }
+
+        function validateFormData(formData) {
+            // Validate customer information
+            if (!formData.customer_info.first_name || !formData.customer_info.last_name) {
+                showMessage('❌ Customer first and last name are required.', 'error');
+                return false;
+            }
+            if (!formData.customer_info.email) {
+                showMessage('❌ Customer email is required.', 'error');
+                return false;
+            }
+            if (!formData.customer_info.phone) {
+                showMessage('❌ Customer phone is required.', 'error');
+                return false;
+            }
+            if (!formData.customer_info.address) {
+                showMessage('❌ Customer address is required.', 'error');
+                return false;
+            }
+            if (!formData.customer_info.city) {
+                showMessage('❌ Customer city is required.', 'error');
+                return false;
+            }
+            if (!formData.customer_info.state) {
+                showMessage('❌ Customer state is required.', 'error');
+                return false;
+            }
+            if (!formData.customer_info.zip) {
+                showMessage('❌ Customer ZIP code is required.', 'error');
+                return false;
+            }
+
+            // Validate sheet metadata
+            if (!formData.sheet_metadata.created_by) {
+                showMessage('❌ Created By field is required.', 'error');
+                return false;
+            }
+            if (!formData.sheet_metadata.glass_type) {
+                showMessage('❌ Glass Type is required.', 'error');
+                return false;
+            }
+            if (!formData.sheet_metadata.frame_color) {
+                showMessage('❌ Frame Color is required.', 'error');
+                return false;
+            }
+            if (!formData.sheet_metadata.glass_color) {
+                showMessage('❌ Glass Color is required.', 'error');
+                return false;
+            }
+            if (!formData.sheet_metadata.frame_type) {
+                showMessage('❌ Frame Type is required.', 'error');
+                return false;
+            }
+            if (!formData.sheet_metadata.lift_scaffold) {
+                showMessage('❌ Lift/Scaffold Required is required.', 'error');
+                return false;
+            }
+            if (!formData.sheet_metadata.pool_screen) {
+                showMessage('❌ Pool Screen is required.', 'error');
+                return false;
+            }
+            if (!formData.sheet_metadata.roof_access) {
+                showMessage('❌ Roof Access is required.', 'error');
+                return false;
+            }
+            if (!formData.sheet_metadata.finance) {
+                showMessage('❌ Finance is required.', 'error');
+                return false;
+            }
+
+            if (formData.line_items.length === 0) {
+                showMessage('❌ At least one line item is required.', 'error');
+                return false;
+            }
+
+            // Validate line items
+            for (let i = 0; i < formData.line_items.length; i++) {
+                const item = formData.line_items[i];
+                if (!item.room) {
+                    showMessage(`❌ Room is required for line item ${i + 1}.`, 'error');
+                    return false;
+                }
+                if (!item.type) {
+                    showMessage(`❌ Type is required for line item ${i + 1}.`, 'error');
+                    return false;
+                }
+                if (!item.width || !item.height) {
+                    showMessage(`❌ Width and height are required for line item ${i + 1}.`, 'error');
+                    return false;
+                }
+                if (!item.tmp_obsc) {
+                    showMessage(`❌ TMP/Obsc is required for line item ${i + 1}.`, 'error');
+                    return false;
+                }
+                if (!item.mulled) {
+                    showMessage(`❌ Mulled is required for line item ${i + 1}.`, 'error');
+                    return false;
+                }
+                if (!item.fin_flange) {
+                    showMessage(`❌ Fin/Flange is required for line item ${i + 1}.`, 'error');
+                    return false;
+                }
+                if (!item.stucco) {
+                    showMessage(`❌ Stucco is required for line item ${i + 1}.`, 'error');
+                    return false;
+                }
+                if (!item.drywall) {
+                    showMessage(`❌ Drywall is required for line item ${i + 1}.`, 'error');
+                    return false;
+                }
+                if (!item.ext_trim) {
+                    showMessage(`❌ Ext. Trim is required for line item ${i + 1}.`, 'error');
+                    return false;
+                }
+                if (!item.int_trim) {
+                    showMessage(`❌ Int. Trim is required for line item ${i + 1}.`, 'error');
+                    return false;
+                }
+                if (!item.lift_scaf) {
+                    showMessage(`❌ Lift/Scaf is required for line item ${i + 1}.`, 'error');
+                    return false;
+                }
+                if (!item.wocd) {
+                    showMessage(`❌ WOCD is required for line item ${i + 1}.`, 'error');
+                    return false;
+                }
+            }
+
+            return true;
+        }
+    </script>
+</body>
+</html> 

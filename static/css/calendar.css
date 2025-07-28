@@ -1,0 +1,194 @@
+/* ✅ Ensure the calendar container stays in a row */
+#calendar {
+    display: flex !important;
+    flex-direction: row !important;  /* Ensures horizontal layout */
+    justify-content: space-between;
+    width: 100%;
+    padding: 10px;
+    overflow-x: auto;  /* Allows scrolling if needed */
+    align-items: stretch;  /* Ensures all columns stretch to the same height */
+}
+
+/* ✅ Each day should have equal width and same height */
+.calendar-day-column {
+    flex: 1;
+    min-width: 150px;
+    /* padding: 0.25px; */
+    text-align: center;
+    background-color: #F2F2F2;  /* Removes old background */
+    margin: 0px;
+    /* border: 1px solid #ddd;  Adds a border around each group */
+    /* border-radius: 0.5px;  Slightly rounded corners for a cleaner look */
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    height: auto;
+}
+
+
+/* ✅ Style the headers */
+.calendar-day-header {
+    /* font-weight: bold; */
+    font-size: 1rem;
+    background: #C8042E;
+    color: #F2F2F2;
+    padding: 0px;
+    /* border: 1px solid #ddd; */
+    border-radius: 0px 0px 0 0;
+}
+
+/* ✅ Style date headers */
+.calendar-date-header {
+    font-weight: bold;
+    font-size: 1rem;
+    color: #333;
+    border-bottom: 1px solid #ddd;
+    margin-bottom: 10px;
+    padding: 0px;
+}
+
+/* ✅ Style events */
+.calendar-event {
+    padding: 5px 0;  /* Remove background and make it minimal */
+    margin: 3px 1px;  /* Small margin for spacing */
+    border-bottom: 1px solid #ddd;  /* Adds subtle separation between events */
+    font-size: 1rem;
+    font-weight: bold;
+    display: block;
+    width: 100%;
+    text-align: left;
+    white-space: pre-line;
+}
+
+/* ✅ Remove last event's bottom border to make it look cleaner */
+.calendar-event:last-child {
+    border-bottom: none;
+}
+
+/* ✅ Custom colors for specific names (text only) */
+.event-rafa { color: #E97132; font-weight: bold; }
+.event-brooks { color: #3C7D22; font-weight: bold; }
+.event-sean { color: #4D93D9; font-weight: bold; }
+
+/* 🔹 Phones - Stack Days Vertically */
+@media (max-width: 500px) {
+    #calendar {
+        display: flex !important;
+        flex-direction: column !important;
+        flex-wrap: nowrap;
+        overflow-x: hidden; /* ✅ Prevents horizontal scrolling */
+        background-color: red !important; /* ✅ Debugging */
+    }
+
+    .calendar-day-column, .calendar-date-header {
+        border: none;
+    }
+}
+
+/* 🔹 Tablets - Still Stack Days */
+@media (min-width: 501px) and (max-width: 768px) {
+    #calendar {
+        display: flex !important;
+        flex-direction: column !important;
+    }
+
+    .calendar-day-column, .calendar-date-header {
+        border: none;
+    }
+}
+
+/* 🔹 Small Laptops - Still Column */
+@media (min-width: 769px) and (max-width: 1199px) {
+    #calendar {
+        display: flex !important;
+        flex-direction: row !important;
+    }
+
+    .calendar-day-column {
+        border: 1px solid #ddd;
+    }
+}
+
+/* 🔹 Large Desktops - Switch to Row */
+@media (min-width: 1200px) and (max-width: 1919px) {
+    #calendar {
+        display: flex;
+        max-width: 95%;
+        margin-top: -12% !important;
+        margin-left: 2% !important;
+        flex-direction: row !important;
+    }
+
+    .calendar-day-column {
+        border: 1px solid #ddd;
+    }
+}
+
+/* 🔹 Full HD (1920px) - Maintain Row */
+@media (min-width: 1920px) and (max-width: 2399px) {
+    #calendar {
+        display: flex;
+        max-width: 95%;
+        margin-top: -12% !important;
+        margin-left: 2% !important;
+        flex-direction: row !important;
+    }
+
+    .calendar-day-column {
+        border: 1px solid #ddd;
+    }   
+
+    .calendar-day-header {
+        font-size: 2rem;
+    }
+
+    .calendar-date-header, .calendar-event, .no-event {
+        font-size: 1.5rem;
+    }
+
+}
+
+/* 🔹 4K Screens (2400px - 2999px) - Ensure Row */
+@media (min-width: 2400px) and (max-width: 2999px) {
+    #calendar {
+        display: flex;
+        max-width: 95%;
+        margin-top: -12% !important;
+        margin-left: 2% !important;
+        flex-direction: row !important;
+    }
+
+    .calendar-day-column {
+        border: 1px solid #ddd;
+    }
+    .calendar-day-header {
+        font-size: 2rem;
+    }
+
+    .calendar-date-header, .calendar-event, .no-event {
+        font-size: 1.5rem;
+    }
+}
+
+/* 🔹 Ultra-Wide 5K & 6K Displays (3000px and up) */
+@media (min-width: 3000px) {
+    #calendar {
+        display: flex;
+        max-width: 95%;
+        margin-top: -12% !important;
+        margin-left: 2% !important;
+        flex-direction: row !important;
+    }
+
+    .calendar-day-column {
+        border: 1px solid #ddd;
+    }
+
+    .calendar-day-header {
+        font-size: 2rem;
+    }
+
+    .calendar-date-header, .calendar-event, .no-event {
+        font-size: 1.5rem;
+    }
+}

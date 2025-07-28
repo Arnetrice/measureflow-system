@@ -1,0 +1,571 @@
+html, body  {
+    font-family: "Aptos", "Segoe UI", "Arial", sans-serif;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+
+.slide_show_container {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.8s ease-in-out, opacity 0.8s;
+}
+
+/* Wipe In Effect */
+.wipe-in {
+    transform: translateX(100%);
+    opacity: 0;
+}
+
+.slide-top {
+    height: 7vh;
+    max-height: 7vh; /* Prevents it from shrinking */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #F2F2F2;
+    font-weight: bold;
+    font-family: "Aptos", "Segoe UI", "Arial", sans-serif;
+    text-align: center;
+    /* align-content: center; */
+    background-color: #34302B !important;
+    animation: lockBlack 0.1s forwards;
+    /* border: 2px solid red; */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+}
+
+.slide-top::before {
+    background: rgba(0, 0, 0, 0.3); /* Semi-transparent gray overlay */
+}
+
+
+.slide-top::after {
+    background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.2) 0%,
+        rgba(255, 255, 255, 0) 50%,
+        rgba(255, 255, 255, 0.2) 100%
+    );   
+}
+
+.slide-bottom {
+    height: 7vh;
+    max-height: 7vh; /* Prevents it from shrinking */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #C8042E;
+    font-weight: bold;
+    font-family: "Aptos", "Segoe UI", "Arial", sans-serif;
+    text-align: center;
+    /* align-content: center; */
+    background-color: #34302B !important;
+    animation: lockBlack 0.1s forwards;  
+    /* border: 2px solid green; */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.slide-bottom::before {
+    background: rgba(0, 0, 0, 0.3); /* Semi-transparent gray overlay */
+}
+
+
+.slide-bottom::after {
+    background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.2) 0%,
+        rgba(255, 255, 255, 0) 50%,
+        rgba(255, 255, 255, 0.2) 100%
+    );   
+}
+
+.slide-middle {
+    flex-grow: 1;
+    /* height: calc(100vh - 20vh); */
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    /* border: 2px solid blue; */
+    justify-content: space-between;
+    align-items: center;
+    background-color: #F2F2F2;
+}
+
+
+.project-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.project-table th,
+.project-table td {
+    /* border: 1px solid #34302B; */
+    padding: 8px;
+    text-align: left;
+}
+
+.project-table thead {
+    font-size: 1rem;
+}
+
+.project-table th {
+    background-color: #C8042E;
+    color: w#F2F2F2;
+}
+
+.project-table tbody tr:nth-child(even) {
+    color: #F2F2F2;
+    background-color: #34302B; 
+    border: 1px solid #34302B;
+}
+
+.project-table tbody tr:nth-child(odd) {
+    background-color: #F2F2F2;
+    border: 1px solid #34302B;
+}
+
+
+
+.slide-table-title {
+    font-size: 1rem;
+    font-weight: bold;
+    text-align: center;
+    background-color: #C8042E;  /* Red Background */
+    color: #F2F2F2;  
+    padding: 6px;
+}
+
+/* 🔹 Style for Vendor Deliveries Title */
+#vendor-title {
+    background-color: #C8042E; /* Red (Same as slide-top) */
+    color: #F2F2F2;
+    text-align: center;
+    font-weight: bold;
+    padding: 10px;
+    font-size: 18px;
+}
+
+
+/* 🔹 Style for Regular Vendor Rows */
+.slide-entry {
+    background-color: #F2F2F2 !important; /* Default */
+    color: #34302B;
+    padding: 5px 10px;
+    font-size: 16px;
+    border-bottom: 1px solid #ddd;
+}
+
+/* ✅ Ensure Slide 3's table is correctly formatted */
+.slide-table-container {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+.slide-table {
+    width: 90%;
+    border-collapse: collapse;
+    font-size: 16px;
+    background-color: #F2F2F2;
+}
+
+.slide-table th, .slide-table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+}
+
+.slide-table th {
+    background-color: #34302B;
+    color: #F2F2F2;
+}
+
+/* ✅ Left Content (Vertical List Format) */
+.left-content {
+    width: 49%;
+    margin-right: 1%;
+    display: flex;
+    flex-direction: column;
+    /* background-color: #f9f9f9; */
+    padding: 10px;
+    /* border: 1px solid #ccc;
+    border-radius: 5px; */
+}
+
+/* ✅ Right Content (Two-Column Table) */
+.right-content {
+    width: 49%;
+    /* background-color: #fff; */
+    padding: 10px;
+    /* border: 1px solid #ccc;
+    border-radius: 5px; */
+}
+
+
+/* ✅ Style for each date header */
+
+.date-header {
+    /* font-weight: bold; */
+    font-size: 1rem;
+    text-align: center;
+    /* margin-top: 10px; */
+    padding: 6px;
+    color: #F2F2F2; /*#C8042E;*/
+    background-color: #34302B !important; /* Default */
+    /* border: 1px solid #ddd; */
+}
+
+/* 🔹 Style for Date Rows */
+.slide-date {
+    color: #C8042E;
+    font-weight: bold;
+    font-size: 1rem;
+    text-align: center;
+    padding: 8px 12px;
+    /* margin-top: 5px; */
+    border: 1px solid #ddd;
+}
+
+/* ✅ Style for content under each date */
+.date-content {
+    padding-left: 10px;
+    font-size: 1rem;
+    color: #333;
+    border-bottom: 1px dashed #ccc;
+    padding-bottom: 5px;
+    border: 1px solid #ddd;
+}
+
+
+/* ✅ Table Styling */
+.project-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.project-table th,
+.project-table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+}
+
+.project-table th {
+    background-color: #C8042E;
+    color: #F2F2F2;
+    text-align: center;
+}
+
+/* ✅ Ensure each column in the table has proper width */
+.project-table td {
+    width: 50%;
+}
+
+.column {
+    width: 32%;
+    padding: 0 10px;
+    text-align: left;
+}
+
+.column-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 10px;
+    font-size: 1.5rem;
+    color: #34302B;
+    font-weight: bold;
+}
+
+.two-column-layout {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    width: 100%;
+    gap: 0px;
+    padding-top: 7.5%;
+}
+
+
+.three-column-layout {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+}
+
+.three-column-container {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    width: 90%;
+    gap: 20px;
+    padding: 10px;
+    margin: auto;
+}
+
+.three-column {
+    flex: 1;  /* ✅ Allows dynamic column sizing */
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: left;
+
+}
+
+.job-name {
+    flex: 1;
+    text-align: left;
+    font-weight: bold;
+}
+
+
+
+.project-num {
+    flex: 0 0 50px;
+    text-align: right;
+}
+
+
+@keyframes lockBlack {
+    from { background-color: #34302B; }
+    to { background-color: #34302B; }
+}
+
+/* 🔹 Phones (Stacked Layout) */
+@media (max-width: 500px) {
+    .slide-top, .slide-bottom {
+        font-size: 1.5rem; /* ✅ Slightly smaller for better fit */
+    }
+
+    .three-column-layout {
+        flex-direction: column;
+    }
+    
+    .three-column-container {
+        flex-direction: column !important; /* ✅ Stack vertically */
+        gap: 10px; /* ✅ Spacing between stacked items */
+    }
+
+    .three-column {
+        width: 100% !important; /* ✅ Full-width for stacked columns */
+    }
+}
+
+/* 🔹 Tablets & Small Laptops */
+@media (min-width: 501px) and (max-width: 768px) {
+    .slide-top, .slide-bottom {
+        font-size: 2rem;
+    }
+    .three-column-layout {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .three-column-container {
+        flex-direction: row; /* ✅ Two side-by-side columns */
+        flex-wrap: wrap;
+        justify-content: space-around;
+    }
+    
+    .three-column {
+        width: 48%; /* ✅ Two columns */
+    }
+    .column-row {
+        font-size: 0.8rem;
+    }
+}
+
+/* 🔹 Small Laptops & Desktops */
+@media (min-width: 769px) and (max-width: 1199px) {
+    .slide-top, .slide-bottom {
+        font-size: 1.5rem;
+    }
+
+    .three-column-layout {
+        flex-wrap: nowrap;
+    }
+
+    .three-column-container {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 20px; /* ✅ Spacing between columns */
+    }
+    .three-column {
+        width: 32%; /* ✅ Three equal columns */
+    }
+
+    .column-row {
+        font-size: 1rem;
+    }
+}
+
+/* 🔹 Large Desktops */
+@media (min-width: 1200px) and (max-width: 1919px) {
+    .slide-top, .slide-bottom {
+        font-size: 1.5rem;
+    }
+
+    .three-column-layout {
+        flex-wrap: nowrap;
+    }
+
+    .three-column-container {
+        justify-content: space-evenly;
+        gap: 5%;
+    }
+    .three-column {
+        width: 30%; /* ✅ Slightly wider columns */
+    }
+
+    .column-row {
+        font-size: 1rem;
+    }
+}
+
+/* 🔹 Full HD Screens (1920px - 2399px) */
+@media (min-width: 1920px) and (max-width: 2399px) {
+    .slide-top, .slide-bottom {
+        font-size: 2.5rem; /* ✅ Balanced for TV readability */
+    }
+
+    .three-column-container {
+        justify-content: center;
+        gap: 30px;
+    }
+    .three-column {
+        width: 28%; /* ✅ Reduce width for better spacing */
+        font-size: 2rem; /* ✅ Increase readability */
+    }
+
+    .column-row {
+        font-size: 2rem;
+    }
+
+    .date-header {
+        font-size: 2rem;
+    }
+
+    .slide-table-title {
+        font-size: 2.5rem;;
+    }
+
+    .slide-date{
+        font-size: 2rem;
+    }
+
+    .date-content {
+        font-size: 2rem;
+        /* font-weight: bold; */
+    }
+
+    .project-table thead {
+        font-size: 2.5rem;
+    }
+
+    .project-table tbody {
+        font-size: 2rem;
+    }
+}
+
+/* 🔹 4K Screens (2400px - 2999px) */
+@media (min-width: 2400px) and (max-width: 2999px) {
+    .slide-top, .slide-bottom {
+        font-size: 3rem;
+    }
+
+
+    .three-column-container {
+        justify-content: space-between;
+        padding: 30px;
+    }
+    .three-column {
+        width: 27%;
+        font-size: 2rem; /* ✅ Increase text size */
+    }
+
+    .column-row {
+        font-size: 2rem;
+    }
+
+    .date-header {
+        font-size: 2rem;
+    }
+
+    .slide-table-title {
+        font-size: 2.5rem;;
+    }
+
+    .slide-date{
+        font-size: 2rem;
+    }
+
+    .date-content {
+        font-size: 2rem;
+        /* font-weight: bold; */
+    }
+
+    .project-table thead {
+        font-size: 2.5rem;
+    }
+
+    .project-table tbody {
+        font-size: 2rem;
+    }
+}
+
+/* 🔹 Ultra-Wide 5K & 6K Displays (3000px and up) */
+@media (min-width: 3000px) {
+    .slide-top, .slide-bottom {
+        font-size: 3rem;
+    }
+
+    .three-column-container {
+        justify-content: space-around;
+        gap: 40px;
+        padding: 40px;
+    }
+    .three-column {
+        width: 25%;
+        font-size: 2rem; /* ✅ Maximize readability */
+    }
+
+    .column-row {
+        font-size: 2rem;
+    }
+
+    .date-header {
+        font-size: 2rem;
+    }
+
+    .slide-table-title {
+        font-size: 2.5rem;;
+    }
+
+    .slide-date{
+        font-size: 2rem;
+    }
+
+    .date-content {
+        font-size: 2rem;
+        /* font-weight: bold; */
+    }
+
+    .project-table thead {
+        font-size: 2.5rem;
+    }
+
+    .project-table tbody {
+        font-size: 2rem;
+    }
+}

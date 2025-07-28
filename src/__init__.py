@@ -1,0 +1,3 @@
+"""
+FlexERP main package
+""" 
