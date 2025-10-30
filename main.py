@@ -63,14 +63,18 @@ app = FastAPI()
 # SCHEDULER SETUP (Using @app.on_event for Railway compatibility)
 # ============================================================================
 
-# Initialize scheduler at module level
-scheduler = BackgroundScheduler()
+# Scheduler will be initialized in startup event
+scheduler = None
 
 @app.on_event("startup")
 def start_scheduler():
     """Start the scheduler when FastAPI starts"""
+    global scheduler
     try:
         print("\n*** Starting PDF cleanup scheduler...")
+
+        # Initialize and configure scheduler
+        scheduler = BackgroundScheduler()
 
         # Schedule daily cleanup at 2:00 AM
         scheduler.add_job(
@@ -94,12 +98,14 @@ def start_scheduler():
 @app.on_event("shutdown")
 def shutdown_scheduler():
     """Shutdown the scheduler when FastAPI stops"""
-    try:
-        print("\n*** Shutting down PDF cleanup scheduler...")
-        scheduler.shutdown(wait=False)
-        print("*** Scheduler stopped\n")
-    except Exception as e:
-        print(f"*** WARNING: Error shutting down scheduler: {str(e)}\n")
+    global scheduler
+    if scheduler:
+        try:
+            print("\n*** Shutting down PDF cleanup scheduler...")
+            scheduler.shutdown(wait=False)
+            print("*** Scheduler stopped\n")
+        except Exception as e:
+            print(f"*** WARNING: Error shutting down scheduler: {str(e)}\n")
 
 # Add CORS middleware
 app.add_middleware(
