@@ -1189,8 +1189,11 @@ if __name__ == "__main__":
     import uvicorn
     import datetime
     port = int(os.getenv("PORT", 8000))
+    # Only enable reload in local development (when PORT env var is not set by Railway)
+    is_production = os.getenv("PORT") is not None
     print("Starting STH ERP FastAPI server...")
     print(f"STARTUP TIMESTAMP: {datetime.datetime.now()}")
+    print(f"Environment: {'Production' if is_production else 'Development'}")
     print(f"Server will be available at: http://localhost:{port}")
-    uvicorn.run("main:app", host="0.0.0.0", port=port, reload=True)
+    uvicorn.run("main:app", host="0.0.0.0", port=port, reload=not is_production)
 
