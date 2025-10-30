@@ -1188,8 +1188,9 @@ ENVIRONMENT = os.getenv("ENVIRONMENT", "development")
 if __name__ == "__main__":
     import uvicorn
     import datetime
+    port = int(os.getenv("PORT", 8000))
     print("Starting STH ERP FastAPI server...")
     print(f"STARTUP TIMESTAMP: {datetime.datetime.now()}")
-    print("Server will be available at: http://localhost:8000")
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+    print(f"Server will be available at: http://localhost:{port}")
+    uvicorn.run("main:app", host="0.0.0.0", port=port, reload=True)
 
