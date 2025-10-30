@@ -65,38 +65,47 @@ async def lifespan(app: FastAPI):
     Replaces deprecated @app.on_event decorators.
     """
     # ========== STARTUP ==========
-    print("\n*** Initializing automated PDF cleanup scheduler...")
+    scheduler = None
+    try:
+        print("\n*** Initializing automated PDF cleanup scheduler...")
 
-    # Initialize scheduler
-    scheduler = BackgroundScheduler()
+        # Initialize scheduler
+        scheduler = BackgroundScheduler(daemon=True)
 
-    # Schedule daily cleanup at 2:00 AM
-    scheduler.add_job(
-        scheduled_pdf_cleanup,
-        trigger='cron',
-        hour=2,
-        minute=0,
-        id='daily_pdf_cleanup',
-        name='Daily PDF Cleanup',
-        replace_existing=True
-    )
+        # Schedule daily cleanup at 2:00 AM
+        scheduler.add_job(
+            scheduled_pdf_cleanup,
+            trigger='cron',
+            hour=2,
+            minute=0,
+            id='daily_pdf_cleanup',
+            name='Daily PDF Cleanup',
+            replace_existing=True
+        )
 
-    # Start the scheduler
-    scheduler.start()
+        # Start the scheduler
+        scheduler.start()
 
-    print("*** PDF cleanup scheduler started successfully")
-    print("    -> Daily cleanup scheduled for 2:00 AM")
-    print("    -> PDFs older than 24 hours will be deleted automatically\n")
+        print("*** PDF cleanup scheduler started successfully")
+        print("    -> Daily cleanup scheduled for 2:00 AM")
+        print("    -> PDFs older than 24 hours will be deleted automatically\n")
 
-    # Store scheduler in app state for access if needed
-    app.state.scheduler = scheduler
+        # Store scheduler in app state for access if needed
+        app.state.scheduler = scheduler
+    except Exception as e:
+        print(f"*** WARNING: Failed to start scheduler: {str(e)}")
+        print("*** Application will continue without scheduled cleanup\n")
 
     yield  # Application runs here
 
     # ========== SHUTDOWN ==========
-    print("\n*** Shutting down PDF cleanup scheduler...")
-    scheduler.shutdown()
-    print("*** Scheduler stopped\n")
+    if scheduler:
+        try:
+            print("\n*** Shutting down PDF cleanup scheduler...")
+            scheduler.shutdown(wait=False)
+            print("*** Scheduler stopped\n")
+        except Exception as e:
+            print(f"*** WARNING: Error shutting down scheduler: {str(e)}\n")
 
 # Initialize FastAPI with modern lifespan
 app = FastAPI(lifespan=lifespan)
