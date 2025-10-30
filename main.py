@@ -73,8 +73,8 @@ def start_scheduler():
     try:
         print("\n*** Starting PDF cleanup scheduler...")
 
-        # Initialize and configure scheduler
-        scheduler = BackgroundScheduler()
+        # Initialize and configure scheduler as daemon thread
+        scheduler = BackgroundScheduler(daemon=True)
 
         # Schedule daily cleanup at 2:00 AM
         scheduler.add_job(
