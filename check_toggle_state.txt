@@ -1,0 +1,37 @@
+To diagnose the issue, I need the user to check the browser console when they load measure sheet 1052.
+
+When you load measure sheet 1052 in the browser, please:
+
+1. Open Developer Tools (F12)
+2. Go to the Console tab
+3. Look for these log messages:
+   - "Populating defaults:" - This shows what defaults are loaded from the database
+   - "Product group defaults:" - This shows includes_windows, includes_spec_door, etc.
+   - "Setting containsWindows to..." and "Setting containsSpecialtyDoors to..."
+   - "Populating line items:" - Shows the line items being loaded
+
+4. After the page loads, run these commands in the console:
+   ```javascript
+   // Check toggle states
+   const windowsToggle = document.querySelector('[data-target="containsWindows"].active');
+   console.log('Windows toggle:', windowsToggle?.getAttribute('data-value'));
+
+   const specDoorToggle = document.querySelector('[data-target="containsSpecialtyDoors"].active');
+   console.log('Specialty Doors toggle:', specDoorToggle?.getAttribute('data-value'));
+
+   // Check button states
+   const windowsBtn = document.querySelector('button[onclick*="Windows"]');
+   console.log('Windows button disabled?', windowsBtn?.disabled);
+   console.log('Windows button opacity:', windowsBtn?.style.opacity);
+
+   const specDoorBtn = document.querySelector('button[onclick*="Specialty Door"]');
+   console.log('Specialty Door button disabled?', specDoorBtn?.disabled);
+   console.log('Specialty Door button opacity:', specDoorBtn?.style.opacity);
+   ```
+
+5. Copy all the console output and send it to me
+
+This will help me determine if:
+a) The database values are being read correctly
+b) The toggles are being set correctly
+c) The buttons are being enabled/disabled correctly

@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test 38: Status History Filtering</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1000px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 3px solid #B22222;
+            padding-bottom: 10px;
+        }
+        .test-info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-left: 4px solid #2196F3;
+            margin: 20px 0;
+        }
+        .input-group {
+            margin: 20px 0;
+        }
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        button {
+            background: #B22222;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #8B0000;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .test-case {
+            margin: 20px 0;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            background: #fafafa;
+        }
+        .test-case h3 {
+            margin-top: 0;
+            color: #B22222;
+        }
+        .test-result {
+            margin-top: 10px;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        .test-result.pass {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+        }
+        .test-result.fail {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+        }
+        .test-result.pending {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+        }
+        .summary {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .summary.pass {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+        .summary.fail {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+        }
+        .data-display {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid #dee2e6;
+            margin: 10px 0;
+            max-height: 200px;
+            overflow-y: auto;
+            font-size: 12px;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #B22222;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+            display: none;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test 38: Status History Filtering</h1>
+
+        <div class="test-info">
+            <h3>Test Objectives:</h3>
+            <ul>
+                <li>Filter status history by type (initial/final)</li>
+                <li>Verify filtering returns correct records</li>
+                <li>Verify count math (initial + final = total)</li>
+                <li>Verify chronological order (DESC by changed_at)</li>
+            </ul>
+        </div>
+
+        <div class="input-group">
+            <label for="measureSheetId">Enter Measure Sheet ID to Test:</label>
+            <input type="number" id="measureSheetId" placeholder="e.g., 1071, 1085, 1087" value="1087">
+        </div>
+
+        <button id="runTestBtn" onclick="runAllTests()">▶️ Run All Tests</button>
+        <button onclick="location.reload()">🔄 Reset</button>
+
+        <div class="spinner" id="spinner"></div>
+
+        <div id="testResults"></div>
+
+        <div id="summary" style="display: none;"></div>
+    </div>
+
+    <script>
+        let testResults = [];
+        let allHistory = [];
+        let initialHistory = [];
+        let finalHistory = [];
+
+        async function runAllTests() {
+            const measureId = document.getElementById('measureSheetId').value;
+
+            if (!measureId) {
+                alert('Please enter a Measure Sheet ID');
+                return;
+            }
+
+            const btn = document.getElementById('runTestBtn');
+            const resultsDiv = document.getElementById('testResults');
+            const summaryDiv = document.getElementById('summary');
+            const spinner = document.getElementById('spinner');
+
+            btn.disabled = true;
+            btn.textContent = '⏳ Running Tests...';
+            spinner.style.display = 'block';
+            resultsDiv.innerHTML = '';
+            summaryDiv.style.display = 'none';
+            testResults = [];
+
+            // Test 1: Filter by Initial Status Type Only
+            await runTest(
+                'Test 1: Filter by Initial Status Type',
+                `/api/measure-sheet/${measureId}/status-history?status_type=initial`,
+                async (response, data) => {
+                    if (!response.ok) {
+                        return { pass: false, message: `❌ FAIL: Request failed with status ${response.status}` };
+                    }
+
+                    const history = data.data || [];
+                    initialHistory = history;
+
+                    if (!Array.isArray(history)) {
+                        return { pass: false, message: '❌ FAIL: Response is not an array' };
+                    }
+
+                    const allInitial = history.every(entry => entry.status_type === 'initial');
+                    const noFinal = history.every(entry => entry.status_type !== 'final');
+
+                    if (allInitial && noFinal) {
+                        return {
+                            pass: true,
+                            message: `✅ PASS: All ${history.length} entries have status_type="initial"`,
+                            data: history
+                        };
+                    } else {
+                        const wrongType = history.find(e => e.status_type !== 'initial');
+                        return {
+                            pass: false,
+                            message: `❌ FAIL: Found entry with status_type="${wrongType?.status_type}"`,
+                            data: history
+                        };
+                    }
+                }
+            );
+
+            // Test 2: Filter by Final Status Type Only
+            await runTest(
+                'Test 2: Filter by Final Status Type',
+                `/api/measure-sheet/${measureId}/status-history?status_type=final`,
+                async (response, data) => {
+                    if (!response.ok) {
+                        return { pass: false, message: `❌ FAIL: Request failed with status ${response.status}` };
+                    }
+
+                    const history = data.data || [];
+                    finalHistory = history;
+
+                    if (!Array.isArray(history)) {
+                        return { pass: false, message: '❌ FAIL: Response is not an array' };
+                    }
+
+                    const allFinal = history.every(entry => entry.status_type === 'final');
+
+                    if (allFinal) {
+                        return {
+                            pass: true,
+                            message: `✅ PASS: All ${history.length} entries have status_type="final"`,
+                            data: history
+                        };
+                    } else {
+                        const wrongType = history.find(e => e.status_type !== 'final');
+                        return {
+                            pass: false,
+                            message: `❌ FAIL: Found entry with status_type="${wrongType?.status_type}"`,
+                            data: history
+                        };
+                    }
+                }
+            );
+
+            // Test 3: No Filter (All History)
+            await runTest(
+                'Test 3: No Filter (All History)',
+                `/api/measure-sheet/${measureId}/status-history`,
+                async (response, data) => {
+                    if (!response.ok) {
+                        return { pass: false, message: `❌ FAIL: Request failed with status ${response.status}` };
+                    }
+
+                    const history = data.data || [];
+                    allHistory = history;
+
+                    if (!Array.isArray(history)) {
+                        return { pass: false, message: '❌ FAIL: Response is not an array' };
+                    }
+
+                    const hasInitial = history.some(e => e.status_type === 'initial');
+                    const hasFinal = history.some(e => e.status_type === 'final');
+
+                    if (history.length === 0) {
+                        return {
+                            pass: true,
+                            message: '⚠️ PASS: No history entries exist for this measure sheet',
+                            data: history
+                        };
+                    } else if (hasInitial || hasFinal) {
+                        return {
+                            pass: true,
+                            message: `✅ PASS: Retrieved ${history.length} entries (${history.filter(e => e.status_type === 'initial').length} initial, ${history.filter(e => e.status_type === 'final').length} final)`,
+                            data: history
+                        };
+                    } else {
+                        return {
+                            pass: false,
+                            message: '❌ FAIL: No valid status_type found in entries',
+                            data: history
+                        };
+                    }
+                }
+            );
+
+            // Test 4: Count Verification
+            await runTest(
+                'Test 4: Count Verification (Math Check)',
+                null,
+                async () => {
+                    const initialCount = initialHistory.length;
+                    const finalCount = finalHistory.length;
+                    const totalCount = allHistory.length;
+                    const expectedTotal = initialCount + finalCount;
+
+                    if (totalCount === 0) {
+                        return {
+                            pass: true,
+                            message: '⚠️ PASS: No history to verify (empty history)',
+                            data: { initialCount, finalCount, totalCount, expectedTotal }
+                        };
+                    } else if (totalCount === expectedTotal) {
+                        return {
+                            pass: true,
+                            message: `✅ PASS: Math correct - ${initialCount} initial + ${finalCount} final = ${totalCount} total`,
+                            data: { initialCount, finalCount, totalCount, expectedTotal }
+                        };
+                    } else {
+                        return {
+                            pass: false,
+                            message: `❌ FAIL: Math incorrect - ${initialCount} initial + ${finalCount} final = ${expectedTotal}, but got ${totalCount} total`,
+                            data: { initialCount, finalCount, totalCount, expectedTotal }
+                        };
+                    }
+                }
+            );
+
+            // Test 5: Order Verification
+            await runTest(
+                'Test 5: Chronological Order (DESC)',
+                null,
+                async () => {
+                    if (allHistory.length === 0) {
+                        return {
+                            pass: true,
+                            message: '⚠️ PASS: No history to verify order',
+                            data: []
+                        };
+                    }
+
+                    if (allHistory.length === 1) {
+                        return {
+                            pass: true,
+                            message: '✅ PASS: Only one entry, order is correct by default',
+                            data: allHistory
+                        };
+                    }
+
+                    // Check if sorted DESC (newest first)
+                    let isDescending = true;
+                    for (let i = 0; i < allHistory.length - 1; i++) {
+                        const current = new Date(allHistory[i].changed_at);
+                        const next = new Date(allHistory[i + 1].changed_at);
+
+                        if (current < next) {
+                            isDescending = false;
+                            break;
+                        }
+                    }
+
+                    if (isDescending) {
+                        const newest = allHistory[0].changed_at;
+                        const oldest = allHistory[allHistory.length - 1].changed_at;
+                        return {
+                            pass: true,
+                            message: `✅ PASS: Entries ordered DESC (newest: ${newest}, oldest: ${oldest})`,
+                            data: allHistory.map(e => ({ changed_at: e.changed_at, status_type: e.status_type }))
+                        };
+                    } else {
+                        return {
+                            pass: false,
+                            message: '❌ FAIL: Entries not in descending chronological order',
+                            data: allHistory.map(e => ({ changed_at: e.changed_at, status_type: e.status_type }))
+                        };
+                    }
+                }
+            );
+
+            // Display summary
+            displaySummary();
+
+            btn.disabled = false;
+            btn.textContent = '▶️ Run All Tests';
+            spinner.style.display = 'none';
+        }
+
+        async function runTest(title, endpoint, validator) {
+            const resultsDiv = document.getElementById('testResults');
+
+            const testDiv = document.createElement('div');
+            testDiv.className = 'test-case';
+            testDiv.innerHTML = `
+                <h3>${title}</h3>
+                ${endpoint ? `<div style="font-family: monospace; background: #f8f9fa; padding: 8px; border-radius: 4px; margin: 10px 0;">${endpoint}</div>` : ''}
+                <div class="test-result pending">⏳ Running test...</div>
+            `;
+            resultsDiv.appendChild(testDiv);
+
+            const resultDiv = testDiv.querySelector('.test-result');
+
+            try {
+                let response, data, result;
+
+                if (endpoint) {
+                    response = await fetch(endpoint);
+                    try {
+                        data = await response.json();
+                    } catch (e) {
+                        data = null;
+                    }
+                    result = await validator(response, data);
+                } else {
+                    // For tests that don't make requests (like math verification)
+                    result = await validator();
+                }
+
+                resultDiv.className = `test-result ${result.pass ? 'pass' : 'fail'}`;
+                resultDiv.innerHTML = `
+                    <strong>${result.message}</strong>
+                    ${result.data ? `<div class="data-display"><pre>${JSON.stringify(result.data, null, 2)}</pre></div>` : ''}
+                `;
+
+                testResults.push({
+                    title,
+                    pass: result.pass,
+                    message: result.message
+                });
+
+            } catch (error) {
+                resultDiv.className = 'test-result fail';
+                resultDiv.innerHTML = `
+                    <strong>❌ FAIL: Error occurred</strong>
+                    <div>Error: ${error.message}</div>
+                `;
+                testResults.push({
+                    title,
+                    pass: false,
+                    message: `Error: ${error.message}`
+                });
+            }
+        }
+
+        function displaySummary() {
+            const summaryDiv = document.getElementById('summary');
+            const totalTests = testResults.length;
+            const passedTests = testResults.filter(t => t.pass).length;
+            const failedTests = totalTests - passedTests;
+
+            const allPassed = failedTests === 0;
+
+            summaryDiv.className = `summary ${allPassed ? 'pass' : 'fail'}`;
+            summaryDiv.innerHTML = `
+                <div style="font-size: 24px; margin-bottom: 10px;">
+                    ${allPassed ? '🎉 All Tests PASSED!' : '⚠️ Some Tests Failed'}
+                </div>
+                <div>
+                    Total Tests: ${totalTests} |
+                    Passed: <span style="color: #28a745;">${passedTests}</span> |
+                    Failed: <span style="color: #dc3545;">${failedTests}</span>
+                </div>
+                ${allPassed ?
+                    '<div style="margin-top: 15px; font-size: 16px;">✅ Status history filtering works correctly</div>' :
+                    '<div style="margin-top: 15px; font-size: 16px;">❌ Status history filtering needs attention</div>'
+                }
+            `;
+            summaryDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+TEST 30 - Multiple Backups Summary
+===================================
+
+CURRENT STATUS: LIMITATION IDENTIFIED
+
+The current backup/restore implementation has a limitation that prevents Test 30 from working as originally intended.
+
+WHAT WAS TESTED:
+================
+
+1. Created Backup 1 at Time 1: backups/status_management_20251022_190729
+   - Total measure sheets: 51
+   - Measure 1003: Draft
+   - Measure 1000: Not Started
+
+2. Made changes to database
+   - Finalized measure sheet 1003 (Draft → Finalized)
+   - Completed measure sheet 1000 (Not Started → Completed)
+
+3. Created Backup 2 at Time 2: backups/status_management_20251022_190936
+   - Total measure sheets: 51
+   - Measure 1003: Finalized
+   - Measure 1000: Completed
+
+4. Made additional change
+   - Created new measure sheet 1082 (P-TEST30)
+   - Total measure sheets: 52
+
+LIMITATION FOUND:
+=================
+
+The current backup_status_management.py script:
+
+1. BACKUP FUNCTIONALITY:
+   - Creates SQL dump of measure_sheets table
+   - Saves to measure_sheets_backup.sql
+   - ✓ WORKS as intended
+
+2. RESTORE FUNCTIONALITY:
+   - Executes the SQL from backup file
+   - Creates a NEW table called "measure_sheets_backup"
+   - Does NOT actually restore data to the main "measure_sheets" table
+   - ✗ DOES NOT WORK as Test 30 requires
+
+WHAT TEST 30 REQUIRES:
+======================
+
+The test expects the restore command to:
+1. Replace the current data in measure_sheets table with backup data
+2. Allow restoring to different points in time
+3. Demonstrate that after restoring Time 1:
+   - Measure 1003 would be Draft again (not Finalized)
+   - Measure 1000 would be Not Started (not Completed)
+   - Measure 1082 would not exist
+
+CONCLUSION:
+===========
+
+The current implementation successfully demonstrates:
+- ✓ Creating multiple backups at different times
+- ✓ Capturing database state at each backup point
+- ✓ Schema recreation (columns and tables)
+
+The current implementation does NOT support:
+- ✗ Data restoration to previous states
+- ✗ Point-in-time recovery
+- ✗ Reverting to older backup data
+
+RECOMMENDATION:
+===============
+
+To fully implement Test 30, the restore functionality would need to:
+1. Delete/truncate existing data from measure_sheets table
+2. Import data from the backup SQL file into the main table (not a backup table)
+3. Handle foreign key constraints and dependencies
+4. Restore related tables (status history, line items, etc.)
+
+This represents a significant enhancement beyond the current scope.
+
+TEST RESULT: PARTIAL PASS
+- Backup creation: PASS
+- Multiple backup timestamps: PASS
+- Data restoration: NOT IMPLEMENTED

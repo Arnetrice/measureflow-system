@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test 36: API Performance Test</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 3px solid #B22222;
+            padding-bottom: 10px;
+        }
+        .test-info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-left: 4px solid #2196F3;
+            margin: 20px 0;
+        }
+        button {
+            background: #B22222;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #8B0000;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .results {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 6px;
+            display: none;
+        }
+        .results.success {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            display: block;
+        }
+        .results.warning {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            display: block;
+        }
+        .results.error {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            display: block;
+        }
+        .metric {
+            padding: 10px;
+            margin: 10px 0;
+            background: rgba(0,0,0,0.05);
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .metric-label {
+            font-weight: 600;
+        }
+        .metric-value {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .pass {
+            color: #28a745;
+        }
+        .fail {
+            color: #dc3545;
+        }
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .status.pass {
+            background: #28a745;
+            color: white;
+        }
+        .status.fail {
+            background: #dc3545;
+            color: white;
+        }
+        #progressBar {
+            width: 100%;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 20px 0;
+            display: none;
+        }
+        #progressFill {
+            height: 100%;
+            background: linear-gradient(90deg, #B22222, #FF4444);
+            width: 0%;
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #B22222;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+            display: none;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test 36: API Rate Limiting / Performance</h1>
+
+        <div class="test-info">
+            <h3>Test Objectives:</h3>
+            <ul>
+                <li>Make 50 simultaneous requests to <code>/api/dashboard/stats</code></li>
+                <li>Verify all 50 requests succeed</li>
+                <li>Total time should be &lt; 5000ms (5 seconds)</li>
+                <li>Average per request should be &lt; 100ms</li>
+                <li>No rate limiting errors (429 status codes)</li>
+            </ul>
+        </div>
+
+        <button id="runTestBtn" onclick="runPerformanceTest()">▶️ Run Performance Test</button>
+        <button onclick="location.reload()">🔄 Reset</button>
+
+        <div class="spinner" id="spinner"></div>
+        <div id="progressBar">
+            <div id="progressFill">0%</div>
+        </div>
+
+        <div id="results" class="results"></div>
+    </div>
+
+    <script>
+        async function runPerformanceTest() {
+            const btn = document.getElementById('runTestBtn');
+            const results = document.getElementById('results');
+            const spinner = document.getElementById('spinner');
+            const progressBar = document.getElementById('progressBar');
+            const progressFill = document.getElementById('progressFill');
+
+            // Disable button and show loading
+            btn.disabled = true;
+            btn.textContent = '⏳ Running Test...';
+            spinner.style.display = 'block';
+            progressBar.style.display = 'block';
+            results.innerHTML = '';
+            results.className = 'results';
+
+            try {
+                const start = Date.now();
+                const promises = [];
+                let completed = 0;
+
+                // Make 50 simultaneous requests
+                for (let i = 0; i < 50; i++) {
+                    promises.push(
+                        fetch('/api/dashboard/stats')
+                            .then(response => {
+                                completed++;
+                                const percent = Math.round((completed / 50) * 100);
+                                progressFill.style.width = percent + '%';
+                                progressFill.textContent = percent + '%';
+                                return response;
+                            })
+                    );
+                }
+
+                const responses = await Promise.all(promises);
+                const end = Date.now();
+                const totalTime = end - start;
+                const avgTime = totalTime / 50;
+
+                // Check if all succeeded
+                const successful = responses.filter(r => r.ok).length;
+                const failed = responses.filter(r => !r.ok).length;
+                const rateLimited = responses.filter(r => r.status === 429).length;
+
+                // Determine pass/fail
+                const allSuccessful = successful === 50;
+                const timePassed = totalTime < 5000;
+                const avgPassed = avgTime < 100;
+                const noRateLimiting = rateLimited === 0;
+
+                const allPassed = allSuccessful && timePassed && avgPassed && noRateLimiting;
+
+                // Display results
+                results.className = allPassed ? 'results success' : 'results warning';
+                results.innerHTML = `
+                    <h2>${allPassed ? '✅ Test PASSED' : '⚠️ Test Issues Detected'}</h2>
+
+                    <div class="metric">
+                        <span class="metric-label">Total Requests:</span>
+                        <span class="metric-value">50</span>
+                    </div>
+
+                    <div class="metric">
+                        <span class="metric-label">Successful Requests:</span>
+                        <span class="metric-value ${allSuccessful ? 'pass' : 'fail'}">${successful}/50 ${allSuccessful ? '✅' : '❌'}</span>
+                    </div>
+
+                    ${failed > 0 ? `
+                    <div class="metric">
+                        <span class="metric-label">Failed Requests:</span>
+                        <span class="metric-value fail">${failed} ❌</span>
+                    </div>
+                    ` : ''}
+
+                    ${rateLimited > 0 ? `
+                    <div class="metric">
+                        <span class="metric-label">Rate Limited (429):</span>
+                        <span class="metric-value fail">${rateLimited} ❌</span>
+                    </div>
+                    ` : ''}
+
+                    <div class="metric">
+                        <span class="metric-label">Total Time:</span>
+                        <span class="metric-value ${timePassed ? 'pass' : 'fail'}">${totalTime}ms ${timePassed ? '✅' : '❌'}</span>
+                    </div>
+
+                    <div class="metric">
+                        <span class="metric-label">Target Total Time:</span>
+                        <span class="metric-value">&lt; 5000ms</span>
+                    </div>
+
+                    <div class="metric">
+                        <span class="metric-label">Average Per Request:</span>
+                        <span class="metric-value ${avgPassed ? 'pass' : 'fail'}">${avgTime.toFixed(2)}ms ${avgPassed ? '✅' : '❌'}</span>
+                    </div>
+
+                    <div class="metric">
+                        <span class="metric-label">Target Average:</span>
+                        <span class="metric-value">&lt; 100ms</span>
+                    </div>
+
+                    <div class="metric">
+                        <span class="metric-label">No Rate Limiting:</span>
+                        <span class="metric-value ${noRateLimiting ? 'pass' : 'fail'}">${noRateLimiting ? 'Yes ✅' : 'No ❌'}</span>
+                    </div>
+
+                    <hr style="margin: 20px 0;">
+
+                    <h3>Test Status Breakdown:</h3>
+                    <div class="metric">
+                        <span class="metric-label">All Requests Successful:</span>
+                        <span class="status ${allSuccessful ? 'pass' : 'fail'}">${allSuccessful ? 'PASS' : 'FAIL'}</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Total Time &lt; 5s:</span>
+                        <span class="status ${timePassed ? 'pass' : 'fail'}">${timePassed ? 'PASS' : 'FAIL'}</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Average Time &lt; 100ms:</span>
+                        <span class="status ${avgPassed ? 'pass' : 'fail'}">${avgPassed ? 'PASS' : 'FAIL'}</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">No Rate Limiting:</span>
+                        <span class="status ${noRateLimiting ? 'pass' : 'fail'}">${noRateLimiting ? 'PASS' : 'FAIL'}</span>
+                    </div>
+
+                    <hr style="margin: 20px 0;">
+
+                    <div style="text-align: center; padding: 20px; background: ${allPassed ? '#d4edda' : '#fff3cd'}; border-radius: 6px; margin-top: 20px;">
+                        <h2 style="margin: 0;">${allPassed ? '🎉 Overall Result: PASS' : '⚠️ Overall Result: NEEDS ATTENTION'}</h2>
+                    </div>
+
+                    ${!allPassed ? `
+                    <div style="margin-top: 20px; padding: 15px; background: #f8d7da; border-left: 4px solid #dc3545; border-radius: 4px;">
+                        <strong>⚠️ Recommendations:</strong>
+                        <ul>
+                            ${!allSuccessful ? '<li>Some requests failed. Check server logs for errors.</li>' : ''}
+                            ${!timePassed ? '<li>Total time exceeded 5 seconds. Consider optimizing database queries or adding caching.</li>' : ''}
+                            ${!avgPassed ? '<li>Average response time too high. Review API endpoint performance.</li>' : ''}
+                            ${!noRateLimiting ? '<li>Rate limiting detected. Increase rate limits or implement request throttling.</li>' : ''}
+                        </ul>
+                    </div>
+                    ` : ''}
+                `;
+
+            } catch (error) {
+                results.className = 'results error';
+                results.innerHTML = `
+                    <h2>❌ Test Failed</h2>
+                    <p><strong>Error:</strong> ${error.message}</p>
+                    <p>Make sure the server is running at <code>http://localhost:8000</code></p>
+                `;
+            } finally {
+                // Re-enable button
+                btn.disabled = false;
+                btn.textContent = '▶️ Run Performance Test';
+                spinner.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

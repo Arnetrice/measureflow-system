@@ -67,6 +67,74 @@ button:hover {
     background-color: #8B0000; /* Darker Red */
 }
 
+/* Line Item Section Styles */
+.line-item-section {
+    margin-bottom: 25px;
+    padding: 15px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+}
+
+.section-heading {
+    color: #495057;
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 10px 0;
+    padding-bottom: 5px;
+}
+
+.section-divider {
+    border: none;
+    height: 1px;
+    background-color: #dee2e6;
+    margin: 0 0 15px 0;
+}
+
+/* Form Row Styles */
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    margin-bottom: 5px;
+    font-weight: 600;
+    color: #495057;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    padding: 8px 12px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    font-size: 14px;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #B22222;
+    box-shadow: 0 0 0 0.2rem rgba(178, 34, 34, 0.25);
+}
+
+/* Default Indicator */
+.default-indicator {
+    color: #B22222;
+    font-weight: 600;
+    font-size: 12px;
+}
+
 /* Responsive Design */
 
 @media (max-width: 1200px) {
@@ -79,6 +147,16 @@ button:hover {
 @media (max-width: 768px) {
     form {
         width: 100%; /* Full width on smaller devices */
+    }
+    
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    
+    .line-item-section {
+        padding: 10px;
+        margin-bottom: 20px;
     }
 }
 

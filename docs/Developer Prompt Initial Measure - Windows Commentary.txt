@@ -1,0 +1,75 @@
+Developer Prompt: Initial Measure Sheet – Summary Logic (Windows)
+Objective
+
+Implement an automated logic that analyzes the Initial Measure Sheet data and generates a human-readable summary highlighting similarities, differences, and data quality observations for Windows line items.
+
+Scope
+
+This summary applies only to Windows for now. Later, we’ll extend similar logic to Sliding Glass Door, Swing Door, and Specialty Door sections.
+
+Expected Behavior
+
+On summary generation:
+
+The system should scan all Window line items in the measure sheet table.
+
+Output a natural-language summary describing:
+
+Common attributes across all line items.
+
+Notable differences between line items.
+
+Missing or incomplete data.
+
+Observations relevant to manufacturing or data integrity.
+
+Example Summary (based on current sheet)
+
+Summary (Example):
+No values listed for Material, Frame Color, Glass Make-Up, or Glass Color. These fields are essential and should be populated for every line item. Most homes maintain consistency across these values, so missing data should be corrected.
+
+There is variation in Fin/Flange, with both “Fin” and “None” entries present — this is acceptable in some cases but should be verified since “None” is less common.
+
+Stucco type appears in all entries and should be reviewed for accuracy.
+
+No uniform defaults detected across line items. Frame and material consistency should be verified before final submission.
+
+Key Rules / Commentary Conditions
+1. Missing Field Commentary
+
+If any of the following columns contain null or blank values:
+
+Material
+
+Frame Color
+
+Glass Make-Up
+
+Glass Color
+
+→ Include commentary like:
+
+“No values listed for [fields]. These details are very important and should exist for each line item.”
+
+2. Difference Commentary
+
+When a field contains multiple unique values across line items:
+
+Highlight which field(s) vary and the count for each distinct value.
+Example:
+
+“Fin/Flange varies across line items: Fin (3), None (2).”
+
+3. Consistency Commentary
+
+If all line items share the same value for a given field → note that consistency.
+Example:
+
+“All items use White for Frame Color.”
+
+4. Stucco Commentary
+
+Always mention Stucco if present — highlight texture or pattern variations.
+Example:
+
+“Stucco pattern is Textured for all items; verify compatibility with Fin type.”

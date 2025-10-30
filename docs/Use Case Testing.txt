@@ -1,0 +1,992 @@
+?? BASIC FUNCTIONALITY TESTS
+Test 1: Create New Initial Measure Sheet
+Steps:
+1. Navigate to http://localhost:8000/measure-sheet/initial
+2. Click the "+" button to start a new measure sheet
+3. Enter Project Number: P-12345
+4. Fill in Customer & Jobsite Information:
+* Customer Name: John Doe
+* Email: john@example.com
+* Phone: 55512344567
+* Jobsite Address: 123 Main St
+* City: Los Angeles
+* State: CA
+* ZIP: 90001
+5. Fill in Created By: Test User
+6. Answer default questions (toggle any option)
+7. Add at least one line item (Window or Door)
+8. Click "Save Draft"
+9. Expected Result: Measure sheet saved with Draft status
+10. Verify: Check dashboard - should show +1 in "Initial Drafts"
+
+Test 2: Finalize Initial Measure Sheet
+Steps:
+1. Open the measure sheet you created in Test 1
+2. Ensure all required fields are filled
+3. Ensure at least one line item exists
+4. Click "Submit Final Measure" (or "Finalize" button)
+5. Confirm the submission
+6. Expected Result: Success message appears, measure sheet status = Finalized
+7. Verify:
+* Dashboard shows +1 in "Initial Finalized"
+* Dashboard shows -1 in "Initial Drafts"
+* Check /api/measure-sheet/{id}/status-history - should show transition from Draft ? Finalized
+
+Test 3: Access Final Measure for Finalized Sheet
+Steps:
+1. Navigate to http://localhost:8000/measure-sheet/final
+2. In the search box, enter the Project Number from Test 1: P-12345
+3. Click Search or press Enter
+4. Expected Result:
+* Measure sheet loads successfully
+* All line items appear with Initial measurements visible
+* Final measurement input fields are enabled
+5. Verify:
+* Check /api/measure-sheet/{id}/status-history
+* Should show new entry: Not Started ? In Progress with changed_by: System
+* Dashboard should show +1 in "Final In Progress"
+
+Test 4: Save Final Measure as Draft
+Steps:
+1. With the Final Measure sheet from Test 3 still open
+2. Fill in ONLY final width for the first line item: 36.5
+3. Leave final height and other fields empty
+4. Click "Save Draft"
+5. Expected Result: Success message, data is saved
+6. Verify:
+* Refresh the page or re-search for the same measure sheet
+* The 36.5 you entered should still be there
+* Other fields should still be empty
+* Status should remain "In Progress" (NOT "Completed")
+
+Test 5: Submit Complete Final Measurements
+Steps:
+1. Continue with the measure sheet from Test 4
+2. Fill in ALL required fields for ALL line items:
+* For Windows:
+* Final Width: 36.5
+* Final Height: 48.0
+* Stucco: Select Yes or No
+* Fin/Flange: Select Yes or No
+* For Sliding Glass Doors:
+* Final Width: 72.0
+* Final Height: 80.0
+* Track Depth: 4.5
+* Stucco: Select option
+* Fin/Flange: Select option
+* For Swing/Specialty Doors:
+* Final Width: 36.0
+* Final Height: 80.0
+* Frame Depth: 6.75
+* Stucco: Select option
+* Fin/Flange: Select option
+3. Add Final Notes (optional): All measurements verified on site
+4. Click "Submit Final Measure"
+5. Confirm the submission
+6. Expected Result: Success message, status = Completed
+7. Verify:
+* Dashboard shows +1 in "Final Completed"
+* Dashboard shows -1 in "Final In Progress"
+* Status history shows: In Progress ? Completed with your user name
+
+?? VALIDATION & ERROR HANDLING TESTS
+Test 6: Try to Access Final Measure for Non-Finalized Sheet
+Steps:
+1. Create a NEW measure sheet and save it as Draft (don't finalize)
+2. Note its Project Number: P-99999
+3. Navigate to Final Measure page: http://localhost:8000/measure-sheet/final
+4. Search for P-99999
+5. Expected Result:
+* Error message appears: "Initial measure sheet must be finalized first"
+* Message should say: "Measure sheet P-99999 is currently in Draft status"
+6. Verify: No measure data loads, form remains empty
+
+Test 7a: Submit Final Measure WITHOUT Final Width
+Steps:
+1. Open a finalized measure sheet on Final Measure page
+2. Fill in Final Height: 48.0
+3. Fill in Stucco and Fin/Flange
+4. Leave Final Width EMPTY
+5. Click "Submit Final Measure"
+6. Expected Result:
+* Custom modal popup appears with error
+* Message includes: "Line 1: Final Width is required"
+* Submission is blocked
+7. Verify: Status remains "In Progress", not "Completed"
+
+Test 7b: Submit Final Measure WITHOUT Final Height
+Steps:
+1. Continuing from Test 7a
+2. NOW fill in Final Width: 36.5
+3. Leave Final Height EMPTY
+4. Fill in Stucco and Fin/Flange
+5. Click "Submit Final Measure"
+6. Expected Result:
+* Modal popup appears: "Line 1: Final Height is required"
+* Submission blocked
+7. Verify: Check database - final_width should NOT be saved
+
+Test 7c: Submit Final Measure WITHOUT Stucco
+Steps:
+1. Fill in Final Width: 36.5
+2. Fill in Final Height: 48.0
+3. Leave Stucco dropdown unselected
+4. Fill in Fin/Flange
+5. Click "Submit Final Measure"
+6. Expected Result:
+* Error: "Line 1: Stucco is required"
+* Submission blocked
+
+Test 7d: Submit Final Measure WITHOUT Fin/Flange
+Steps:
+1. Fill in Final Width: 36.5
+2. Fill in Final Height: 48.0
+3. Fill in Stucco
+4. Leave Fin/Flange dropdown unselected
+5. Click "Submit Final Measure"
+6. Expected Result:
+* Error: "Line 1: Fin/Flange is required"
+* Submission blocked
+
+Test 8: Track Depth Validation for Window Units
+Steps:
+1. Open a measure sheet with a Window line item (e.g., Casement, Single Hung)
+2. On Final Measure page, locate the Window line item
+3. Observe the Track Depth input field
+4. Expected Result:
+* Track Depth field should be disabled (grayed out)
+* Frame Depth field should be disabled (grayed out)
+5. Try to fill in values - you shouldn't be able to
+6. Fill in other required fields (Width, Height, Stucco, Fin/Flange)
+7. Click "Submit Final Measure"
+8. Expected Result:
+* NO validation error about Track Depth or Frame Depth
+* Submission succeeds if all other required fields are filled
+
+Test 9a: Track Depth Validation for Sliding Glass Door
+Steps:
+1. Open a measure sheet with a Sliding Glass Door (unit type = Slider or Sliding)
+2. On Final Measure page, locate the SGD line item
+3. Observe:
+* Track Depth field should be enabled (white background, editable)
+* Frame Depth field should be disabled (grayed out)
+4. Fill in Final Width: 72.0, Final Height: 80.0
+5. Fill in Stucco and Fin/Flange
+6. Leave Track Depth EMPTY
+7. Click "Submit Final Measure"
+8. Expected Result:
+* Error: "Line X: Track Depth is required for Slider"
+* Submission blocked
+
+Test 9b: Frame Depth Should Be Disabled for SGD
+Steps:
+1. Same measure sheet as Test 9a
+2. Try to click in the Frame Depth field
+3. Expected Result: Cannot enter data, field is disabled
+4. Now fill in Track Depth: 4.5
+5. Click "Submit Final Measure"
+6. Expected Result:
+* Submission succeeds (if all other fields filled)
+* Frame Depth is saved as NULL or 0 in database
+
+Test 10a: Frame Depth Validation for Swing Door
+Steps:
+1. Open a measure sheet with a Swing Door line item
+2. On Final Measure page, locate the Swing Door line
+3. Observe:
+* Frame Depth field should be enabled
+* Track Depth field should be disabled
+4. Fill in Final Width: 36.0, Final Height: 80.0
+5. Fill in Stucco and Fin/Flange
+6. Leave Frame Depth EMPTY
+7. Click "Submit Final Measure"
+8. Expected Result:
+* Error: "Line X: Frame Depth is required for [unit type]"
+* Submission blocked
+
+Test 10b: Leg Height Validation for Shape Unit
+Steps:
+1. Open a measure sheet with unit type = Shape or SH-Radius
+2. Fill in Final Width and Final Height
+3. Leave Final Leg Height EMPTY
+4. Fill in Stucco, Fin/Flange, and applicable depth field
+5. Click "Submit Final Measure"
+6. Expected Result:
+* Error: "Line X: Final Leg Height is required for Shape"
+* Submission blocked
+7. Now fill in Final Leg Height: 12.0
+8. Click "Submit Final Measure"
+9. Expected Result: Submission succeeds
+
+?? DASHBOARD & REPORTING TESTS
+Test 11: Dashboard Statistics Accuracy
+Steps:
+1. Open database tool or run SQL query:
+   SELECT measure_status, COUNT(*) FROM measure_sheets GROUP BY measure_status;
+   SELECT final_measure_status, COUNT(*) FROM measure_sheets GROUP BY final_measure_status;
+2. Write down the counts:
+* Draft: _
+* Finalized: _
+* Not Started: _
+* In Progress: _
+* Completed: _
+3. Navigate to http://localhost:8000/dashboard
+4. Compare the numbers on dashboard with your database counts
+5. Expected Result: Numbers should match exactly
+6. Verify:
+* Total Measure Sheets = Sum of all
+* Initial Draft count matches database
+* Initial Finalized count matches database
+* Final statuses all match database
+
+Test 12: Dashboard Progress Bars
+Steps:
+1. On the dashboard page
+2. Look at "Initial Measure Progress" section
+3. Calculate expected percentage:
+* Formula: (Initial Finalized / (Initial Draft + Initial Finalized)) × 100
+* Example: If 12 finalized and 28 drafts: (12 / 40) × 100 = 30%
+4. Verify: Progress bar is approximately 30% filled (visual estimate)
+5. Hover over or inspect the progress bar width style
+6. Repeat for "Final Measure Progress":
+* Formula: (Final Completed / (All Final Statuses)) × 100
+7. Expected Result: Visual progress matches calculated percentage
+
+Test 13: View Status History via API
+Steps:
+1. Choose a measure sheet that has been through multiple status changes
+* Example: Created as Draft ? Finalized ? Accessed for Final ? Completed
+2. Note its measure_sheet_id: 1071
+3. Open browser or use Postman to GET:
+   http://localhost:8000/api/measure-sheet/1071/status-history
+4. Expected Result: JSON response with array of history entries
+5. Verify each entry has:
+* status_type: "initial" or "final"
+* old_status: previous status
+* new_status: new status
+* changed_by: username or "System"
+* changed_at: timestamp
+* notes: optional description
+6. Verify order: Most recent should be first (DESC order)
+
+Test 14a: Filter by Initial Status = Draft
+Steps:
+1. In browser or Postman, GET:
+   http://localhost:8000/api/measure-sheets/by-status?initial_status=Draft
+2. Expected Result: JSON array of measure sheets
+3. Verify: Every measure sheet in response has "measure_status": "Draft"
+4. Count the results and compare with dashboard "Initial Drafts" number
+
+Test 14b: Filter by Final Status = In Progress
+Steps:
+1. GET:
+   http://localhost:8000/api/measure-sheets/by-status?final_status=In Progress
+2. Verify: All results have "final_measure_status": "In Progress"
+3. Compare count with dashboard "Final In Progress" number
+
+Test 14c: Filter by BOTH Statuses
+Steps:
+1. GET:
+   http://localhost:8000/api/measure-sheets/by-status?initial_status=Finalized&final_status=Completed
+2. Expected Result: Only measure sheets that are BOTH finalized AND completed
+3. Verify: Each result has:
+* "measure_status": "Finalized"
+* "final_measure_status": "Completed"
+
+Test 15: Dashboard Recent Activity Table
+Steps:
+1. On dashboard, scroll to "Recent Measure Sheets" table
+2. Verify table shows:
+* Project Number
+* Created By
+* Created Date
+* Initial Status badge (colored: gray=Draft, green=Finalized)
+* Final Status badge (colored: gray=Not Started, yellow=In Progress, green=Completed, red=Rejected)
+3. Click "View" button on any row
+4. Expected Result: Opens Initial Measure sheet in new tab or same tab
+5. Go back to dashboard
+6. Click "Final" button on a Finalized measure sheet
+7. Expected Result: Opens Final Measure sheet
+8. Verify: "Final" button only appears for Finalized measures (not Drafts)
+
+?? STATUS TRANSITION TESTS
+Test 16: Try to Revert Finalized to Draft (Should Fail)
+Steps:
+1. Open Python console or create a test script:
+   from src.core.services.status_management_service import StatusManagementService
+   status_service = StatusManagementService()
+   
+   # Try to revert measure sheet 1071 from Finalized to Draft
+   success, message = status_service.update_initial_status(
+       measure_sheet_id=1071,
+       new_status='Draft',
+       changed_by='Test User'
+   )
+   print(f"Success: {success}")
+   print(f"Message: {message}")
+2. Expected Result:
+* Success: False
+* Message: "Invalid status transition from 'Finalized' to 'Draft' for initial measure"
+3. Verify: Check database - measure_status should still be "Finalized"
+
+Test 17: Try to Skip "In Progress" (Should Fail)
+Steps:
+1. Find a measure sheet with final_measure_status = 'Not Started'
+2. Run Python code:
+   success, message = status_service.update_final_status(
+       measure_sheet_id=1052,
+       new_status='Completed',
+       changed_by='Test User'
+   )
+   print(f"Success: {success}")
+   print(f"Message: {message}")
+3. Expected Result:
+* Success: False
+* Message: "Invalid status transition from 'Not Started' to 'Completed' for final measure"
+4. Verify: final_measure_status should still be "Not Started"
+
+Test 18: Rejected ? In Progress ? Completed (Should Work)
+Steps:
+1. First, manually set a measure sheet to "Rejected":
+   # First transition to In Progress
+   status_service.update_final_status(1071, 'In Progress', 'Test User')
+   # Then reject it
+   status_service.update_final_status(1071, 'Rejected', 'Supervisor', 'Measurements incorrect')
+2. Verify: Status is now "Rejected"
+3. Now retry:
+   success, message = status_service.update_final_status(1071, 'In Progress', 'Installer')
+   print(f"Retry Success: {success}")
+4. Expected Result: Success: True
+5. Now complete it:
+   success, message = status_service.update_final_status(1071, 'Completed', 'Installer')
+6. Expected Result: Success: True
+7. Verify status history: Should show:
+* Rejected ? In Progress
+* In Progress ? Completed
+
+Test 19: Concurrent Access
+Steps:
+1. Open measure sheet P-12345 in Browser Window A
+2. Open same measure sheet P-12345 in Browser Window B (use incognito or different browser)
+3. In Window A: Change final width to 40.0, click "Save Draft"
+4. In Window B: DO NOT refresh yet - change final height to 50.0
+5. In Window B: Click "Save Draft"
+6. Expected Result: Window B's save should succeed
+7. Refresh Window A
+8. Verify:
+* Final width = 40.0 (from Window A)
+* Final height = 50.0 (from Window B)
+* Both changes are saved
+9. Check status history - should show both draft saves
+
+Test 20: Duplicate Submission Prevention
+Steps:
+1. Open a Final Measure sheet, fill all required fields
+2. Click "Submit Final Measure"
+3. IMMEDIATELY (within 5 seconds) click "Submit Final Measure" again
+4. Expected Result:
+* Second submission should be ignored OR
+* Message: "Submission already processed"
+5. Check status history: Should only show ONE "Completed" entry
+6. Verify: Email notification sent only ONCE (not twice)
+7. Wait 6 minutes, try submitting again
+8. Expected Result: Should get error "already completed" (cannot re-complete)
+
+?? EDGE CASES & STRESS TESTS
+Test 21: Empty Measure Sheet
+Steps:
+1. Create new measure sheet
+2. Fill in customer info and created by
+3. Answer default questions
+4. DO NOT add any line items (0 line items)
+5. Click "Submit Final Measure" to finalize
+6. Expected Result: Should either:
+* Get validation error: "At least one line item required"
+* OR succeed but show warning
+7. If it succeeds, try accessing on Final Measure page
+8. Verify: System doesn't crash, handles gracefully
+
+Test 22: Large Measure Sheet (50+ Line Items)
+Steps:
+1. Create new measure sheet
+2. Add 50-60 line items (mix of Windows, SGD, Doors)
+3. Save and finalize
+4. Access on Final Measure page
+5. Measure performance:
+* Time to load: Should be < 5 seconds
+* Scrolling should be smooth
+6. Fill in final measurements for all 50+ items
+7. Click "Submit Final Measure"
+8. Expected Result:
+* Validation runs for all items
+* If any field missing, specific line number in error
+* Submission completes within 10 seconds
+9. Verify: All 50+ items saved correctly in database
+
+Test 23: Special Characters in Final Notes
+Steps:
+1. On Final Measure page, in Final Notes field, enter:
+   Test <script>alert('XSS')</script> with "quotes" and 'apostrophes'
+   Also test: & ampersand, > greater, < less than
+   And émojis: ????
+2. Click "Submit Final Measure"
+3. Expected Result: Saves successfully
+4. Generate Final PDF
+5. Verify in PDF:
+* Special characters are properly escaped
+* No <script> tag executes
+* Quotes and apostrophes display correctly
+* Emojis display or are safely ignored
+6. Check status history notes - try adding:
+   Rejected due to "incorrect" measurements & <invalid> data
+7. Verify: No SQL injection or XSS vulnerability
+
+Test 24: Rapid Status Changes
+Steps:
+1. Open Final Measure sheet
+2. Enter final width: 36.5, click "Save Draft"
+3. Immediately change to 37.0, click "Save Draft" again
+4. Repeat 5 times rapidly
+5. Expected Result: All saves succeed (or queue properly)
+6. Check status history
+7. Verify: Multiple "draft save" entries if tracked OR single "In Progress" entry
+8. Database should have final value: 37.0 (or last saved value)
+
+Test 25: Database Connection Issues
+Steps:
+1. While final measure submission is in progress, temporarily stop the database or disconnect network
+2. Click "Submit Final Measure"
+3. Expected Result:
+* Error message appears
+* User-friendly: "Database connection error. Please try again."
+4. Verify:
+* Status did NOT change to "Completed"
+* Partial data was NOT saved
+* Database rolled back transaction
+5. Reconnect database, try submission again
+6. Expected Result: Now succeeds
+??? BACKUP & RECOVERY TESTS
+Test 26: Create Backup
+Steps:
+1. Open terminal/command prompt in project directory
+2. Run:
+   python backup_status_management.py backup
+3. Expected Result:
+* Console output: "?? Creating backup of current database state..."
+* "?? Backing up measure_sheets table..."
+* "? Backup created successfully in backups/status_management_YYYYMMDD_HHMMSS"
+4. Verify:
+* Navigate to backups/ folder
+* Should see new folder: status_management_20250115_143022 (or similar timestamp)
+* Inside folder, find: measure_sheets_backup.sql
+5. Open the SQL file in text editor
+6. Verify file contains:
+* CREATE TABLE statement
+* INSERT statements with actual data
+* File size > 0 bytes
+7. Note the backup directory path for later tests
+
+Test 27: Revert Status Management Changes
+Steps:
+1. BEFORE reverting, record current state:
+* Count total measure sheets in database
+* Count measure sheets with each final_measure_status
+* Take screenshot of dashboard
+2. Run:
+   python backup_status_management.py revert
+3. Expected Result:
+* "?? Reverting status management changes..."
+* "?? Removing final_measure_status column..."
+* "?? Dropping measure_sheet_status_history table..."
+* "? Status management changes reverted successfully"
+4. Verify in database:
+   DESCRIBE measure_sheets;
+* final_measure_status column should NOT exist
+   SHOW TABLES LIKE 'measure_sheet_status_history';
+* Table should NOT exist (0 rows returned)
+5. Access dashboard at http://localhost:8000/dashboard
+6. Expected Result:
+* Dashboard should show error OR
+* Only show initial measure statistics (no final statistics)
+7. Try to access Final Measure page
+8. Verify: Should still work, but status tracking features disabled
+
+Test 28: Restore from Backup
+Steps:
+1. After completing Test 27, run:
+   python backup_status_management.py restore backups/status_management_20250115_143022
+(Use the actual backup directory from Test 26)
+2. Expected Result:
+* "?? Restoring from backup: backups/status_management_..."
+* "? Restore completed successfully"
+3. Verify in database:
+   DESCRIBE measure_sheets;
+* final_measure_status column should exist again
+   SELECT COUNT(*) FROM measure_sheet_status_history;
+* Should show history records
+4. Access dashboard
+5. Expected Result: Dashboard fully functional with all statistics
+6. Verify counts match what you recorded before revert in Test 27
+7. Check status history for any measure sheet
+8. Expected Result: All history entries restored
+
+Test 29: Partial Backup Corruption
+Steps:
+1. Create a new backup:
+   python backup_status_management.py backup
+2. Note the backup directory path
+3. Open measure_sheets_backup.sql in text editor
+4. Corrupt the file by:
+* Deleting random INSERT statements
+* Adding invalid SQL syntax: BLAH BLAH INVALID;
+* Removing semicolons from statements
+5. Save the corrupted file
+6. Try to restore from corrupted backup:
+   python backup_status_management.py restore backups/status_management_[corrupted]
+7. Expected Result:
+* "? Restore failed: [error message]"
+* Error message describes SQL syntax error
+8. Verify:
+* Database is NOT partially corrupted
+* Original data still intact (rollback occurred)
+9. Check that application still works normally
+
+Test 30: Multiple Backups
+Steps:
+1. Create first backup at Time 1:
+   python backup_status_management.py backup
+Note folder: backups/status_management_20250115_140000
+2. Wait 2 minutes
+3. Make some changes:
+* Finalize a draft measure sheet
+* Complete a final measure
+4. Create second backup at Time 2:
+   python backup_status_management.py backup
+Note folder: backups/status_management_20250115_140200
+5. Make more changes:
+* Create new measure sheet
+6. Now restore from FIRST backup (older one):
+   python backup_status_management.py restore backups/status_management_20250115_140000
+7. Expected Result: Database reverts to state at Time 1
+8. Verify:
+* The measure sheet finalized in step 3 should be back to Draft
+* The final measure completed in step 3 should be back to In Progress
+* The new measure sheet from step 6 should NOT exist
+9. Now restore from SECOND backup:
+   python backup_status_management.py restore backups/status_management_20250115_140200
+10. Verify: Database now at state from Time 2 (between changes)
+
+?? INTEGRATION & WORKFLOW TESTS
+Test 31: Complete Workflow - New Project Start to Finish
+Steps:
+1. Create Initial Measure (Draft)
+* Navigate to Initial Measure page
+* Click "+" to start new
+* Enter Project Number: P-77777
+* Fill in all customer/jobsite info
+* Created By: Workflow Tester
+* Answer defaults: Select manufacturers (e.g., Aldora)
+* Add 3 line items:
+* 1 Window (Casement)
+* 1 Sliding Glass Door
+* 1 Swing Door
+* Click "Save Draft"
+* Verify: Dashboard shows +1 Draft
+2. Access Status History (Should be empty)
+* Check: /api/measure-sheet/{id}/status-history
+* Expected: Empty array or only creation record
+3. Finalize Initial Measure
+* Re-open the measure sheet
+* Review all data
+* Click "Submit Final Measure"
+* Confirm
+* Verify:
+* Success message
+* Dashboard: -1 Draft, +1 Finalized
+* Status history shows: Draft ? Finalized
+4. Access for Final Measurements
+* Go to Final Measure page
+* Search for P-77777
+* Verify:
+* Loads successfully
+* All 3 line items visible
+* Initial measurements shown in gray
+* Status history shows: Not Started ? In Progress
+* Dashboard: +1 In Progress
+5. Save Partial Final Measurements (Draft)
+* Fill in final measurements for only 1 line item
+* Click "Save Draft"
+* Verify:
+* Data saved
+* Status remains "In Progress"
+* No new status history entry
+6. Complete All Final Measurements
+* Fill in remaining 2 line items
+* Add Final Notes: Project P-77777 completed successfully
+* Click "Submit Final Measure"
+* Confirm
+* Verify:
+* Success message
+* Dashboard: -1 In Progress, +1 Completed
+* Status history shows: In Progress ? Completed
+7. Check Complete Audit Trail
+* View full status history: /api/measure-sheet/{id}/status-history
+* Should show 3 entries:
+1. Draft ? Finalized (by Workflow Tester)
+2. Not Started ? In Progress (by System)
+3. In Progress ? Completed (by Workflow Tester)
+* All with timestamps and notes
+8. Generate Both PDFs
+* Generate Initial PDF
+* Generate Final PDF
+* Verify: Both PDFs create successfully
+* Open Final PDF, check:
+* Final measurements are shown
+* Final Notes appear
+* Red highlighting for differences
+
+Test 32: Multiple Versions of Same Project
+Steps:
+1. Create Version 1
+* Create measure sheet with Project Number: P-88888
+* Add 2 line items
+* Save and Finalize (Version 1)
+* Complete final measurements
+* Verify: Status = "Finalized" and "Completed"
+2. Create Version 2
+* Go to Initial Measure page
+* Enter Project Number: P-88888 again
+* Modal should appear: "Project P-88888 Already Exists"
+* Choose: "Create New Version"
+* Verify: Version field shows "2"
+3. Fill Version 2
+* Customer info auto-populates (same as V1)
+* Add different line items than Version 1
+* Save and Finalize Version 2
+4. Check Status Independence
+* Get status for Version 1:
+     /api/measure-sheet/{v1_id}/status-history
+* Get status for Version 2:
+     /api/measure-sheet/{v2_id}/status-history
+* Verify:
+* Version 1: Shows "Completed" status
+* Version 2: Shows "Not Started" status (independent)
+* Status histories are separate
+5. Work on Version 2 Final
+* Access Version 2 on Final Measure page
+* Verify: Status changes to "In Progress" (doesn't affect V1)
+* Complete Version 2
+* Verify: Version 2 = "Completed", Version 1 still = "Completed"
+6. Dashboard View
+* Check dashboard
+* Search for project: P-88888
+* Expected Result: Both versions appear in results
+* Each version shows its own status badges
+
+Test 33: PDF Generation with Different Statuses
+Steps:
+1. Draft Initial Measure PDF
+* Create measure sheet, save as Draft (don't finalize)
+* Generate Initial PDF
+* Expected Result: PDF generates successfully
+* Verify: No status information in PDF (or shows "Draft")
+2. Finalized Initial Measure PDF
+* Finalize the same measure sheet
+* Regenerate Initial PDF
+* Expected Result: PDF generates
+* Verify:
+* Shows finalized date
+* Shows "Finalized" status if displayed
+3. In Progress Final Measure PDF
+* Access finalized sheet on Final Measure page (sets to In Progress)
+* Fill in only some final measurements
+* Generate Final PDF
+* Expected Result: PDF generates
+* Verify:
+* Completed measurements show in PDF
+* Empty measurements show as blank or N/A
+* No errors/crashes
+4. Completed Final Measure PDF
+* Complete all final measurements and submit
+* Generate Final PDF
+* Expected Result: PDF generates
+* Verify:
+* All final measurements shown
+* Red highlighting for differences
+* Final Notes section appears
+* Shows completion date/status
+5. PDF Generation After Status Change
+* Use same measure sheet
+* Wait a minute, regenerate Final PDF
+* Verify:
+* Timestamp updates
+* Status still shows "Completed"
+* Data remains consistent
+
+Test 34: Email Notifications with Status
+Steps:
+1. Ensure email settings are configured in .env:
+   SMTP_SERVER=smtp.gmail.com
+   SMTP_PORT=587
+   SMTP_USERNAME=your_email@gmail.com
+   SMTP_PASSWORD=your_app_password
+   ADMIN_EMAIL=admin@sthwindows.com
+2. Submit Final Measure
+* Complete a final measure sheet
+* Submit it (triggers email)
+3. Check Email Received
+* Open admin email inbox
+* Expected Result: Email received with subject:
+"Final Measurements Submitted - Job #[measure_id]"
+4. Verify Email Content:
+* Shows measure sheet ID
+* Shows project number
+* Shows customer name
+* Check if status is mentioned:
+* Should reference "Completed" status
+* Or reference "Final Measurements Submitted"
+5. Check Status History
+* After email sent, check status history
+* Verify: Entry shows status changed to "Completed" with timestamp matching email send time
+6. Test Email for Initial Finalization
+* Finalize an initial measure sheet
+* Check if email is sent
+* Verify: Email subject references "Initial Measure Sheet Created" or similar
+* Verify: Status history updated before email sent
+
+Test 35: Search Functionality with Status
+Steps:
+1. Search by Project Number
+* On Initial Measure page, search for: P-12345
+* Expected Result: Measure sheet loads
+* Verify: Somewhere visible, status is shown (Draft or Finalized)
+2. Search by Measure Sheet ID
+* Search for: 1071
+* Expected Result: Measure sheet loads
+* Check if status indicators are present
+3. Search on Final Measure Page
+* Go to Final Measure page
+* Search for finalized sheet: P-12345
+* Expected Result: Loads successfully
+* Verify: Status automatically changes to "In Progress" if it was "Not Started"
+4. Search for Draft (Should Fail)
+* On Final Measure page
+* Search for a Draft measure sheet
+* Expected Result: Error message
+* Verify: Message mentions status: "Must be finalized first"
+5. Search with Multiple Results
+* Search for project number with multiple versions
+* Expected Result:
+* Modal or dropdown showing all versions
+* Each version shows its status
+* Select specific version
+* Verify: Correct version loads with correct status
+6. Dashboard Search/Filter
+* On dashboard, if there's a search or filter
+* Filter by status: "In Progress"
+* Expected Result: Only shows measures with final_measure_status = "In Progress"
+* Try other status filters
+
+?? API & DATA INTEGRITY TESTS
+Test 36: API Rate Limiting / Performance
+Steps:
+1. Open browser developer console (F12)
+2. Run this JavaScript in console:
+   async function testRateLimit() {
+       const start = Date.now();
+       const promises = [];
+       
+       // Make 50 simultaneous requests
+       for (let i = 0; i < 50; i++) {
+           promises.push(fetch('/api/dashboard/stats'));
+       }
+       
+       const results = await Promise.all(promises);
+       const end = Date.now();
+       
+       console.log(`50 requests completed in ${end - start}ms`);
+       console.log(`Average: ${(end - start) / 50}ms per request`);
+       
+       // Check if all succeeded
+       const successful = results.filter(r => r.ok).length;
+       console.log(`Successful: ${successful}/50`);
+   }
+   
+   testRateLimit();
+3. Expected Result:
+* All 50 requests succeed
+* Total time < 5000ms (5 seconds)
+* Average per request < 100ms
+* No rate limiting errors (429 status codes)
+4. Check Server Logs
+* Verify: No errors or warnings about too many connections
+* Server remains responsive
+5. Refresh Dashboard
+* After the 50 requests, refresh the dashboard
+* Verify: Loads normally, data is correct
+
+Test 37: Malformed API Requests
+Steps:
+1. Invalid Measure Sheet ID (Non-numeric)
+* In browser, navigate to:
+     http://localhost:8000/api/measure-sheet/abc123/status-history
+* Expected Result:
+* HTTP 422 (Unprocessable Entity) OR 400 (Bad Request)
+* JSON response with error message
+* Message: "Invalid measure sheet ID" or validation error
+2. Non-existent Measure Sheet ID
+* Try:
+     http://localhost:8000/api/measure-sheet/999999/status-history
+* Expected Result:
+* HTTP 404 (Not Found) OR empty array []
+* No server crash
+3. Invalid Status Type
+* Try:
+     http://localhost:8000/api/measure-sheet/1071/status-history?status_type=invalid
+* Expected Result:
+* Returns empty array OR validation error
+* Does not crash
+4. Missing Required Parameters
+* Try:
+     http://localhost:8000/api/measure-sheets/by-status
+(No parameters)
+* Expected Result: Returns all measure sheets OR empty array
+5. SQL Injection Attempt
+* Try:
+     http://localhost:8000/api/measure-sheet/1071' OR '1'='1/status-history
+* Expected Result:
+* Sanitized/rejected
+* No database access with injected SQL
+* Error message or 422 status
+
+Test 38: Status History Filtering
+Steps:
+1. Filter by Initial Status Type Only
+* GET:
+     http://localhost:8000/api/measure-sheet/1071/status-history?status_type=initial
+* Expected Result: JSON array
+* Verify: Every entry has "status_type": "initial"
+* Verify: No entries with "status_type": "final"
+2. Filter by Final Status Type Only
+* GET:
+     http://localhost:8000/api/measure-sheet/1071/status-history?status_type=final
+* Verify: All entries have "status_type": "final"
+3. No Filter (All History)
+* GET:
+     http://localhost:8000/api/measure-sheet/1071/status-history
+* Expected Result: Both "initial" and "final" entries returned
+4. Count Verification
+* Count entries from filtered requests
+* Sum of initial + final = total entries from unfiltered request
+* Verify: Math checks out
+5. Order Verification
+* Verify: All results ordered by changed_at DESC (newest first)
+* First entry should be most recent change
+
+Test 39: Database Constraint Violations
+Steps:
+1. Invalid Status Type in History
+* Try to insert directly via SQL:
+     INSERT INTO measure_sheet_status_history 
+     (measure_sheet_id, status_type, new_status, changed_by)
+     VALUES (1071, 'invalid_type', 'Test', 'Tester');
+* Expected Result:
+* SQL Error: "Data truncated" or "Invalid ENUM value"
+* Insert fails
+* Verify: Record NOT in database
+2. NULL in Required Field
+* Try:
+     INSERT INTO measure_sheet_status_history 
+     (measure_sheet_id, status_type, new_status, changed_by)
+     VALUES (1071, 'initial', NULL, 'Tester');
+* Expected Result: Error: "Column 'new_status' cannot be null"
+* Verify: Insert fails
+3. Foreign Key Violation
+* Try to insert history for non-existent measure sheet:
+     INSERT INTO measure_sheet_status_history 
+     (measure_sheet_id, status_type, new_status, changed_by)
+     VALUES (999999, 'initial', 'Draft', 'Tester');
+* Expected Result:
+* Error: "Cannot add or update child row: foreign key constraint fails"
+* Verify: Record NOT created
+4. Test via Python Service
+* Try using status service with invalid data:
+     from src.core.services.status_management_service import StatusManagementService
+     status_service = StatusManagementService()
+     
+     # Try invalid status
+     success, msg = status_service.update_final_status(
+         999999,  # non-existent
+         'Completed',
+         'Tester'
+     )
+     print(f"Success: {success}, Message: {msg}")
+* Expected Result: Success: False, error message describes issue
+
+Test 40: Cross-User Status Visibility
+Steps:
+1. User A Creates and Finalizes
+* Log in as User A (or use Created By: "User A")
+* Create measure sheet P-99001
+* Add line items
+* Finalize it
+* Verify: Status history shows changed_by: "User A"
+2. User B Accesses for Final Measure
+* Open a different browser or incognito window
+* Go to Final Measure page
+* Search for P-99001
+* Expected Result: Loads successfully
+* Verify: Status history shows:
+* changed_by: "User A" for finalization
+* changed_by: "System" for In Progress transition
+3. User B Saves Draft
+* As User B, fill in some measurements
+* Save as draft
+* Verify: Data saves (User B can edit User A's measure)
+4. User B Submits Final
+* As User B, complete all measurements
+* Submit final measure
+* Expected Result: Success
+* Verify: Status history shows:
+* Final status: changed_by: "User B" (not User A)
+* Timestamp of User B's submission
+5. User A Views Completed Measure
+* As User A, access the completed measure sheet
+* Expected Result: Can view, but cannot edit (read-only)
+* Verify: Status shows "Completed"
+6. Dashboard View for Both Users
+* User A checks dashboard
+* User B checks dashboard
+* Expected Result: Both see same statistics
+* Verify: No user-specific filtering (all users see all measures)
+7. Status History from Both Perspectives
+* GET: /api/measure-sheet/{id}/status-history
+* Verify:
+* Shows actions from both User A and User B
+* Clear audit trail of who did what
+* Timestamps are accurate
+
+?? All 40 Tests Complete!
+Summary Checklist:
+* ? Basic Functionality (1-5)
+* ? Validation & Errors (6-10)
+* ? Dashboard & Reporting (11-15)
+* ? Status Transitions (16-20)
+* ? Edge Cases & Stress (21-25)
+* ? Backup & Recovery (26-30)
+* ? Integration & Workflow (31-35)
+* ? API & Data Integrity (36-40)
+Happy Testing! ?? Report any failures and I'll fix them immediately!
+
+
+0Use Case Testing – STH Measure Sheet 0
+
+
+
+?? Detailed Testing Instructions with Specific Actions                                                                          2
+
+
+
+
+
+

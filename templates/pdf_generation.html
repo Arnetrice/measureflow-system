@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Generation</title>
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f7fa;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #2c3e50;
+        }
+        button {
+            background: #2c3e50;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        button:hover {
+            background: #34495e;
+        }
+        button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            display: none;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffc107;
+            border-left: 4px solid #ffc107;
+        }
+        .download-link {
+            display: inline-block;
+            background: #28a745;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+        .download-link:hover {
+            background: #218838;
+        }
+        .info {
+            background: #e3f2fd;
+            color: #0d47a1;
+            border: 1px solid #bbdefb;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+        
+        /* Navigation Styles */
+        .nav-header {
+            background: white;
+            padding: 15px 20px;
+            border-bottom: 1px solid #dee2e6;
+            margin-bottom: 20px;
+            border-radius: 8px 8px 0 0;
+        }
+        
+        .nav-links {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-logo {
+            height: 40px;
+            width: auto;
+            object-fit: contain;
+        }
+        
+        .nav-link {
+            color: #2c3e50;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .nav-link:hover {
+            background: #f8f9fa;
+            border-color: #2c3e50;
+        }
+        
+        .nav-link.active {
+            background: #2c3e50;
+            color: white;
+        }
+        }
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin-top: 10px;
+        }
+        .radio-label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 10px 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+        .radio-label:hover {
+            border-color: #2c3e50;
+        }
+        .radio-label input[type="radio"] {
+            margin-right: 8px;
+            transform: scale(1.2);
+        }
+        .radio-label input[type="radio"]:checked + .radio-text {
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        .radio-text {
+            font-size: 14px;
+            color: #495057;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation Header -->
+        <div class="nav-header">
+            <div class="nav-links">
+                <img src="/static/sth-logo.png" alt="STH Windows & Doors" class="nav-logo">
+                <a href="/measure-sheet/initial" class="nav-link">Initial Measure Sheet</a>
+                <a href="/measure-sheet/final" class="nav-link">Final Measure Sheet</a>
+                <a href="/pdf-generation" class="nav-link active">PDF Generation</a>
+            </div>
+        </div>
+        
+        <h1>📄 PDF Generation</h1>
+        
+        <div class="info">
+            <strong>🎨 Professional PDF Design:</strong> Generate high-quality Initial and Final Measure Sheet PDFs with modern styling, comprehensive data display, and professional formatting. Choose your PDF type below!
+        </div>
+        
+        <form id="pdfForm">
+            <div class="form-group">
+                <label for="measureId">Measure Sheet ID:</label>
+                <input type="text" id="measureId" name="measureId" placeholder="e.g., 1005, P-00006" required>
+            </div>
+            
+            <div class="form-group">
+                <label>PDF Type:</label>
+                <div class="radio-group">
+                    <label class="radio-label">
+                        <input type="radio" name="pdfType" value="final" checked>
+                        <span class="radio-text">Final Measure Sheet</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="pdfType" value="initial">
+                        <span class="radio-text">Initial Measure Sheet</span>
+                    </label>
+                </div>
+            </div>
+            
+            <button type="submit" id="generateBtn">Generate PDF</button>
+        </form>
+        
+        <div id="result" class="result"></div>
+    </div>
+
+    <script>
+        document.getElementById('pdfForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const measureId = document.getElementById('measureId').value.trim();
+            const pdfType = document.querySelector('input[name="pdfType"]:checked').value;
+
+            if (!measureId) {
+                showResult('Please enter a measure sheet ID', 'error');
+                return;
+            }
+
+            // Check if this is a project number (starts with P-)
+            if (measureId.toUpperCase().startsWith('P-')) {
+                // Check for multiple versions
+                await checkForMultipleVersions(measureId, pdfType);
+            } else {
+                // Direct measure sheet ID - generate PDF directly
+                await generatePDF(measureId, pdfType);
+            }
+        });
+
+        async function checkForMultipleVersions(projectNumber, pdfType) {
+            const generateBtn = document.getElementById('generateBtn');
+
+            try {
+                generateBtn.disabled = true;
+                generateBtn.textContent = 'Checking versions...';
+
+                const response = await fetch(`/api/measure-sheets/by-project?project_number=${encodeURIComponent(projectNumber)}`);
+                const data = await response.json();
+
+                if (data.success && data.measures && data.measures.length > 0) {
+                    if (data.measures.length === 1) {
+                        // Only one version - generate PDF directly
+                        await generatePDF(data.measures[0].measure_sheet_id, pdfType);
+                    } else {
+                        // Multiple versions - show selection modal
+                        showVersionSelectionModal(data.measures, projectNumber, pdfType);
+                    }
+                } else {
+                    showResult(`⚠️ No measure sheets found for project ${projectNumber}`, 'error');
+                }
+            } catch (error) {
+                showResult(`⚠️ Error checking versions: ${error.message}`, 'error');
+            } finally {
+                generateBtn.disabled = false;
+                generateBtn.textContent = 'Generate PDF';
+            }
+        }
+
+        function showVersionSelectionModal(versions, projectNumber, pdfType) {
+            const modal = document.getElementById('versionSelectionModal');
+            const titleElement = document.getElementById('versionSelectionModalTitle');
+            const messageElement = document.getElementById('versionSelectionMessage');
+            const optionsContainer = document.getElementById('versionOptionsContainer');
+
+            // Set title
+            const pdfTypeText = pdfType === 'initial' ? 'Initial' : 'Final';
+            titleElement.textContent = `Select Version for ${pdfTypeText} Measure PDF`;
+            messageElement.textContent = `Found ${versions.length} versions for project ${projectNumber}. Select which version to generate PDF for:`;
+
+            // Clear existing options
+            optionsContainer.innerHTML = '';
+
+            // Filter versions based on PDF type
+            let availableVersions = versions;
+            if (pdfType === 'initial') {
+                // For Initial PDFs, only show Finalized versions
+                availableVersions = versions.filter(v => v.measure_status === 'Finalized');
+            } else {
+                // For Final PDFs, only show versions with Completed final measures
+                availableVersions = versions.filter(v => v.final_measure_status === 'Completed');
+            }
+
+            if (availableVersions.length === 0) {
+                const noPDFHtml = `
+                    <div style="padding: 20px; text-align: center; background: #ffebee; border-radius: 6px; color: #c62828;">
+                        <i class="fas fa-exclamation-circle" style="font-size: 32px; margin-bottom: 10px;"></i>
+                        <p style="margin: 0; font-weight: 600;">No ${pdfType === 'initial' ? 'Finalized' : 'Completed'} versions available</p>
+                        <p style="margin: 10px 0 0 0; font-size: 14px;">
+                            ${pdfType === 'initial'
+                                ? 'All versions are in Draft status. Please finalize a version first.'
+                                : 'No versions have completed final measurements. Please complete a final measure first.'}
+                        </p>
+                    </div>
+                `;
+                optionsContainer.innerHTML = noPDFHtml;
+                modal.style.display = 'flex';
+                return;
+            }
+
+            // Create version option cards
+            availableVersions.forEach((version) => {
+                const statusText = pdfType === 'initial' ? version.measure_status : version.final_measure_status;
+                const statusClass = statusText === 'Finalized' || statusText === 'Completed' ? 'status-finalized' : 'status-draft';
+
+                const optionHTML = `
+                    <div class="version-option" onclick="selectVersionForPDF('${version.measure_sheet_id}', '${pdfType}')">
+                        <div class="version-option-header">
+                            <div class="version-option-title">Version ${version.version} - Measure Sheet ${version.measure_sheet_id}</div>
+                            <span class="version-status-badge ${statusClass}">${statusText}</span>
+                        </div>
+                        <div class="version-option-details">
+                            Created: ${new Date(version.created_at).toLocaleDateString()}<br>
+                            Created By: ${version.created_by || 'Unknown'}
+                        </div>
+                    </div>
+                `;
+
+                optionsContainer.innerHTML += optionHTML;
+            });
+
+            // Show modal
+            modal.style.display = 'flex';
+        }
+
+        async function selectVersionForPDF(measureSheetId, pdfType) {
+            closeVersionSelectionModal();
+            await generatePDF(measureSheetId, pdfType);
+        }
+
+        function closeVersionSelectionModal() {
+            document.getElementById('versionSelectionModal').style.display = 'none';
+        }
+
+        async function generatePDF(measureId, pdfType) {
+            const generateBtn = document.getElementById('generateBtn');
+            const resultDiv = document.getElementById('result');
+
+            // Disable button and show loading
+            generateBtn.disabled = true;
+            generateBtn.textContent = 'Generating PDF...';
+            showResult(`Generating ${pdfType} PDF, please wait...`, 'success');
+
+            try {
+                const response = await fetch(`/api/generate-pdf/${measureId}?pdf_type=${pdfType}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    const downloadHtml = `
+                        <div>
+                            <p><strong>✅ PDF Generated Successfully!</strong></p>
+                            <p>Filename: ${data.pdf_filename}</p>
+                            <a href="${data.download_url}" class="download-link" target="_blank">
+                                📥 Download PDF
+                            </a>
+                        </div>
+                    `;
+                    showResult(downloadHtml, 'success');
+                } else {
+                    showResult(`⚠️ ${data.message || data.error}`, 'error');
+                }
+            } catch (error) {
+                showResult(`⚠️ Network Error: ${error.message}`, 'error');
+            } finally {
+                // Re-enable button
+                generateBtn.disabled = false;
+                generateBtn.textContent = 'Generate PDF';
+            }
+        }
+        
+        function showResult(message, type) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.className = `result ${type}`;
+            resultDiv.innerHTML = message;
+            resultDiv.style.display = 'block';
+        }
+    </script>
+
+    <!-- Version Selection Modal -->
+    <div id="versionSelectionModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="versionSelectionModalTitle">Select Version for PDF</h3>
+            </div>
+            <div class="modal-body">
+                <p style="margin-bottom: 20px; color: #555; font-size: 15px;" id="versionSelectionMessage">
+                    Multiple versions found. Please select which version to generate PDF for:
+                </p>
+                <div id="versionOptionsContainer" style="display: flex; flex-direction: column; gap: 12px;">
+                    <!-- Version options will be dynamically inserted here -->
+                </div>
+            </div>
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-secondary" onclick="closeVersionSelectionModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            padding: 0;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 90%;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid #ddd;
+            background: #f8f9fa;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .modal-title {
+            margin: 0;
+            color: #333;
+            font-size: 1.25rem;
+        }
+
+        .modal-body {
+            padding: 25px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            padding: 20px 25px;
+            border-top: 1px solid #ddd;
+        }
+
+        .modal-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            min-width: 80px;
+        }
+
+        .modal-btn-primary {
+            background-color: #B22222;
+            color: white;
+        }
+
+        .modal-btn-primary:hover {
+            background-color: #8B0000;
+        }
+
+        .modal-btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .modal-btn-secondary:hover {
+            background-color: #545b62;
+        }
+
+        /* Version Selection Styles */
+        .version-option {
+            padding: 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background-color: #fff;
+        }
+
+        .version-option:hover {
+            border-color: #B22222;
+            background-color: #fff5f5;
+            transform: translateX(5px);
+        }
+
+        .version-option-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .version-option-title {
+            font-size: 16px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .version-status-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-draft {
+            background-color: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .status-finalized {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-completed {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-not-available {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+
+        .version-option-details {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .version-option.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background-color: #f5f5f5;
+        }
+
+        .version-option.disabled:hover {
+            border-color: #dee2e6;
+            background-color: #f5f5f5;
+            transform: none;
+        }
+    </style>
+</body>
+</html>

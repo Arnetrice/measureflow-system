@@ -49,11 +49,6 @@ class EmailNotificationService:
             pdf_path: Path to PDF attachment (optional)
         """
         try:
-            print(f"📧 Starting email notification for measure sheet {measure_sheet_data.get('measure_sheet_id')}")
-            print(f"📧 SMTP Settings: server={self.smtp_server}, port={self.smtp_port}")
-            print(f"📧 From email: {self.from_email}")
-            print(f"📧 Admin email: {self.admin_email}")
-            print(f"📧 Supervisor emails: {self.supervisor_emails}")
             
             # Create email message
             msg = MIMEMultipart('alternative')
@@ -64,7 +59,6 @@ class EmailNotificationService:
             recipients = [self.admin_email] + self.supervisor_emails
             msg['To'] = ', '.join(recipients)
             
-            print(f"📧 Recipients: {recipients}")
             
             # Create email body
             body = self._create_email_body(measure_sheet_data, submitted_by)
@@ -72,26 +66,18 @@ class EmailNotificationService:
             
             # Attach PDF if provided
             if pdf_path and os.path.exists(pdf_path):
-                print(f"📧 Attaching PDF: {pdf_path}")
                 self._attach_pdf(msg, pdf_path)
             else:
-                print(f"📧 No PDF to attach: {pdf_path}")
-            
+                pass  # No PDF to attach
+
             # Send email
             if self.smtp_username and self.smtp_password:
-                print(f"📧 Attempting to send email via SMTP...")
                 # Real email sending
                 with smtplib.SMTP(self.smtp_server, self.smtp_port, timeout=30) as server:
-                    print(f"📧 Connected to SMTP server")
                     server.starttls()
-                    print(f"📧 TLS started")
                     server.login(self.smtp_username, self.smtp_password)
-                    print(f"📧 Login successful")
                     server.send_message(msg)
-                    print(f"📧 Message sent successfully")
-                print(f"✅ Email notification sent to {', '.join(recipients)}")
             else:
-                print(f"⚠️ SMTP credentials missing - running in development mode")
                 # Development mode - just print the email
                 print(f"\n{'='*50}")
                 print(f"EMAIL NOTIFICATION SENT TO: {', '.join(recipients)}")
@@ -104,7 +90,6 @@ class EmailNotificationService:
             return True
             
         except Exception as e:
-            print(f"❌ Email sending failed: {str(e)}")
             logger.error(f"Failed to send email notification: {str(e)}")
             return False
 
@@ -119,12 +104,6 @@ class EmailNotificationService:
             pdf_path: Path to PDF attachment (optional)
         """
         try:
-            print(f"📧 Starting initial measure sheet email notification for {measure_sheet_id}")
-            print(f"📧 Customer: {customer_name}, Created by: {created_by}")
-            print(f"📧 SMTP Settings: server={self.smtp_server}, port={self.smtp_port}")
-            print(f"📧 From email: {self.from_email}")
-            print(f"📧 Admin email: {self.admin_email}")
-            print(f"📧 Supervisor emails: {self.supervisor_emails}")
             
             # Create email message
             msg = MIMEMultipart('alternative')
@@ -135,7 +114,6 @@ class EmailNotificationService:
             recipients = [self.admin_email] + self.supervisor_emails
             msg['To'] = ', '.join(recipients)
             
-            print(f"📧 Recipients: {recipients}")
             
             # Create email body
             body = self._create_initial_measure_email_body(measure_sheet_id, customer_name, created_by)
@@ -143,26 +121,18 @@ class EmailNotificationService:
             
             # Attach PDF if provided
             if pdf_path and os.path.exists(pdf_path):
-                print(f"📧 Attaching PDF: {pdf_path}")
                 self._attach_pdf(msg, pdf_path)
             else:
-                print(f"📧 No PDF to attach: {pdf_path}")
-            
+                pass  # No PDF to attach
+
             # Send email
             if self.smtp_username and self.smtp_password:
-                print(f"📧 Attempting to send initial measure sheet email via SMTP...")
                 # Real email sending
                 with smtplib.SMTP(self.smtp_server, self.smtp_port, timeout=30) as server:
-                    print(f"📧 Connected to SMTP server")
                     server.starttls()
-                    print(f"📧 TLS started")
                     server.login(self.smtp_username, self.smtp_password)
-                    print(f"📧 Login successful")
                     server.send_message(msg)
-                    print(f"📧 Message sent successfully")
-                print(f"✅ Initial measure sheet email notification sent to {', '.join(recipients)}")
             else:
-                print(f"⚠️ SMTP credentials missing - running in development mode")
                 # Development mode - just print the email
                 print(f"\n{'='*50}")
                 print(f"INITIAL MEASURE SHEET EMAIL NOTIFICATION SENT TO: {', '.join(recipients)}")
@@ -175,7 +145,6 @@ class EmailNotificationService:
             return True
             
         except Exception as e:
-            print(f"❌ Initial measure sheet email sending failed: {str(e)}")
             logger.error(f"Failed to send initial measure sheet email notification: {str(e)}")
             return False
     
@@ -320,8 +289,6 @@ class EmailNotificationService:
     def _attach_pdf(self, msg: MIMEMultipart, pdf_path: str):
         """Attach PDF file to email"""
         try:
-            print(f"📎 Starting PDF attachment process for: {pdf_path}")
-            print(f"📏 File size: {os.path.getsize(pdf_path)} bytes")
             
             with open(pdf_path, "rb") as attachment:
                 part = MIMEBase('application', 'octet-stream')
@@ -334,10 +301,8 @@ class EmailNotificationService:
                 f'attachment; filename= {filename}'
             )
             msg.attach(part)
-            print(f"✅ PDF attached successfully: {filename}")
             
         except Exception as e:
-            print(f"❌ Failed to attach PDF: {str(e)}")
             logger.error(f"Failed to attach PDF: {str(e)}")
 
 def test_email_service():

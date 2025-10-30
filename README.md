@@ -96,6 +96,43 @@ DB_PASSWORD=your-password
 - Ensure SQL Server is accessible from Railway
 - Test connection before deploying
 
+## Testing
+
+### Running Tests
+The project includes a comprehensive test suite in the `tests/` directory.
+
+#### Quick Test Commands
+```bash
+# Run all tests
+python run_tests.py
+
+# Run specific test file
+python run_tests.py test_api_basic.py
+
+# Run tests with pytest directly
+python -m pytest tests/ -v
+```
+
+#### Test Categories
+- **API Tests** (`test_api_basic.py`) - Test API endpoints and responses
+- **Database Tests** (`test_database.py`) - Test database connections and operations
+- **Integration Tests** - Test full workflow scenarios
+
+#### Test Structure
+```
+tests/
+├── __init__.py              # Makes tests a Python package
+├── README.md               # Test documentation
+├── test_api_basic.py       # Basic API tests
+└── test_database.py        # Database connection tests
+```
+
+### Adding New Tests
+1. Create test files in the `tests/` directory
+2. Follow the naming convention: `test_*.py`
+3. Use descriptive test function names
+4. Include proper assertions and error handling
+
 ## Migration Notes
 
 ### What Was Preserved

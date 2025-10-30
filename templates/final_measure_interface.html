@@ -4,47 +4,142 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>STH Windows - Final Measure Sheet</title>
-    <link rel="stylesheet" href="/static/css/final_measure_styles.css">
+    <link rel="stylesheet" href="/static/css/final_measure_sheet_styles.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Validation Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+
+        .modal-overlay .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-overlay .modal-header {
+            border-bottom: 2px solid #B22222;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            color: #B22222;
+            font-size: 20px;
+            font-weight: bold;
+            margin: 0;
+            text-align: center;
+        }
+
+        .modal-overlay .modal-body {
+            margin-bottom: 25px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+        }
+
+        .modal-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            min-width: 80px;
+        }
+
+        .modal-btn-primary {
+            background-color: #B22222;
+            color: white;
+        }
+
+        .modal-btn-primary:hover {
+            background-color: #8B0000;
+        }
+
+        .modal-btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .modal-btn-secondary:hover {
+            background-color: #545b62;
+        }
+    </style>
 </head>
 <body>
     <!-- Header Section -->
     <header class="header">
-        <div class="header-content">
-            <div class="logo-section">
-                <div class="logo-placeholder">STH WINDOWS & DOORS</div>
-                <div class="tagline">Quality Windows & Doors</div>
+        <div class="header-content" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px; padding: 8px 20px;">
+            <div class="logo-section" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                <!-- Company Logo -->
+                <img src="/static/sth-logo.png" alt="STH Windows & Doors Logo" style="width: 150px; height: 80px; object-fit: contain; flex-shrink: 0;">
             </div>
-            <div class="header-info">
-                <h1>Final Measure Sheet</h1>
-                <p class="subtitle">Installer Field Measurement Tool</p>
+            
+            <!-- Centered Page Title -->
+            <div class="nav-center" style="display: flex; align-items: center; justify-content: center; flex: 1;">
+                <div class="header-info" style="display: flex; flex-direction: column; align-items: center;">
+                    <h1 style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 30px; font-weight: 700; letter-spacing: 0.5px; line-height: 1.2; margin: 0; text-align: center;">Final Measure Sheet</h1>
+                </div>
+            </div>
+            
+            <div class="header-right" style="display: flex; align-items: center; gap: 15px;">
+                <!-- Navigation Links -->
+                <a href="/measure-sheet/initial" class="nav-link" style="color: #333; text-decoration: none; display: flex; align-items: center; font-size: 16px; font-weight: 600; transition: color 0.3s ease; background: none; margin-right: 15px;">
+                    Initial Measure Sheet
+                </a>
+                <a href="/pdf-generation" class="nav-link" style="color: #333; text-decoration: none; display: flex; align-items: center; font-size: 16px; font-weight: 600; transition: color 0.3s ease; background: none;">
+                    PDF Generation
+                </a>
             </div>
         </div>
     </header>
 
-    <!-- Navigation -->
-    <nav class="navigation">
-        <a href="/measure-sheet/new" class="nav-link">📋 Initial Measure Sheet</a>
-    </nav>
-
     <!-- Main Content -->
     <main class="main-content">
-        <!-- Measure ID Search Section -->
+        <!-- Search Section -->
         <section class="search-section">
             <div class="search-container">
+                <div class="search-header">
+                    <h2><i class="fas fa-search"></i> Load Measure Sheet</h2>
+                    <p>Search by Measure Sheet ID or Project Number</p>
+                </div>
                 <div class="search-input-group">
-                    <label for="measure-id">Enter Measure ID:</label>
                     <div class="search-field-container">
                         <input 
                             type="text" 
-                            id="measure-id" 
-                            placeholder="e.g., STH-2024-001" 
+                            id="measure-search" 
+                            placeholder="Enter Measure Sheet ID or Project Number..." 
                             class="search-input"
                             onkeypress="handleSearchKeyPress(event)"
                         >
-                        <button type="button" class="search-btn" onclick="searchMeasure()">
-                            <span class="search-icon">🔍</span>
-                            Load Job
+                        <button type="button" class="search-btn" onclick="searchMeasureSheet()">
+                            <i class="fas fa-search"></i>
+                            Search
+                        </button>
+                        <button type="button" class="clear-btn" onclick="clearSearch()">
+                            <i class="fas fa-undo"></i>
+                            Clear
                         </button>
                     </div>
                 </div>
@@ -52,555 +147,205 @@
             </div>
         </section>
 
-        <!-- Customer Information Section -->
-        <section class="customer-info-section">
-            <h2>Customer Information</h2>
-            <div class="customer-grid">
-                <div class="info-group">
-                    <label>Customer Name:</label>
-                    <div class="readonly-field">John & Sarah Smith</div>
+        <!-- Measure Sheet Form (Hidden by default) -->
+        <div id="finalMeasureForm" class="measure-form" style="display: none;">
+            <!-- Customer & Property Information Section -->
+            <section class="customer-info-section">
+                <div class="section-header">
+                    <h2>
+                        <svg width="20" height="20" fill="none" stroke="black" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        Customer & Property Information
+                    </h2>
                 </div>
-                <div class="info-group">
-                    <label>Address:</label>
-                    <div class="readonly-field">1234 Oak Street, Anytown, ST 12345</div>
+                <div class="customer-grid">
+                    <div class="info-group">
+                        <label>Customer Name:</label>
+                        <div class="readonly-field" id="customerName">-</div>
+                    </div>
+                    <div class="info-group">
+                        <label>Email:</label>
+                        <div class="readonly-field" id="customerEmail">-</div>
+                    </div>
+                    <div class="info-group">
+                        <label>Phone:</label>
+                        <div class="readonly-field" id="customerPhone">-</div>
+                    </div>
+                    <div class="info-group">
+                        <label>Property Address:</label>
+                        <div class="readonly-field" id="propertyAddress">-</div>
+                    </div>
+                    <div class="info-group">
+                        <label>City:</label>
+                        <div class="readonly-field" id="propertyCity">-</div>
+                    </div>
+                    <div class="info-group">
+                        <label>State:</label>
+                        <div class="readonly-field" id="propertyState">-</div>
+                    </div>
+                    <div class="info-group">
+                        <label>ZIP Code:</label>
+                        <div class="readonly-field" id="propertyZip">-</div>
+                    </div>
+                    <div class="info-group">
+                        <label>Branch:</label>
+                        <div class="readonly-field" id="branch">-</div>
+                    </div>
+                    <div class="info-group">
+                        <label>Project Number:</label>
+                        <div class="readonly-field" id="projectNumber">-</div>
+                    </div>
+                    <div class="info-group">
+                        <label>Measure Sheet ID:</label>
+                        <div class="readonly-field" id="measureSheetId">-</div>
+                    </div>
+                    <div class="info-group">
+                        <label>Version:</label>
+                        <div class="readonly-field" id="version">-</div>
+                    </div>
+                    <div class="info-group">
+                        <label>Final Measure Status:</label>
+                        <div class="readonly-field status-badge" id="finalMeasureStatus">-</div>
+                    </div>
+                    <div class="info-group" style="grid-column: 1 / -1;">
+                        <label>Initial Notes (from Initial Measure):</label>
+                        <div class="readonly-field" id="generalNotes" style="white-space: pre-wrap; min-height: 40px;">-</div>
+                    </div>
                 </div>
-                <div class="info-group">
-                    <label>Phone:</label>
-                    <div class="readonly-field">(555) 123-4567</div>
+            </section>
+
+            <!-- Final Measurements Section -->
+            <section class="measurements-section">
+                <div class="section-header">
+                    <h2>
+                        <svg width="20" height="20" fill="none" stroke="black" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                        </svg>
+                        Final Measurements
+                    </h2>
+                    <p>Enter final measurements and installation conditions for each line item</p>
                 </div>
-                <div class="info-group">
-                    <label>Email:</label>
-                    <div class="readonly-field">john.smith@email.com</div>
+                
+                <div class="table-container">
+                    <table class="measure-table" id="finalMeasureTable">
+                        <thead>
+                            <tr>
+                                <th>Line #</th>
+                                <th>Room</th>
+                                <th>Unit Type</th>
+                                <th>Width</th>
+                                <th>Height</th>
+                                <th>Leg Height</th>
+                                <th>Quantity</th>
+                                <th>Track Depth</th>
+                                <th>Frame Depth</th>
+                                <th>Stucco</th>
+                                <th>Fin/Flange</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody id="finalMeasureTableBody">
+                            <!-- Final measure lines will be populated here -->
+                        </tbody>
+                    </table>
                 </div>
-                <div class="info-group">
-                    <label>Order Number:</label>
-                    <div class="readonly-field">STH-2024-001</div>
+            </section>
+
+            <!-- Final Notes Section -->
+            <section class="final-notes-section" style="margin: 30px 0; padding: 20px; background: #f8f9fa; border-radius: 8px; border: 1px solid #e9ecef;">
+                <div class="final-notes-header" style="margin-bottom: 15px;">
+                    <h3 style="color: #2c3e50; font-size: 18px; font-weight: 600; margin: 0 0 8px 0; display: flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-sticky-note" style="color: #3498db;"></i>
+                        Final Notes
+                    </h3>
+                    <p style="color: #6c757d; font-size: 14px; margin: 0;">Add any additional notes, observations, or special instructions for the final measure sheet.</p>
                 </div>
-                <div class="info-group">
-                    <label>Initial Measure Date:</label>
-                    <div class="readonly-field">January 15, 2024</div>
+                <div class="final-notes-content">
+                    <textarea 
+                        id="finalNotes" 
+                        name="finalNotes" 
+                        rows="4" 
+                        style="width: 100%; padding: 12px; border: 2px solid #dee2e6; border-radius: 6px; font-size: 14px; font-family: 'Inter', sans-serif; resize: vertical; transition: all 0.3s ease; background: white;"
+                        placeholder="Enter any additional notes, observations, or special instructions for the final measure sheet..."
+                        onfocus="this.style.borderColor='#3498db'; this.style.boxShadow='0 0 0 3px rgba(52, 152, 219, 0.1)'"
+                        onblur="this.style.borderColor='#dee2e6'; this.style.boxShadow='none'"
+                    ></textarea>
+                    <small style="color: #6c757d; font-size: 12px; margin-top: 8px; display: block;">
+                        <i class="fas fa-info-circle" style="margin-right: 4px;"></i>
+                        These notes will appear on the Final Measure Sheet PDF in the summary section before the approval area.
+                    </small>
+                </div>
+            </section>
+
+            <!-- Action Buttons Section -->
+            <section class="action-section">
+                <div class="action-container">
+                    <button type="button" id="saveDraftBtn" class="btn btn-secondary" onclick="saveDraft()">
+                        <i class="fas fa-save"></i>
+                        Save Draft
+                    </button>
+                    <button type="button" id="submitFinalBtn" class="btn btn-secondary" onclick="submitFinalMeasure()">
+                        <i class="fas fa-check-circle"></i>
+                        Submit Measure
+                    </button>
+                </div>
+                <div class="action-message" id="actionMessage"></div>
+            </section>
+        </div>
+
+        <!-- Version Selection Modal (Hidden by default) -->
+        <div id="versionSelectionModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Multiple Versions Found</h3>
+                    <span class="close" onclick="closeVersionModal()">&times;</span>
+                </div>
+                <div class="modal-body" id="versionSelectionBody">
+                    <!-- Version options will be populated here -->
                 </div>
             </div>
-        </section>
+        </div>
 
-
-
-        <!-- Final Measure Section -->
-        <section class="measure-section">
-            <h2>Final Measurements</h2>
-            <div class="table-container">
-                <table class="measure-table editable-table">
-                    <thead>
-                        <tr>
-                            <th>Line #</th>
-                            <th>Room</th>
-                            <th>Type</th>
-                            <th>Width (inches)</th>
-                            <th>Height (inches)</th>
-                            <th>Quantity</th>
-                            <th>Notes</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>Living Room</td>
-                            <td>Double-Hung Window</td>
-                            <td><input type="number" step="0.1" min="0" value="36.0" class="measure-input"></td>
-                            <td><input type="number" step="0.1" min="0" value="48.0" class="measure-input"></td>
-                            <td><input type="number" min="1" value="2" class="measure-input"></td>
-                            <td><input type="text" value="Standard installation" class="notes-input"></td>
-                        </tr>
-                        <tr>
-                            <td>Kitchen</td>
-                            <td>Casement Window</td>
-                            <td><input type="number" step="0.1" min="0" value="24.0" class="measure-input"></td>
-                            <td><input type="number" step="0.1" min="0" value="36.0" class="measure-input"></td>
-                            <td><input type="number" min="1" value="1" class="measure-input"></td>
-                            <td><input type="text" value="Above sink" class="notes-input"></td>
-                        </tr>
-                        <tr>
-                            <td>Master Bedroom</td>
-                            <td>Picture Window</td>
-                            <td><input type="number" step="0.1" min="0" value="60.0" class="measure-input"></td>
-                            <td><input type="number" step="0.1" min="0" value="36.0" class="measure-input"></td>
-                            <td><input type="number" min="1" value="1" class="measure-input"></td>
-                            <td><input type="text" value="Bay window area" class="notes-input"></td>
-                        </tr>
-                        <tr>
-                            <td>Bathroom</td>
-                            <td>Single-Hung Window</td>
-                            <td><input type="number" step="0.1" min="0" value="18.0" class="measure-input"></td>
-                            <td><input type="number" step="0.1" min="0" value="24.0" class="measure-input"></td>
-                            <td><input type="number" min="1" value="1" class="measure-input"></td>
-                            <td><input type="text" value="Privacy glass" class="notes-input"></td>
-                        </tr>
-                    </tbody>
-                </table>
+        <!-- Validation Modal -->
+        <div id="validationModal" class="modal-overlay" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="validationModalTitle">Alert</h2>
+                </div>
+                <div class="modal-body">
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <span id="validationModalIcon" style="font-size: 48px;">ℹ️</span>
+                    </div>
+                    <p id="validationModalMessage" style="text-align: center; font-size: 16px; color: #495057; line-height: 1.5;"></p>
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" class="modal-btn modal-btn-primary" onclick="closeValidationModal()">OK</button>
+                </div>
             </div>
-        </section>
+        </div>
 
-        <!-- Submit Section -->
-        <section class="submit-section">
-            <div class="submit-container">
-                <button type="button" class="submit-btn" onclick="submitFinalMeasure()">
-                    Submit Final Measure
-                </button>
-                <div class="confirmation-message" id="confirmationMessage"></div>
+        <!-- Confirmation Modal -->
+        <div id="confirmationModal" class="modal-overlay" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="confirmationModalTitle">Confirm Action</h2>
+                </div>
+                <div class="modal-body">
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <span id="confirmationModalIcon" style="font-size: 48px;">⚠️</span>
+                    </div>
+                    <p id="confirmationModalMessage" style="text-align: center; font-size: 16px; color: #495057; line-height: 1.5;"></p>
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" class="modal-btn modal-btn-secondary" onclick="cancelConfirmation()">Cancel</button>
+                    <button type="button" class="modal-btn modal-btn-primary" onclick="acceptConfirmation()">Confirm</button>
+                </div>
             </div>
-        </section>
+        </div>
     </main>
 
-    <script>
-        let currentMeasureSheet = null;
-
-        function handleSearchKeyPress(event) {
-            if (event.key === 'Enter') {
-                searchMeasure();
-            }
-        }
-
-        async function searchMeasure() {
-            const measureId = document.getElementById('measure-id').value.trim();
-            const searchMessage = document.getElementById('searchMessage');
-            
-            if (!measureId) {
-                searchMessage.innerHTML = `
-                    <div class="error-message">
-                        ⚠️ Please enter a Measure ID to search
-                    </div>
-                `;
-                return;
-            }
-            
-            // Show loading message
-            searchMessage.innerHTML = `
-                <div class="loading-message">
-                    🔄 Loading job details for Measure ID: <strong>${measureId}</strong>
-                </div>
-            `;
-            
-            try {
-                // Fetch measure sheet data from API
-                const response = await fetch(`/api/measure-sheet/${measureId}`);
-                const result = await response.json();
-                
-                if (result.success) {
-                    currentMeasureSheet = result.data;
-                    displayMeasureSheet(currentMeasureSheet);
-                    
-                    searchMessage.innerHTML = `
-                        <div class="success-message">
-                            ✅ Job loaded successfully for Measure ID: <strong>${measureId}</strong><br>
-                            <small>Customer: ${currentMeasureSheet.customer_name}</small>
-                        </div>
-                    `;
-                    
-                    // Scroll to customer info section
-                    document.querySelector('.customer-info-section').scrollIntoView({ 
-                        behavior: 'smooth', 
-                        block: 'start' 
-                    });
-                } else {
-                    searchMessage.innerHTML = `
-                        <div class="error-message">
-                            ❌ ${result.error || 'Measure sheet not found'}
-                        </div>
-                    `;
-                }
-            } catch (error) {
-                searchMessage.innerHTML = `
-                    <div class="error-message">
-                        ❌ Error loading measure sheet: ${error.message}
-                    </div>
-                `;
-            }
-        }
-
-        function displayMeasureSheet(measureSheet) {
-            // Update customer information
-            const customerFields = document.querySelectorAll('.customer-info-section .readonly-field');
-            if (customerFields.length >= 6) {
-                customerFields[0].textContent = measureSheet.customer_name || 'N/A';
-                customerFields[1].textContent = measureSheet.address || 'N/A';
-                customerFields[2].textContent = measureSheet.phone || 'N/A';
-                customerFields[3].textContent = measureSheet.email || 'N/A';
-                customerFields[4].textContent = measureSheet.measure_sheet_id || 'N/A';
-                customerFields[5].textContent = measureSheet.measure_date ? new Date(measureSheet.measure_date).toLocaleDateString() : 'N/A';
-            }
-
-
-
-            // Update final measurements table (show unique items grouped by room and type)
-            const finalTable = document.querySelector('.editable-table tbody');
-            if (finalTable) {
-                finalTable.innerHTML = '';
-                
-                if (measureSheet.lines && measureSheet.lines.length > 0) {
-                    // Group lines by room and type to eliminate duplicates
-                    const groupedLines = {};
-                    
-                    console.log("🔍 Processing lines:", measureSheet.lines);
-                    
-                    measureSheet.lines.forEach(line => {
-                        const key = `${line.room}-${line.window_type}-${line.line_item_number}`;
-                        console.log(`📝 Processing line ${line.line_id} (item #${line.line_item_number}):`, line);
-                        
-                        if (!groupedLines[key]) {
-                            groupedLines[key] = {
-                                room: line.room,
-                                window_type: line.window_type,
-                                line_item_number: line.line_item_number,
-                                line_id: line.line_id,
-                                initial_width: null,
-                                initial_height: null,
-                                initial_quantity: null,
-                                initial_notes: null,
-                                final_width: null,
-                                final_height: null,
-                                final_quantity: null,
-                                final_notes: null
-                            };
-                        }
-                        
-                        // Merge data from this line into the grouped item
-                        const item = groupedLines[key];
-                        
-                        // Use initial measurements if they exist and we don't have them yet
-                        if (line.initial_width && line.initial_height && 
-                            line.initial_width !== null && line.initial_height !== null) {
-                            item.initial_width = line.initial_width;
-                            item.initial_height = line.initial_height;
-                            item.initial_quantity = line.initial_quantity;
-                            item.initial_notes = line.initial_notes;
-                        }
-                        
-                        // Use final measurements if they exist
-                        if (line.final_width && line.final_height && 
-                            line.final_width !== null && line.final_height !== null) {
-                            item.final_width = line.final_width;
-                            item.final_height = line.final_height;
-                            item.final_quantity = line.final_quantity;
-                            item.final_notes = line.final_notes;
-                        }
-                        
-                        // Keep the line_id from the line with final measurements if available
-                        // OR use the line with measure_type = 'Final' for new entries
-                        if (line.final_width && line.final_height) {
-                            item.line_id = line.line_id;
-                        } else if (line.measure_type === 'Final') {
-                            item.line_id = line.line_id;
-                        }
-                    });
-                    
-                    // Create rows for each unique item
-                    console.log("🔍 Creating rows for grouped lines...");
-                    console.log("📊 Number of grouped items:", Object.keys(groupedLines).length);
-                    
-                    Object.values(groupedLines).forEach((item, index) => {
-                        console.log(`📝 Creating row ${index + 1} for:`, item.room, item.window_type);
-                        
-                        const row = document.createElement('tr');
-                        
-                        // Determine if this item has initial measurements
-                        const hasInitial = item.initial_width && item.initial_height && 
-                                         item.initial_width !== null && item.initial_height !== null;
-                        
-                        // Determine if this item has final measurements
-                        const hasFinal = item.final_width && item.final_height && 
-                                       item.final_width !== null && item.final_height !== null;
-                        
-                        // Apply styling based on completion status
-                        const rowClass = hasFinal ? 'completed-row' : 'pending-row';
-                        
-                        row.className = rowClass;
-                        row.innerHTML = `
-                            <td class="line-number">${item.line_item_number || index + 1}</td>
-                            <td class="readonly-cell">${item.room || 'N/A'}</td>
-                            <td class="readonly-cell">${item.window_type || 'N/A'}</td>
-                            <td>
-                                <div class="measure-comparison">
-                                    <div class="initial-value">${item.initial_width || '-'}</div>
-                                    <input type="number" step="0.1" min="0" value="${item.final_width || ''}" 
-                                           class="measure-input" data-line-id="${item.line_id}" 
-                                           placeholder="Enter final width">
-                                </div>
-                            </td>
-                            <td>
-                                <div class="measure-comparison">
-                                    <div class="initial-value">${item.initial_height || '-'}</div>
-                                    <input type="number" step="0.1" min="0" value="${item.final_height || ''}" 
-                                           class="measure-input" data-line-id="${item.line_id}" 
-                                           placeholder="Enter final height">
-                                </div>
-                            </td>
-                            <td>
-                                <div class="measure-comparison">
-                                    <div class="initial-value">${item.initial_quantity || '-'}</div>
-                                    <input type="number" min="1" value="${item.final_quantity || item.initial_quantity || ''}" 
-                                           class="measure-input" data-line-id="${item.line_id}">
-                                </div>
-                            </td>
-                            <td>
-                                <div class="measure-comparison">
-                                    <div class="initial-value">${item.initial_notes || '-'}</div>
-                                    <input type="text" value="${item.final_notes || ''}" 
-                                           class="notes-input" data-line-id="${item.line_id}" 
-                                           placeholder="Enter final notes">
-                                </div>
-                            </td>
-                        `;
-                        finalTable.appendChild(row);
-                        console.log(`✅ Row ${index + 1} added successfully`);
-                        
-                        // Add change detection for measurement inputs
-                        const widthInput = row.querySelector('input[data-line-id]');
-                        const heightInput = row.querySelectorAll('input[type="number"]')[1];
-                        const quantityInput = row.querySelectorAll('input[type="number"]')[2];
-                        
-                        if (widthInput) {
-                            const initialWidth = parseFloat(item.initial_width) || 0;
-                            const checkWidthChange = () => {
-                                const currentValue = parseFloat(widthInput.value) || 0;
-                                if (Math.abs(currentValue - initialWidth) > 0.01) {
-                                    widthInput.classList.add('changed');
-                                } else {
-                                    widthInput.classList.remove('changed');
-                                }
-                            };
-                            widthInput.addEventListener('input', checkWidthChange);
-                            checkWidthChange(); // Check initial state
-                        }
-                        
-                        if (heightInput) {
-                            const initialHeight = parseFloat(item.initial_height) || 0;
-                            const checkHeightChange = () => {
-                                const currentValue = parseFloat(heightInput.value) || 0;
-                                if (Math.abs(currentValue - initialHeight) > 0.01) {
-                                    heightInput.classList.add('changed');
-                                } else {
-                                    heightInput.classList.remove('changed');
-                                }
-                            };
-                            heightInput.addEventListener('input', checkHeightChange);
-                            checkHeightChange(); // Check initial state
-                        }
-                        
-                        if (quantityInput) {
-                            const initialQuantity = parseInt(item.initial_quantity) || 0;
-                            const checkQuantityChange = () => {
-                                const currentValue = parseInt(quantityInput.value) || 0;
-                                if (currentValue !== initialQuantity) {
-                                    quantityInput.classList.add('changed');
-                                } else {
-                                    quantityInput.classList.remove('changed');
-                                }
-                            };
-                            quantityInput.addEventListener('input', checkQuantityChange);
-                            checkQuantityChange(); // Check initial state
-                        }
-                    });
-                } else {
-                    // Show no data message
-                    const row = document.createElement('tr');
-                    row.innerHTML = '<td colspan="7" style="text-align: center; color: #666;">No measurement lines found</td>';
-                    finalTable.appendChild(row);
-                }
-            }
-        }
-
-        async function submitFinalMeasure() {
-            console.log("🔄 SUBMIT FINAL MEASURE FUNCTION CALLED");
-            console.log("📊 Current measure sheet:", currentMeasureSheet);
-            
-            if (!currentMeasureSheet) {
-                alert('Please load a measure sheet first');
-                return;
-            }
-
-            const submitBtn = document.querySelector('.submit-btn');
-            const confirmationMessage = document.getElementById('confirmationMessage');
-            
-            // Validate required fields first
-            const tableRows = document.querySelectorAll('.editable-table tbody tr');
-            let hasErrors = false;
-            
-            // Clear previous error styling
-            tableRows.forEach(row => {
-                const inputs = row.querySelectorAll('input[type="number"]');
-                inputs.forEach(input => input.classList.remove('error'));
-            });
-            
-            // Check each row for required width and height
-            tableRows.forEach(row => {
-                const lineNumberCell = row.querySelector('.line-number');
-                if (!lineNumberCell) return; // Skip non-data rows
-                
-                const widthInput = row.querySelector('input[data-line-id]');
-                const heightInput = row.querySelectorAll('input[type="number"]')[1];
-                
-                if (widthInput && heightInput) {
-                    const width = parseFloat(widthInput.value);
-                    const height = parseFloat(heightInput.value);
-                    
-                    if (!width || width <= 0) {
-                        widthInput.classList.add('error');
-                        hasErrors = true;
-                    }
-                    
-                    if (!height || height <= 0) {
-                        heightInput.classList.add('error');
-                        hasErrors = true;
-                    }
-                }
-            });
-            
-            if (hasErrors) {
-                confirmationMessage.innerHTML = `
-                    <div class="error-message">
-                        ❌ Please fill in all required width and height measurements before submitting.
-                    </div>
-                `;
-                submitBtn.disabled = false;
-                submitBtn.textContent = 'Submit Final Measure';
-                confirmationMessage.scrollIntoView({ behavior: 'smooth' });
-                return;
-            }
-            
-            // Disable button and show loading state
-            submitBtn.disabled = true;
-            submitBtn.textContent = 'Submitting...';
-            
-            // Add a flag to prevent double submission
-            if (window.isSubmitting) {
-                console.log("⚠️ Submission already in progress, ignoring duplicate click");
-                return;
-            }
-            window.isSubmitting = true;
-            
-            try {
-                // Collect all final measurements
-                const finalMeasurements = [];
-                const tableRows = document.querySelectorAll('.editable-table tbody tr');
-                
-                tableRows.forEach(row => {
-                    // Skip rows that don't have line numbers (like "no data" messages)
-                    const lineNumberCell = row.querySelector('.line-number');
-                    if (!lineNumberCell) return;
-                    
-                    // Get the line ID from the width input (first measure input)
-                    const widthInput = row.querySelector('input[data-line-id]');
-                    if (!widthInput) return;
-                    
-                    const lineId = widthInput.dataset.lineId;
-                    const width = parseFloat(widthInput.value) || null;
-                    const height = parseFloat(row.querySelectorAll('input[type="number"]')[1]?.value) || null;
-                    const quantity = parseInt(row.querySelectorAll('input[type="number"]')[2]?.value) || null;
-                    const notes = row.querySelector('input[type="text"]')?.value || '';
-                    
-                    if (lineId) {
-                        finalMeasurements.push({
-                            line_id: parseInt(lineId),
-                            final_width: width,
-                            final_height: height,
-                            final_quantity: quantity,
-                            final_notes: notes
-                        });
-                    }
-                });
-
-                // Submit all measurements at once with email notification
-                console.log("📤 Submitting measurements:", finalMeasurements);
-                console.log("🎯 Calling endpoint: /api/measure-sheet/${currentMeasureSheet.measure_sheet_id}/submit-final");
-                
-                const response = await fetch(`/api/measure-sheet/${currentMeasureSheet.measure_sheet_id}/submit-final`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        submitted_by: "Installer",
-                        measurements: finalMeasurements
-                    }),
-                    // Add timeout to prevent connection issues
-                    signal: AbortSignal.timeout(30000) // 30 second timeout
-                });
-                
-                console.log("📥 Response status:", response.status);
-                
-                const result = await response.json();
-                console.log("📥 Submit response:", result);
-                
-                if (result.success) {
-                    // Show confirmation message with email status
-                    let emailStatus = "";
-                    if (result.email_sent) {
-                        emailStatus = "<br>📧 Email notification sent successfully";
-                    } else {
-                        emailStatus = "<br>⚠️ Email notification failed";
-                    }
-                    
-                    confirmationMessage.innerHTML = `
-                        <div class="success-message">
-                            <strong>✓ Final Measure Submitted Successfully!</strong><br>
-                            Updated ${result.message}<br>
-                            Timestamp: ${new Date().toLocaleString()}<br>
-                            ${emailStatus}<br>
-                            <small>Note: User authentication will be added in future updates</small>
-                        </div>
-                    `;
-                } else {
-                    confirmationMessage.innerHTML = `
-                        <div class="error-message">
-                            ❌ Error submitting measurements: ${result.error}
-                        </div>
-                    `;
-                }
-                
-            } catch (error) {
-                console.error("Submit error:", error);
-                let errorMessage = error.message;
-                
-                if (error.name === 'AbortError') {
-                    errorMessage = "Request timed out. Please try again.";
-                } else if (error.name === 'TypeError' && error.message.includes('fetch')) {
-                    errorMessage = "Network error. Please check your connection and try again.";
-                }
-                
-                confirmationMessage.innerHTML = `
-                    <div class="error-message">
-                        ❌ Error submitting measurements: ${errorMessage}
-                    </div>
-                `;
-            } finally {
-                // Reset button and submission flag
-                submitBtn.disabled = false;
-                submitBtn.textContent = 'Submit Final Measure';
-                window.isSubmitting = false;
-                
-                // Scroll to confirmation message
-                confirmationMessage.scrollIntoView({ behavior: 'smooth' });
-            }
-        }
-
-        // Load sample data on page load for demonstration
-        window.addEventListener('load', async () => {
-            try {
-                const response = await fetch('/api/measure-sheets');
-                const result = await response.json();
-                
-                if (result.success && result.data.length > 0) {
-                    // Auto-load the first measure sheet for demonstration
-                    const firstSheet = result.data[0];
-                    const measureIdInput = document.getElementById('measure-id');
-                    if (measureIdInput) {
-                        measureIdInput.value = firstSheet.measure_sheet_id;
-                        await searchMeasure();
-                    }
-                }
-            } catch (error) {
-                console.log('Could not load sample data:', error);
-            }
-        });
-    </script>
+    <!-- External JavaScript Files -->
+    <script src="/static/js/final_measure_sheet.js?v=20251026"></script>
 </body>
 </html> 

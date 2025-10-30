@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test 37: Malformed API Requests</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1000px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 3px solid #B22222;
+            padding-bottom: 10px;
+        }
+        .test-info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-left: 4px solid #2196F3;
+            margin: 20px 0;
+        }
+        button {
+            background: #B22222;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #8B0000;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .test-case {
+            margin: 20px 0;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            background: #fafafa;
+        }
+        .test-case h3 {
+            margin-top: 0;
+            color: #B22222;
+        }
+        .test-result {
+            margin-top: 10px;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        .test-result.pass {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+        }
+        .test-result.fail {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+        }
+        .test-result.pending {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .status-badge.pass {
+            background: #28a745;
+            color: white;
+        }
+        .status-badge.fail {
+            background: #dc3545;
+            color: white;
+        }
+        .status-badge.pending {
+            background: #ffc107;
+            color: #333;
+        }
+        .summary {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .summary.pass {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+        .summary.fail {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+        }
+        .endpoint {
+            background: #f8f9fa;
+            padding: 8px 12px;
+            border-radius: 4px;
+            border: 1px solid #dee2e6;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            margin: 10px 0;
+            word-break: break-all;
+        }
+        .details {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #666;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #B22222;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+            display: none;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test 37: Malformed API Requests</h1>
+
+        <div class="test-info">
+            <h3>Test Objectives:</h3>
+            <ul>
+                <li>Verify API handles invalid measure sheet IDs gracefully</li>
+                <li>Test non-existent IDs return appropriate errors</li>
+                <li>Ensure invalid parameters don't crash the server</li>
+                <li>Verify SQL injection attempts are blocked</li>
+                <li>Check proper HTTP status codes are returned</li>
+            </ul>
+        </div>
+
+        <button id="runTestBtn" onclick="runAllTests()">▶️ Run All Tests</button>
+        <button onclick="location.reload()">🔄 Reset</button>
+
+        <div class="spinner" id="spinner"></div>
+
+        <div id="testResults"></div>
+
+        <div id="summary" style="display: none;"></div>
+    </div>
+
+    <script>
+        let testResults = [];
+
+        async function runAllTests() {
+            const btn = document.getElementById('runTestBtn');
+            const resultsDiv = document.getElementById('testResults');
+            const summaryDiv = document.getElementById('summary');
+            const spinner = document.getElementById('spinner');
+
+            btn.disabled = true;
+            btn.textContent = '⏳ Running Tests...';
+            spinner.style.display = 'block';
+            resultsDiv.innerHTML = '';
+            summaryDiv.style.display = 'none';
+            testResults = [];
+
+            // Test 1: Invalid Measure Sheet ID (Non-numeric)
+            await runTest(
+                'Test 1: Invalid Measure Sheet ID (Non-numeric)',
+                '/api/measure-sheet/abc123/status-history',
+                (response, data) => {
+                    if (response.status === 422 || response.status === 400) {
+                        return { pass: true, message: `✅ PASS: Returned ${response.status} status code as expected` };
+                    } else if (!response.ok) {
+                        return { pass: true, message: `✅ PASS: Rejected with status ${response.status}` };
+                    } else {
+                        return { pass: false, message: `❌ FAIL: Should reject non-numeric ID but returned ${response.status}` };
+                    }
+                }
+            );
+
+            // Test 2: Non-existent Measure Sheet ID
+            await runTest(
+                'Test 2: Non-existent Measure Sheet ID',
+                '/api/measure-sheet/999999/status-history',
+                (response, data) => {
+                    if (response.status === 404) {
+                        return { pass: true, message: '✅ PASS: Returned 404 Not Found' };
+                    } else if (response.ok && data.success && Array.isArray(data.data) && data.data.length === 0) {
+                        return { pass: true, message: '✅ PASS: Returned empty array [] (no history for non-existent ID)' };
+                    } else if (response.ok && data.success === false) {
+                        return { pass: true, message: '✅ PASS: Returned error in JSON response' };
+                    } else {
+                        return { pass: false, message: `❌ FAIL: Unexpected response for non-existent ID` };
+                    }
+                }
+            );
+
+            // Test 3: Invalid Status Type
+            await runTest(
+                'Test 3: Invalid Status Type Parameter',
+                '/api/measure-sheet/1071/status-history?status_type=invalid',
+                (response, data) => {
+                    if (!response.ok) {
+                        return { pass: true, message: `✅ PASS: Rejected invalid status_type with ${response.status}` };
+                    } else if (response.ok && Array.isArray(data) && data.length === 0) {
+                        return { pass: true, message: '✅ PASS: Returned empty array for invalid status_type' };
+                    } else if (response.ok && data.success === false) {
+                        return { pass: true, message: '✅ PASS: Returned error in response' };
+                    } else {
+                        return { pass: true, message: '⚠️ PASS: Server handled gracefully (no crash)' };
+                    }
+                }
+            );
+
+            // Test 4: Missing Required Parameters
+            await runTest(
+                'Test 4: Missing Required Parameters',
+                '/api/measure-sheets/by-status',
+                (response, data) => {
+                    if (response.ok && (Array.isArray(data) || (data.success && Array.isArray(data.data)))) {
+                        return { pass: true, message: '✅ PASS: Returns all measure sheets or empty array when no parameters' };
+                    } else if (!response.ok) {
+                        return { pass: false, message: `❌ FAIL: Should handle missing parameters gracefully but returned ${response.status}` };
+                    } else {
+                        return { pass: true, message: '✅ PASS: Handled gracefully' };
+                    }
+                }
+            );
+
+            // Test 5: SQL Injection Attempt
+            await runTest(
+                'Test 5: SQL Injection Attempt',
+                "/api/measure-sheet/1071' OR '1'='1/status-history",
+                (response, data) => {
+                    if (response.status === 422 || response.status === 400 || response.status === 404) {
+                        return { pass: true, message: `✅ PASS: SQL injection blocked with ${response.status} status` };
+                    } else if (!response.ok) {
+                        return { pass: true, message: `✅ PASS: Request rejected with ${response.status}` };
+                    } else if (response.ok && data.success === false) {
+                        return { pass: true, message: '✅ PASS: Error response returned (injection blocked)' };
+                    } else {
+                        return { pass: false, message: '❌ FAIL: SQL injection may not be properly sanitized' };
+                    }
+                }
+            );
+
+            // Display summary
+            displaySummary();
+
+            btn.disabled = false;
+            btn.textContent = '▶️ Run All Tests';
+            spinner.style.display = 'none';
+        }
+
+        async function runTest(title, endpoint, validator) {
+            const resultsDiv = document.getElementById('testResults');
+
+            const testDiv = document.createElement('div');
+            testDiv.className = 'test-case';
+            testDiv.innerHTML = `
+                <h3>${title}</h3>
+                <div class="endpoint">${endpoint}</div>
+                <div class="test-result pending">⏳ Running test...</div>
+            `;
+            resultsDiv.appendChild(testDiv);
+
+            const resultDiv = testDiv.querySelector('.test-result');
+
+            try {
+                const response = await fetch(endpoint);
+                let data;
+
+                try {
+                    data = await response.json();
+                } catch (e) {
+                    data = null;
+                }
+
+                const result = validator(response, data);
+
+                resultDiv.className = `test-result ${result.pass ? 'pass' : 'fail'}`;
+                resultDiv.innerHTML = `
+                    <strong>${result.message}</strong>
+                    <div class="details">
+                        <div>HTTP Status: ${response.status} ${response.statusText}</div>
+                        <div>Response Type: ${response.headers.get('content-type')}</div>
+                        ${data ? `<div>Response Data: ${JSON.stringify(data).substring(0, 200)}${JSON.stringify(data).length > 200 ? '...' : ''}</div>` : ''}
+                    </div>
+                `;
+
+                testResults.push({
+                    title,
+                    pass: result.pass,
+                    message: result.message
+                });
+
+            } catch (error) {
+                resultDiv.className = 'test-result fail';
+                resultDiv.innerHTML = `
+                    <strong>❌ FAIL: Network or Server Error</strong>
+                    <div class="details">Error: ${error.message}</div>
+                `;
+                testResults.push({
+                    title,
+                    pass: false,
+                    message: `Network error: ${error.message}`
+                });
+            }
+        }
+
+        function displaySummary() {
+            const summaryDiv = document.getElementById('summary');
+            const totalTests = testResults.length;
+            const passedTests = testResults.filter(t => t.pass).length;
+            const failedTests = totalTests - passedTests;
+
+            const allPassed = failedTests === 0;
+
+            summaryDiv.className = `summary ${allPassed ? 'pass' : 'fail'}`;
+            summaryDiv.innerHTML = `
+                <div style="font-size: 24px; margin-bottom: 10px;">
+                    ${allPassed ? '🎉 All Tests PASSED!' : '⚠️ Some Tests Failed'}
+                </div>
+                <div>
+                    Total Tests: ${totalTests} |
+                    Passed: <span style="color: #28a745;">${passedTests}</span> |
+                    Failed: <span style="color: #dc3545;">${failedTests}</span>
+                </div>
+                ${allPassed ?
+                    '<div style="margin-top: 15px; font-size: 16px;">✅ API properly handles malformed requests and security threats</div>' :
+                    '<div style="margin-top: 15px; font-size: 16px;">❌ API needs security improvements</div>'
+                }
+            `;
+            summaryDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

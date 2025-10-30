@@ -1,0 +1,26 @@
+STH_Measure
+App Password fqku rmjy paly rigm 
+
+SSMS: uname: sa pwd: STH_Admin2025!
+
+
+Public ipaddress: 173.171.229.106
+
+New Measure Page: https://sth-erp-production.up.railway.app/measure-sheet/new
+
+Final Measure Page: https://sth-erp-production.up.railway.app/final-measure
+
+Windows PowerShell
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+Install the latest PowerShell for new features and improvements! https://aka.ms/PSWindows
+
+PS C:\Users\arnet> comm
+PS C:\Python312\Projects\STH_ERP> .\venv\Scripts\Activate.ps1
+(venv) PS C:\Python312\Projects\STH_ERP> python start_server.py
+🚀 Starting STH ERP FastAPI server...
+
+cd C:\Python312\Projects\STH_ERP
+
+
+http://localhost:8000/initial-measure-sheet/new

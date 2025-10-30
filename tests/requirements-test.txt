@@ -1,0 +1,35 @@
+# Testing Dependencies for STH ERP Test Suite
+
+# Core testing framework
+pytest>=7.4.0
+pytest-html>=3.2.0
+pytest-xdist>=3.3.1          # For parallel test execution
+pytest-cov>=4.1.0            # Code coverage reporting
+pytest-timeout>=2.1.0        # Timeout for long-running tests
+pytest-mock>=3.11.1          # Mocking utilities
+
+# HTTP testing
+requests>=2.31.0
+httpx>=0.24.1               # Alternative HTTP client
+
+# Assertions and test utilities
+assertpy>=1.1               # Fluent assertions
+faker>=19.3.1               # Test data generation
+
+# Reporting
+allure-pytest>=2.13.2       # Advanced test reporting
+pytest-json-report>=1.5.0   # JSON test reports
+
+# Performance testing (optional)
+pytest-benchmark>=4.0.0     # Performance benchmarks
+
+# Database testing (MySQL compatible)
+sqlalchemy>=2.0.0           # Database ORM
+
+# Environment management
+python-dotenv>=1.0.0        # Environment variable loading
+
+# Utilities
+freezegun>=1.2.2            # Time mocking
+responses>=0.23.1           # Mock HTTP responses
+pytest-env>=0.8.2           # Environment variable injection
