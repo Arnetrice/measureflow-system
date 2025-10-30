@@ -1190,6 +1190,13 @@ def delete_pdf_after_delay(pdf_path: str, delay: int = 5):
 DEBUG = os.getenv("DEBUG", "True").lower() == "true"
 ENVIRONMENT = os.getenv("ENVIRONMENT", "development")
 
-# Note: To run locally, use: uvicorn main:app --reload --port 8000
-# Note: Railway starts via Procfile: uvicorn main:app --host 0.0.0.0 --port $PORT
+# ============================================================================
+# LOCAL DEVELOPMENT SERVER
+# ============================================================================
+# This block only runs when executing: python main.py
+# Railway uses Procfile and imports main:app, so this block is skipped
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("main:app", host="0.0.0.0", port=int(os.getenv("PORT", 8000)))
 
