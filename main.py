@@ -3,7 +3,6 @@ from fastapi.responses import HTMLResponse, JSONResponse  # 🔹 Added import fo
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
 from fastapi.templating import Jinja2Templates
-from contextlib import asynccontextmanager
 # from slides import router as slides_router
 # from orders import router as orders_router
 import sys
@@ -55,22 +54,23 @@ def scheduled_pdf_cleanup():
         print(f"{'='*60}\n")
 
 # ============================================================================
-# LIFESPAN CONTEXT MANAGER (Modern FastAPI Approach)
+# INITIALIZE FASTAPI APP
 # ============================================================================
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    """
-    Modern FastAPI lifespan context manager for startup and shutdown events.
-    Replaces deprecated @app.on_event decorators.
-    """
-    # ========== STARTUP ==========
-    scheduler = None
-    try:
-        print("\n*** Initializing automated PDF cleanup scheduler...")
+app = FastAPI()
 
-        # Initialize scheduler
-        scheduler = BackgroundScheduler(daemon=True)
+# ============================================================================
+# SCHEDULER SETUP (Using @app.on_event for Railway compatibility)
+# ============================================================================
+
+# Initialize scheduler at module level
+scheduler = BackgroundScheduler()
+
+@app.on_event("startup")
+def start_scheduler():
+    """Start the scheduler when FastAPI starts"""
+    try:
+        print("\n*** Starting PDF cleanup scheduler...")
 
         # Schedule daily cleanup at 2:00 AM
         scheduler.add_job(
@@ -83,32 +83,23 @@ async def lifespan(app: FastAPI):
             replace_existing=True
         )
 
-        # Start the scheduler
         scheduler.start()
-
         print("*** PDF cleanup scheduler started successfully")
         print("    -> Daily cleanup scheduled for 2:00 AM")
         print("    -> PDFs older than 24 hours will be deleted automatically\n")
-
-        # Store scheduler in app state for access if needed
-        app.state.scheduler = scheduler
     except Exception as e:
         print(f"*** WARNING: Failed to start scheduler: {str(e)}")
         print("*** Application will continue without scheduled cleanup\n")
 
-    yield  # Application runs here
-
-    # ========== SHUTDOWN ==========
-    if scheduler:
-        try:
-            print("\n*** Shutting down PDF cleanup scheduler...")
-            scheduler.shutdown(wait=False)
-            print("*** Scheduler stopped\n")
-        except Exception as e:
-            print(f"*** WARNING: Error shutting down scheduler: {str(e)}\n")
-
-# Initialize FastAPI with modern lifespan
-app = FastAPI(lifespan=lifespan)
+@app.on_event("shutdown")
+def shutdown_scheduler():
+    """Shutdown the scheduler when FastAPI stops"""
+    try:
+        print("\n*** Shutting down PDF cleanup scheduler...")
+        scheduler.shutdown(wait=False)
+        print("*** Scheduler stopped\n")
+    except Exception as e:
+        print(f"*** WARNING: Error shutting down scheduler: {str(e)}\n")
 
 # Add CORS middleware
 app.add_middleware(
