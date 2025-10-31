@@ -1191,12 +1191,8 @@ DEBUG = os.getenv("DEBUG", "True").lower() == "true"
 ENVIRONMENT = os.getenv("ENVIRONMENT", "development")
 
 # ============================================================================
-# LOCAL DEVELOPMENT SERVER
+# NO EXECUTION CODE - Railway uses Procfile to start the server
 # ============================================================================
-# This block only runs when executing: python main.py
-# Railway uses Procfile and imports main:app, so this block is skipped
-
-if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run("main:app", host="0.0.0.0", port=int(os.getenv("PORT", 8000)))
+# Production: Railway Procfile runs: uvicorn main:app --host 0.0.0.0 --port $PORT
+# Local dev: Run manually with: uvicorn main:app --reload --port 8000
 
