@@ -70,6 +70,11 @@ scheduler = None
 def start_scheduler():
     """Start the scheduler when FastAPI starts"""
     global scheduler
+
+    # TEMPORARILY DISABLED: Scheduler disabled to test Railway deployment
+    print("\n*** PDF cleanup scheduler DISABLED for Railway testing\n")
+    return
+
     try:
         print("\n*** Starting PDF cleanup scheduler...")
 
