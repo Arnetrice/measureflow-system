@@ -3,6 +3,7 @@ from fastapi.responses import HTMLResponse, JSONResponse  # 🔹 Added import fo
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
 from fastapi.templating import Jinja2Templates
+from contextlib import asynccontextmanager
 # from slides import router as slides_router
 # from orders import router as orders_router
 import sys
@@ -58,56 +59,48 @@ def scheduled_pdf_cleanup():
         print(f"{'='*60}\n")
 
 # ============================================================================
-# INITIALIZE FASTAPI APP
+# SCHEDULER SETUP (Using modern lifespan event handlers)
 # ============================================================================
 
-app = FastAPI()
-
-# ============================================================================
-# SCHEDULER SETUP (Using @app.on_event for Railway compatibility)
-# ============================================================================
-
-# Scheduler will be initialized in startup event
+# Scheduler will be initialized in lifespan context
 scheduler = None
 
-@app.on_event("startup")
-def start_scheduler():
-    """Start the scheduler when FastAPI starts"""
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """
+    Lifespan context manager for startup and shutdown events
+    Replaces deprecated @app.on_event decorators
+    """
     global scheduler
 
+    # Startup: Initialize scheduler
     # TEMPORARILY DISABLED: Scheduler disabled to test Railway deployment
     print("\n*** PDF cleanup scheduler DISABLED for Railway testing\n")
-    return
 
-    try:
-        print("\n*** Starting PDF cleanup scheduler...")
+    # Uncomment below to enable scheduler
+    # try:
+    #     print("\n*** Starting PDF cleanup scheduler...")
+    #     scheduler = BackgroundScheduler(daemon=True)
+    #     scheduler.add_job(
+    #         scheduled_pdf_cleanup,
+    #         trigger='cron',
+    #         hour=2,
+    #         minute=0,
+    #         id='daily_pdf_cleanup',
+    #         name='Daily PDF Cleanup',
+    #         replace_existing=True
+    #     )
+    #     scheduler.start()
+    #     print("*** PDF cleanup scheduler started successfully")
+    #     print("    -> Daily cleanup scheduled for 2:00 AM")
+    #     print("    -> PDFs older than 24 hours will be deleted automatically\n")
+    # except Exception as e:
+    #     print(f"*** WARNING: Failed to start scheduler: {str(e)}")
+    #     print("*** Application will continue without scheduled cleanup\n")
 
-        # Initialize and configure scheduler as daemon thread
-        scheduler = BackgroundScheduler(daemon=True)
+    yield  # Application runs here
 
-        # Schedule daily cleanup at 2:00 AM
-        scheduler.add_job(
-            scheduled_pdf_cleanup,
-            trigger='cron',
-            hour=2,
-            minute=0,
-            id='daily_pdf_cleanup',
-            name='Daily PDF Cleanup',
-            replace_existing=True
-        )
-
-        scheduler.start()
-        print("*** PDF cleanup scheduler started successfully")
-        print("    -> Daily cleanup scheduled for 2:00 AM")
-        print("    -> PDFs older than 24 hours will be deleted automatically\n")
-    except Exception as e:
-        print(f"*** WARNING: Failed to start scheduler: {str(e)}")
-        print("*** Application will continue without scheduled cleanup\n")
-
-@app.on_event("shutdown")
-def shutdown_scheduler():
-    """Shutdown the scheduler when FastAPI stops"""
-    global scheduler
+    # Shutdown: Clean up scheduler
     if scheduler:
         try:
             print("\n*** Shutting down PDF cleanup scheduler...")
@@ -115,6 +108,12 @@ def shutdown_scheduler():
             print("*** Scheduler stopped\n")
         except Exception as e:
             print(f"*** WARNING: Error shutting down scheduler: {str(e)}\n")
+
+# ============================================================================
+# INITIALIZE FASTAPI APP
+# ============================================================================
+
+app = FastAPI(lifespan=lifespan)
 
 # Add CORS middleware
 app.add_middleware(
@@ -200,21 +199,11 @@ recent_submissions = {}
 # app.include_router(slides_router)
 # app.include_router(orders_router)
 
-# Import and register window defaults router
-from routes import window_defaults
-app.include_router(window_defaults.router)
+# Window and door defaults are stored in measure_sheets table
+# Legacy window_defaults and door_defaults routes removed
 
-# Import and register door defaults router
-from routes import door_defaults
-app.include_router(door_defaults.router)
-
-# Import and register materials router
-from routes import materials
-app.include_router(materials.router)
-
-# Import and register product lines router
-from routes import product_lines
-app.include_router(product_lines.router)
+# Materials/product_lines routes removed - tables not used
+# Material selections use hardcoded values in frontend
 
 # Route for dashboard page
 @app.get("/dashboard", response_class=HTMLResponse)
