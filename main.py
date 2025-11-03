@@ -205,6 +205,44 @@ recent_submissions = {}
 # Materials/product_lines routes removed - tables not used
 # Material selections use hardcoded values in frontend
 
+# ONE-TIME DATABASE INITIALIZATION ENDPOINT (Remove after use)
+@app.get("/init-database-schema")
+async def init_database_schema():
+    """
+    ONE-TIME ENDPOINT: Initialize the database schema
+    Visit this URL once to set up the clean database schema on Railway
+    REMOVE THIS ENDPOINT AFTER RUNNING IT ONCE
+    """
+    try:
+        from init_railway_db import init_railway_database
+        success = init_railway_database()
+
+        if success:
+            return JSONResponse({
+                "success": True,
+                "message": "Database schema initialized successfully!",
+                "tables_created": [
+                    "customers",
+                    "properties",
+                    "measure_sheets",
+                    "measure_lines",
+                    "measure_sheet_status_history"
+                ],
+                "next_step": "You can now use the application. Remember to remove this endpoint from main.py"
+            })
+        else:
+            return JSONResponse({
+                "success": False,
+                "message": "Failed to initialize database schema. Check server logs."
+            }, status_code=500)
+
+    except Exception as e:
+        return JSONResponse({
+            "success": False,
+            "error": str(e),
+            "message": "Error initializing database schema"
+        }, status_code=500)
+
 # Route for dashboard page
 @app.get("/dashboard", response_class=HTMLResponse)
 async def serve_dashboard(request: Request):
