@@ -636,13 +636,30 @@ async def create_initial_measure_sheet(payload: dict):
 async def save_draft_measure_sheet(payload: dict):
     """Save a draft measure sheet with relaxed validation"""
     try:
+        # Log the incoming payload for debugging
+        print(f"📝 Draft save request received")
+        print(f"Customer: {payload.get('customer_info', {}).get('first_name')} {payload.get('customer_info', {}).get('last_name')}")
+
         result = db.create_draft_measure_sheet(payload)
+
+        # Log the result
+        if result.get("success"):
+            print(f"✅ Draft saved successfully: {result.get('measure_sheet_id')}")
+        else:
+            print(f"❌ Draft save failed: {result.get('error')}")
+            print(f"Full error details: {result}")
+
         return result
     except Exception as e:
-        print(f"Error saving draft measure sheet: {e}")
+        import traceback
+        error_trace = traceback.format_exc()
+        print(f"❌ CRITICAL ERROR saving draft measure sheet:")
+        print(f"Error: {e}")
+        print(f"Traceback:\n{error_trace}")
         return {
             "success": False,
             "error": str(e),
+            "error_type": type(e).__name__,
             "message": "Failed to save draft measure sheet"
         }
 
