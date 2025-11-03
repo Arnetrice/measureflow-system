@@ -671,16 +671,16 @@ class MeasureSheetDB:
                 
                 # Get measure sheet and customer info
                 sheet_result = connection.execute(text("""
-                    SELECT 
+                    SELECT
                         ms.*,
-                        c.customer_first_name,
-                        c.customer_last_name,
-                        c.customer_email,
-                        c.customer_phone,
-                        c.customer_address,
-                        c.customer_city,
-                        c.customer_state,
-                        c.customer_zip
+                        c.first_name,
+                        c.last_name,
+                        c.email,
+                        c.primary_phone,
+                        c.address,
+                        c.city,
+                        c.state,
+                        c.zip
                     FROM measure_sheets ms
                     JOIN customers c ON ms.customer_id = c.customer_id
                     WHERE ms.measure_sheet_id = :measure_id
@@ -704,14 +704,14 @@ class MeasureSheetDB:
                 
                 # Format data for frontend
                 customer_info = {
-                    "first_name": sheet_data.customer_first_name,
-                    "last_name": sheet_data.customer_last_name,
-                    "email": sheet_data.customer_email,
-                    "phone": sheet_data.customer_phone,
-                    "address": sheet_data.customer_address,
-                    "city": sheet_data.customer_city,
-                    "state": sheet_data.customer_state,
-                    "zip": sheet_data.customer_zip
+                    "first_name": sheet_data.first_name,
+                    "last_name": sheet_data.last_name,
+                    "email": sheet_data.email,
+                    "phone": sheet_data.primary_phone,
+                    "address": sheet_data.address,
+                    "city": sheet_data.city,
+                    "state": sheet_data.state,
+                    "zip": sheet_data.zip
                 }
                 
                 sheet_metadata = {

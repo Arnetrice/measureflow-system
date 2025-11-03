@@ -1,0 +1,50 @@
+TABLE USAGE ANALYSIS
+====================
+
+PROPERTIES TABLE: ✅ KEEP - ACTIVELY USED
+-----------------------------------------
+- Status: IN USE
+- Rows: 0 (new database, no data yet)
+- Used in: src/core/database/measure_sheet_db.py
+- Operations: INSERT, SELECT, UPDATE
+- Purpose: Stores property addresses linked to customers and measure sheets
+- Evidence:
+  * _get_or_create_property() - lines 1110-1158
+  * search_customer_by_name() - lines 1160-1225
+  * _create_measure_sheet() - line 1231 (uses property_id)
+
+
+MATERIALS TABLE: ❌ DELETE - NOT USED
+--------------------------------------
+- Status: NOT USED
+- Rows: 0
+- Structure: Has id, product_line_id, name, category, description, is_active
+- Used in: NOWHERE
+- Purpose: Intended for material specifications
+- Evidence: No SELECT, INSERT, or UPDATE queries found in codebase
+
+
+PRODUCT_LINES TABLE: ❌ DELETE - NOT EFFECTIVELY USED
+------------------------------------------------------
+- Status: NOT EFFECTIVELY USED
+- Rows: 0
+- Structure Mismatch:
+  * Current: id, name, description, is_active, created_at, updated_at
+  * Expected by code: id, frame_material, product_line_id (for joins)
+- Used in: routes/materials.py and materials_db.py
+- Problem:
+  * Code expects columns that don't exist (frame_material)
+  * Code expects tables that don't exist (product_features, unit_types)
+  * Always falls back to hardcoded values: ["Vinyl", "Aluminum"]
+- Evidence:
+  * materials_db.py lines 53-78 - queries fail, uses get_material_fallback()
+  * No data in table (0 rows)
+  * Structure doesn't match code expectations
+
+
+RECOMMENDATION
+--------------
+1. KEEP: properties table
+2. DELETE: materials table
+3. DELETE: product_lines table
+4. REMOVE: routes/materials.py router from main.py

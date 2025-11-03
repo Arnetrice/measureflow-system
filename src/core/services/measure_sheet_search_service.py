@@ -93,13 +93,13 @@ class MeasureSheetSearchService(BaseSearchService):
                 c.email,
                 c.primary_phone as phone,
                 -- Property fields
-                p.nickname as property_nickname,
-                p.address_line1 as property_address,
-                p.address_line2 as property_address2,
+                NULL as property_nickname,
+                p.address as property_address,
+                NULL as property_address2,
                 p.city as property_city,
                 p.state as property_state,
-                p.zip_code as property_zip,
-                p.country as property_country
+                p.zip as property_zip,
+                NULL as property_country
             FROM measure_sheets ms
             JOIN customers c ON ms.customer_id = c.customer_id
             LEFT JOIN properties p ON ms.property_id = p.property_id
