@@ -10,8 +10,8 @@ const FIELD_VISIBILITY = {
         hidden: ['rough_width', 'rough_height', 'manufacturer', 'int_trim', 'drywall', 'lift_scaffold', 'pool_screen', 'roof_access']
     },
     'Sliding Glass Door': {
-        visible: ['room', 'floor', 'quantity', 'size_code', 'width_initial', 'height_initial',  'cutdown_required', 'cutdown_height', 'material_type', 'frame_color', 'track_depth', 'glass_make_up', 'glass_rating', 'glass_color', 'privacy_glass', 'grid_type', 'grid_vertical_qty', 'grid_horizontal_qty',  'unit_type', 'wocd', 'fin_flange', 'int_trim', 'ext_trim', 'stucco', 'notes'],
-        hidden: ['mulled', 'rough_width', 'rough_height', 'manufacturer', 'lift_scaffold', 'pool_screen', 'roof_access', 'hardware_finish', 'door_finish', 'drywall', 'frame_depth']
+        visible: ['room', 'floor', 'quantity', 'size_code', 'width_initial', 'height_initial',  'cutdown_required', 'cutdown_height', 'material_type', 'frame_color', 'track_depth', 'glass_make_up', 'glass_rating', 'glass_color', 'privacy_glass', 'grid_type', 'grid_vertical_qty', 'grid_horizontal_qty',  'unit_type', 'fin_flange', 'int_trim', 'ext_trim', 'stucco', 'notes'],
+        hidden: ['mulled', 'rough_width', 'rough_height', 'manufacturer', 'lift_scaffold', 'pool_screen', 'roof_access', 'hardware_finish', 'door_finish', 'drywall', 'frame_depth', 'wocd']
     },
     'Swing Door': {
         visible: ['room', 'floor', 'quantity', 'width_initial', 'height_initial', 'material_type', 'frame_color', 'frame_depth', 'glass_make_up', 'glass_rating', 'glass_color', 'decorative_glass', 'grid_type', 'grid_vertical_qty', 'grid_horizontal_qty', 'hardware_finish', 'door_finish', 'bore_prep', 'swing_handing', 'unit_type', 'int_trim', 'int_casing_pattern', 'ext_trim', 'stucco', 'notes'],
@@ -271,7 +271,7 @@ async function confirmDefaultOverride(fieldName, newValue, lineItemId, product_t
     if (!lineItem) return;
 
     // Skip default value check for fields that don't have defaults
-    const fieldsWithoutDefaults = ['size_code', 'room', 'floor', 'quantity', 'width_initial', 'height_initial'];
+    const fieldsWithoutDefaults = ['size_code', 'room', 'floor', 'quantity', 'width_initial', 'height_initial', 'swing_handing'];
     if (fieldsWithoutDefaults.includes(fieldName)) {
         return true;
     }

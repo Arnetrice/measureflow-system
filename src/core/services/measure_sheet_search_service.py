@@ -546,7 +546,7 @@ class MeasureSheetSearchService(BaseSearchService):
             roof_access,
             product_mfg,
             swing_handing,
-            decorative_glass,
+            spec_door_decorative_glass,
             frame_depth,
             track_depth,
             notes
