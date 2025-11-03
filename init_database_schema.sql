@@ -180,6 +180,15 @@ CREATE TABLE measure_lines (
     product_type VARCHAR(50),
     measure_type VARCHAR(20) DEFAULT 'Initial',
 
+    -- Basic measurement fields
+    floor VARCHAR(50),
+    size_code VARCHAR(50),
+    rough_width DECIMAL(10,2),
+    rough_height DECIMAL(10,2),
+    leg_height_initial DECIMAL(10,2),
+    cutdown_height DECIMAL(10,2),
+    cutdown_required TINYINT(1) DEFAULT 0,
+
     -- Initial measurements
     width_initial DECIMAL(10,2),
     height_initial DECIMAL(10,2),
@@ -194,11 +203,55 @@ CREATE TABLE measure_lines (
     -- Notes
     notes TEXT,
 
+    -- Unit and material type
+    unit_type VARCHAR(50),
+    material_type VARCHAR(100),
+
     -- Window specifications
     material VARCHAR(50),
     glass_rating VARCHAR(50),
     frame_color VARCHAR(50),
     install_method VARCHAR(50),
+
+    -- Glass specifications
+    glass_make_up VARCHAR(100),
+    glass_color VARCHAR(50),
+    privacy_glass VARCHAR(50),
+
+    -- Grid specifications
+    grid_type VARCHAR(50),
+    grid_vertical_qty INT,
+    grid_horizontal_qty INT,
+
+    -- Hardware and finish
+    hardware_finish VARCHAR(50),
+    door_finish VARCHAR(100),
+    bore_prep VARCHAR(50),
+
+    -- Depth measurements
+    frame_depth DECIMAL(10,2),
+    track_depth DECIMAL(10,2),
+
+    -- Door specifications
+    swing_handing VARCHAR(20),
+
+    -- Installation specifications
+    wocd VARCHAR(50),
+    mulled VARCHAR(50),
+    fin_flange VARCHAR(50),
+    int_trim VARCHAR(100),
+    ext_trim VARCHAR(100),
+    ext_casing_pattern VARCHAR(100),
+    drywall VARCHAR(50),
+    stucco VARCHAR(50),
+
+    -- Site conditions
+    lift_scaffold TINYINT(1) DEFAULT 0,
+    pool_screen TINYINT(1) DEFAULT 0,
+    roof_access TINYINT(1) DEFAULT 0,
+
+    -- Product manufacturer
+    product_mfg VARCHAR(100),
 
     -- SGD specifications
     sgd_material VARCHAR(50),
