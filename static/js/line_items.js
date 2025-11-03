@@ -1308,10 +1308,10 @@ function renderLineItemFields(lineItem, product_type, defaults) {
                 <div class="form-group">
                     ${product_type === 'Sliding Glass Door' ? `
                     <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                        <input type="checkbox" id="int-trim-${lineItem.id}" onchange="toggleIntTrimOptions(${lineItem.id})" style="margin: 0;">
+                        <input type="checkbox" id="int-trim-${lineItem.id}" onchange="toggleIntTrimOptions(${lineItem.id})" ${lineItem.int_trim ? 'checked' : ''} style="margin: 0;">
                         <label for="int-trim-${lineItem.id}" style="margin: 0; font-weight: normal;">Int. Trim</label>
                     </div>
-                    <select onchange="updateLineItem(${lineItem.id}, 'int_trim', this.value)" data-field-id="line-item-${lineItem.id}-int_trim" id="int-trim-select-${lineItem.id}" style="display: none;">
+                    <select onchange="updateLineItem(${lineItem.id}, 'int_trim', this.value)" data-field-id="line-item-${lineItem.id}-int_trim" id="int-trim-select-${lineItem.id}" style="display: ${lineItem.int_trim ? 'block' : 'none'};">
                         <option value="">Select Option</option>
                         <option value="Pine" ${lineItem.int_trim === 'Pine' ? 'selected' : ''}>Pine</option>
                         <option value="Oak" ${lineItem.int_trim === 'Oak' ? 'selected' : ''}>Oak</option>
@@ -1375,10 +1375,10 @@ function renderLineItemFields(lineItem, product_type, defaults) {
                 ${isFieldVisible('ext_trim', product_type) ? `
                 <div class="form-group">
                     <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                        <input type="checkbox" id="ext-trim-${lineItem.id}" onchange="toggleExtTrimOptions(${lineItem.id})" style="margin: 0;">
+                        <input type="checkbox" id="ext-trim-${lineItem.id}" onchange="toggleExtTrimOptions(${lineItem.id})" ${lineItem.ext_trim ? 'checked' : ''} style="margin: 0;">
                         <label for="ext-trim-${lineItem.id}" style="margin: 0; font-weight: normal;">Ext. Trim</label>
                     </div>
-                    <select onchange="updateLineItem(${lineItem.id}, 'ext_trim', this.value)" data-field-id="line-item-${lineItem.id}-ext_trim" id="ext-trim-select-${lineItem.id}" style="display: none;">
+                    <select onchange="updateLineItem(${lineItem.id}, 'ext_trim', this.value)" data-field-id="line-item-${lineItem.id}-ext_trim" id="ext-trim-select-${lineItem.id}" style="display: ${lineItem.ext_trim ? 'block' : 'none'};">
                         <option value="">Select Option</option>
                         ${product_type === 'Swing Door' ? `
                         <option value="WM176" ${lineItem.ext_trim === 'WM176' ? 'selected' : ''}>WM176</option>
