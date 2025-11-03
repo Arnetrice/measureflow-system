@@ -789,12 +789,11 @@ class MeasureSheetDB:
                     connection.execute(text("""
                         UPDATE properties p
                         JOIN measure_sheets ms ON p.property_id = ms.property_id
-                        SET 
-                            p.address_line1 = :address,
+                        SET
+                            p.address = :address,
                             p.city = :city,
                             p.state = :state,
-                            p.zip_code = :zip,
-                            p.nickname = :nickname
+                            p.zip = :zip
                         WHERE ms.measure_sheet_id = :measure_id
                     """), {
                         "address": property_info.get('address', ''),
@@ -1117,13 +1116,13 @@ class MeasureSheetDB:
         if address and city and state and zip_code:
             result = connection.execute(
                 text("""
-                    SELECT property_id FROM properties 
-                    WHERE customer_id = :customer_id 
-                    AND address_line1 = :address 
-                    AND city = :city 
-                    AND state = :state 
-                    AND zip_code = :zip_code
-                """), 
+                    SELECT property_id FROM properties
+                    WHERE customer_id = :customer_id
+                    AND address = :address
+                    AND city = :city
+                    AND state = :state
+                    AND zip = :zip_code
+                """),
                 {
                     "customer_id": customer_id,
                     "address": address,
@@ -1139,15 +1138,14 @@ class MeasureSheetDB:
         # Create new property
         logger.info("🆕 Creating new property")
         connection.execute(text("""
-            INSERT INTO properties (customer_id, address_line1, city, state, zip_code, nickname)
-            VALUES (:customer_id, :address, :city, :state, :zip_code, :nickname)
+            INSERT INTO properties (customer_id, address, city, state, zip)
+            VALUES (:customer_id, :address, :city, :state, :zip_code)
         """), {
             "customer_id": customer_id,
             "address": address,
             "city": city,
             "state": state,
-            "zip_code": zip_code,
-            "nickname": property_info.get('nickname', '')
+            "zip_code": zip_code
         })
         
         # Get the new property ID (MySQL syntax)
@@ -1183,11 +1181,11 @@ class MeasureSheetDB:
                 # Get customer's properties
                 properties_result = connection.execute(
                     text("""
-                        SELECT property_id, address_line1, city, state, zip_code, nickname
-                        FROM properties 
+                        SELECT property_id, address, city, state, zip
+                        FROM properties
                         WHERE customer_id = :customer_id
-                        ORDER BY nickname, address_line1
-                    """), 
+                        ORDER BY address
+                    """),
                     {"customer_id": customer_id}
                 ).fetchall()
                 
