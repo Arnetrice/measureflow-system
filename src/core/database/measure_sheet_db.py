@@ -1087,8 +1087,8 @@ class MeasureSheetDB:
         # Create new customer (only contact info, no address)
         logger.info("🆕 Creating new customer")
         connection.execute(text("""
-            INSERT INTO customers (first_name, last_name, primary_phone, email, address, city, state, zip, country)
-            VALUES (:first_name, :last_name, :phone, :email, :address, :city, :state, :zip, :country)
+            INSERT INTO customers (first_name, last_name, primary_phone, email, address, city, state, zip)
+            VALUES (:first_name, :last_name, :phone, :email, :address, :city, :state, :zip)
         """), {
             "first_name": first_name,
             "last_name": last_name,
@@ -1097,8 +1097,7 @@ class MeasureSheetDB:
             "address": '',  # Empty string for old schema compatibility
             "city": '',     # Empty string for old schema compatibility
             "state": '',    # Empty string for old schema compatibility
-            "zip": '',      # Empty string for old schema compatibility
-            "country": 'USA'  # Default country
+            "zip": ''       # Empty string for old schema compatibility
         })
         
         # Get the new customer ID (MySQL syntax)
