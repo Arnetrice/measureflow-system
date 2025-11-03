@@ -240,6 +240,7 @@ CREATE TABLE measure_lines (
     mulled VARCHAR(50),
     fin_flange VARCHAR(50),
     int_trim VARCHAR(100),
+    int_casing_pattern VARCHAR(100),
     ext_trim VARCHAR(100),
     ext_casing_pattern VARCHAR(100),
     drywall VARCHAR(50),
