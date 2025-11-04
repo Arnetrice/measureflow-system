@@ -1192,17 +1192,17 @@ function renderLineItemFields(lineItem, product_type, defaults) {
         // Grid Vertical Quantity field (hidden by default, shown when grid is checked)
         if (isFieldVisible('grid_vertical_qty', product_type)) {
             html += `
-                <div class="form-group" id="grid-vertical-qty-${lineItem.id}" style="display: none;">
+                <div class="form-group" id="grid-vertical-qty-${lineItem.id}" style="display: ${lineItem.grid_type ? 'block' : 'none'};">
                     <label>Grid Vertical Qty</label>
                     <input type="number" min="0" max="10" value="${lineItem.grid_vertical_qty || ''}" onchange="updateLineItem(${lineItem.id}, 'grid_vertical_qty', this.value)" placeholder="0-10" data-field-id="line-item-${lineItem.id}-grid_vertical_qty">
                 </div>
             `;
         }
-        
+
         // Grid Horizontal Quantity field (hidden by default, shown when grid is checked)
         if (isFieldVisible('grid_horizontal_qty', product_type)) {
             html += `
-                <div class="form-group" id="grid-horizontal-qty-${lineItem.id}" style="display: none;">
+                <div class="form-group" id="grid-horizontal-qty-${lineItem.id}" style="display: ${lineItem.grid_type ? 'block' : 'none'};">
                     <label>Grid Horizontal Qty</label>
                     <input type="number" min="0" max="10" value="${lineItem.grid_horizontal_qty || ''}" onchange="updateLineItem(${lineItem.id}, 'grid_horizontal_qty', this.value)" placeholder="0-10" data-field-id="line-item-${lineItem.id}-grid_horizontal_qty">
                 </div>
