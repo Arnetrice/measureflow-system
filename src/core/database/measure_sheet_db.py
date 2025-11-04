@@ -315,25 +315,23 @@ class MeasureSheetDB:
                         
                         # Update the Final measure line (where measure_type = 'Final')
                         query = text("""
-                        UPDATE measure_lines 
-                        SET 
+                        UPDATE measure_lines
+                        SET
                             width_final = :final_width,
                             height_final = :final_height,
-                            leg_height_final = :leg_height_final,
                             track_depth = :track_depth,
                             frame_depth = :frame_depth,
                             stucco = :stucco,
                             fin_flange = :fin_flange,
                             notes = :final_notes
-                        WHERE measure_sheet_id = :measure_id 
-                          AND line_id = :line_id 
+                        WHERE measure_sheet_id = :measure_id
+                          AND line_id = :line_id
                           AND measure_type = 'Final'
                         """)
                         
                         params = {
                             "final_width": measurement.get('final_width'),
                             "final_height": measurement.get('final_height'),
-                            "leg_height_final": measurement.get('leg_height_final'),
                             "track_depth": measurement.get('track_depth'),
                             "frame_depth": measurement.get('frame_depth'),
                             "stucco": measurement.get('stucco'),
