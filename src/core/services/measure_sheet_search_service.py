@@ -393,6 +393,7 @@ class MeasureSheetSearchService(BaseSearchService):
             rough_width,
             rough_height,
             int_trim,
+            int_casing_pattern,
             ext_trim,
             ext_casing_pattern,
             drywall,
@@ -407,6 +408,8 @@ class MeasureSheetSearchService(BaseSearchService):
             product_mfg,
             notes,
             cutdown_required,
+            swing_handing,
+            spec_door_decorative_glass,
             track_depth,
             frame_depth
         FROM measure_lines
@@ -443,8 +446,8 @@ class MeasureSheetSearchService(BaseSearchService):
                 'rough_width': row[28],
                 'rough_height': row[29],
                 'leg_height_initial': row[12],
-                'cutdown_required': row[44],
-                'cutdown_height': row[37],
+                'cutdown_required': row[45],
+                'cutdown_height': row[38],
                 'unit_type': row[8],
                 'material_type': row[16],
                 'frame_color': row[17],
@@ -458,26 +461,29 @@ class MeasureSheetSearchService(BaseSearchService):
                 'hardware_finish': row[25],
                 'door_finish': row[26],
                 'bore_prep': row[27],
-                'wocd': row[34],
-                'mulled': row[35],
-                'fin_flange': row[38],
+                'wocd': row[36],
+                'mulled': row[37],
+                'fin_flange': row[39],
                 'int_trim': row[30],
-                'ext_trim': row[31],
-                'ext_casing_pattern': row[32],
-                'drywall': row[33],
-                'stucco': row[34],
-                'lift_scaffold': row[39],
+                'int_casing_pattern': row[31],
+                'ext_trim': row[32],
+                'ext_casing_pattern': row[33],
+                'drywall': row[34],
+                'stucco': row[35],
+                'lift_scaffold': row[41],
                 'pool_screen': row[40],
-                'roof_access': row[41],
-                'product_mfg': row[42],
-                'notes': row[43],  # notes for initial measures
+                'roof_access': row[42],
+                'product_mfg': row[43],
+                'swing_handing': row[46],
+                'decorative_glass': row[47],
+                'notes': row[44],  # notes for initial measures
                 'measure_type': row[2],
                 'final_width': row[14],  # width_final
                 'final_height': row[15],  # height_final
                 'leg_height_final': row[13],
-                'final_notes': row[43],  # notes (same as notes for now)
-                'track_depth': row[45],  # track_depth
-                'frame_depth': row[46]  # frame_depth
+                'final_notes': row[44],  # notes (same as notes for now)
+                'track_depth': row[48],  # track_depth
+                'frame_depth': row[49]  # frame_depth
             }
         
         try:
