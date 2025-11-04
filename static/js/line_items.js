@@ -980,10 +980,10 @@ function renderLineItemFields(lineItem, product_type, defaults) {
                 <!-- Privacy Glass Checkbox and Dropdown for Other Product Types -->
                 <div class="form-group">
                     <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                        <input type="checkbox" id="privacy-glass-${lineItem.id}" onchange="togglePrivacyGlassOptions(${lineItem.id})" style="margin: 0;">
+                        <input type="checkbox" id="privacy-glass-${lineItem.id}" onchange="togglePrivacyGlassOptions(${lineItem.id})" ${lineItem.privacy_glass ? 'checked' : ''} style="margin: 0;">
                         <label for="privacy-glass-${lineItem.id}" style="margin: 0; font-weight: normal;">Privacy Glass</label>
                     </div>
-                    <select onchange="updateLineItem(${lineItem.id}, 'privacy_glass', this.value)" data-field-id="line-item-${lineItem.id}-privacy_glass" id="privacy-glass-select-${lineItem.id}" style="display: none;">
+                    <select onchange="updateLineItem(${lineItem.id}, 'privacy_glass', this.value)" data-field-id="line-item-${lineItem.id}-privacy_glass" id="privacy-glass-select-${lineItem.id}" style="display: ${lineItem.privacy_glass ? 'block' : 'none'};">
                         <option value="">Select Privacy Glass</option>
                         <option value="Obscure" ${lineItem.privacy_glass === 'Obscure' ? 'selected' : ''}>Obscure</option>
                         <option value="White Interlayer" ${lineItem.privacy_glass === 'White Interlayer' ? 'selected' : ''}>White Interlayer</option>
@@ -1171,10 +1171,10 @@ function renderLineItemFields(lineItem, product_type, defaults) {
             html += `
                 <div class="form-group">
                     <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                        <input type="checkbox" id="grid-type-${lineItem.id}" onchange="toggleGridTypeOptions(${lineItem.id})" style="margin: 0;">
+                        <input type="checkbox" id="grid-type-${lineItem.id}" onchange="toggleGridTypeOptions(${lineItem.id})" ${lineItem.grid_type ? 'checked' : ''} style="margin: 0;">
                         <label for="grid-type-${lineItem.id}" style="margin: 0; font-weight: normal;">Grid</label>
                     </div>
-                    <select onchange="updateLineItem(${lineItem.id}, 'grid_type', this.value)" data-field-id="line-item-${lineItem.id}-grid_type" id="grid-type-select-${lineItem.id}" style="display: none;">
+                    <select onchange="updateLineItem(${lineItem.id}, 'grid_type', this.value)" data-field-id="line-item-${lineItem.id}-grid_type" id="grid-type-select-${lineItem.id}" style="display: ${lineItem.grid_type ? 'block' : 'none'};">
                         <option value="">Select Grid Type</option>
                         <option value="None" ${lineItem.grid_type === 'None' ? 'selected' : ''}>None</option>
                         <option value="Equal" ${lineItem.grid_type === 'Equal' ? 'selected' : ''}>Equal</option>
