@@ -537,6 +537,7 @@ class MeasureSheetSearchService(BaseSearchService):
             mulled,
             fin_flange,
             int_trim,
+            int_casing_pattern,
             ext_trim,
             ext_casing_pattern,
             drywall,
@@ -604,19 +605,20 @@ class MeasureSheetSearchService(BaseSearchService):
                 'mulled': row[28],
                 'fin_flange': row[29],
                 'int_trim': row[30],
-                'ext_trim': row[31],
-                'ext_casing_pattern': row[32],
-                'drywall': row[33],
-                'stucco': row[34],
-                'lift_scaffold': row[35],
-                'pool_screen': row[36],
-                'roof_access': row[37],
-                'manufacturer': row[38],  # Map product_mfg to manufacturer for frontend compatibility
-                'swing_handing': row[39],
-                'decorative_glass': row[40],
-                'frame_depth': row[41],
-                'track_depth': row[42],
-                'notes': row[43]
+                'int_casing_pattern': row[31],
+                'ext_trim': row[32],
+                'ext_casing_pattern': row[33],
+                'drywall': row[34],
+                'stucco': row[35],
+                'lift_scaffold': row[36],
+                'pool_screen': row[37],
+                'roof_access': row[38],
+                'manufacturer': row[39],  # Map product_mfg to manufacturer for frontend compatibility
+                'swing_handing': row[40],
+                'decorative_glass': row[41],
+                'frame_depth': row[42],
+                'track_depth': row[43],
+                'notes': row[44]
             }
         
         return self.execute_search_with_mapping(
