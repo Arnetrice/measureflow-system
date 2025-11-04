@@ -1551,6 +1551,7 @@ class MeasureSheetDB:
             "frame_depth": safe_float(line_item.get('frame_depth')),
             "track_depth": safe_float(line_item.get('track_depth')),
             "swing_handing": line_item.get('swing_handing', ''),
+            "spec_door_decorative_glass": line_item.get('decorative_glass', ''),
             "wocd": 1 if line_item.get('wocd', False) else 0,
             "mulled": 1 if line_item.get('mulled', False) else 0,
             "fin_flange": line_item.get('fin_flange', ''),
@@ -1580,7 +1581,7 @@ class MeasureSheetDB:
                 measure_sheet_id, line_item_number, room, product_type, width_initial, height_initial,
                 quantity, notes, measure_type, floor, size_code, rough_width, rough_height, leg_height_initial, cutdown_height, cutdown_required,
                 unit_type, material_type, frame_color, glass_make_up, glass_rating, glass_color, privacy_glass,
-                grid_type, grid_vertical_qty, grid_horizontal_qty, hardware_finish, door_finish, bore_prep, frame_depth, track_depth, swing_handing, wocd, mulled,
+                grid_type, grid_vertical_qty, grid_horizontal_qty, hardware_finish, door_finish, bore_prep, frame_depth, track_depth, swing_handing, spec_door_decorative_glass, wocd, mulled,
                 fin_flange, int_trim, int_casing_pattern, ext_trim, ext_casing_pattern, drywall, stucco, lift_scaffold, pool_screen,
                 roof_access, product_mfg
             )
@@ -1588,7 +1589,7 @@ class MeasureSheetDB:
                 :measure_sheet_id, :line_item_number, :room, :product_type, :width_initial, :height_initial, :quantity, :notes, 'Initial',
                 :floor, :size_code, :rough_width, :rough_height, :leg_height_initial, :cutdown_height, :cutdown_required, :unit_type, :material_type, :frame_color,
                 :glass_make_up, :glass_rating, :glass_color, :privacy_glass, :grid_type, :grid_vertical_qty, :grid_horizontal_qty,
-                :hardware_finish, :door_finish, :bore_prep, :frame_depth, :track_depth, :swing_handing, :wocd, :mulled, :fin_flange, :int_trim, :int_casing_pattern, :ext_trim, :ext_casing_pattern,
+                :hardware_finish, :door_finish, :bore_prep, :frame_depth, :track_depth, :swing_handing, :spec_door_decorative_glass, :wocd, :mulled, :fin_flange, :int_trim, :int_casing_pattern, :ext_trim, :ext_casing_pattern,
                 :drywall, :stucco, :lift_scaffold, :pool_screen, :roof_access, :product_mfg
             )
         """), line_data)
@@ -1605,7 +1606,7 @@ class MeasureSheetDB:
                 measure_sheet_id, line_item_number, room, product_type, width_initial, height_initial,
                 quantity, notes, measure_type, floor, size_code, rough_width, rough_height, leg_height_initial, cutdown_height, cutdown_required,
                 unit_type, material_type, frame_color, glass_make_up, glass_rating, glass_color, privacy_glass,
-                grid_type, grid_vertical_qty, grid_horizontal_qty, hardware_finish, door_finish, bore_prep, frame_depth, track_depth, swing_handing, wocd, mulled,
+                grid_type, grid_vertical_qty, grid_horizontal_qty, hardware_finish, door_finish, bore_prep, frame_depth, track_depth, swing_handing, spec_door_decorative_glass, wocd, mulled,
                 fin_flange, int_trim, int_casing_pattern, ext_trim, ext_casing_pattern, drywall, stucco, lift_scaffold, pool_screen,
                 roof_access, product_mfg
             )
@@ -1613,7 +1614,7 @@ class MeasureSheetDB:
                 :measure_sheet_id, :line_item_number, :room, :product_type, :width_initial, :height_initial, :quantity, :notes, 'Final',
                 :floor, :size_code, :rough_width, :rough_height, :leg_height_initial, :cutdown_height, :cutdown_required, :unit_type, :material_type, :frame_color,
                 :glass_make_up, :glass_rating, :glass_color, :privacy_glass, :grid_type, :grid_vertical_qty, :grid_horizontal_qty,
-                :hardware_finish, :door_finish, :bore_prep, :frame_depth, :track_depth, :swing_handing, :wocd, :mulled, :fin_flange, :int_trim, :int_casing_pattern, :ext_trim, :ext_casing_pattern,
+                :hardware_finish, :door_finish, :bore_prep, :frame_depth, :track_depth, :swing_handing, :spec_door_decorative_glass, :wocd, :mulled, :fin_flange, :int_trim, :int_casing_pattern, :ext_trim, :ext_casing_pattern,
                 :drywall, :stucco, :lift_scaffold, :pool_screen, :roof_access, :product_mfg
             )
         """), final_line_data)
