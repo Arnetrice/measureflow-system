@@ -405,7 +405,7 @@ function populateFinalMeasureLines(lineItems) {
                        value="${line.frame_depth || ''}"
                        onchange="updateVisualIndicators(${line.line_id}, 'frame_depth')"
                        placeholder="Enter frame depth"
-                       ${!isDoorUnit(line.unit_type) ? 'disabled' : ''}>
+                       ${!isDoorUnit(line.product_type) ? 'disabled' : ''}>
             </td>
             <td class="stucco-cell">
                 <div class="initial-value">${initialLine ? (initialLine.stucco || 'N/A') : 'N/A'}</div>
@@ -695,10 +695,10 @@ async function submitFinalMeasure() {
                 if (!measurement.track_depth || measurement.track_depth.toString().trim() === '') {
                     validationErrors.push(`Line ${lineNumber}: Track Depth is required for ${line.product_type}`);
                 }
-            } else if (isDoorUnit(line.unit_type)) {
+            } else if (isDoorUnit(line.product_type)) {
                 // Frame Depth required for Swing/Specialty Doors
                 if (!measurement.frame_depth || measurement.frame_depth.toString().trim() === '') {
-                    validationErrors.push(`Line ${lineNumber}: Frame Depth is required for ${line.unit_type}`);
+                    validationErrors.push(`Line ${lineNumber}: Frame Depth is required for ${line.product_type}`);
                 }
             }
         }
