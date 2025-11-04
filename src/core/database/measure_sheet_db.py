@@ -1595,11 +1595,13 @@ class MeasureSheetDB:
         """), line_data)
         
         # Create Final measure line (with NULL final measurements)
-        # Note: frame_depth and track_depth are intentionally set to NULL for Final measure lines
+        # Note: frame_depth, track_depth, fin_flange, and notes are intentionally set to NULL for Final measure lines
         # These will be filled in by the user during the final measure process
         final_line_data = line_data.copy()
         final_line_data['frame_depth'] = None
         final_line_data['track_depth'] = None
+        final_line_data['fin_flange'] = ''
+        final_line_data['notes'] = ''
 
         connection.execute(text("""
             INSERT INTO measure_lines (
