@@ -319,6 +319,7 @@ class MeasureSheetDB:
                         SET
                             width_final = :final_width,
                             height_final = :final_height,
+                            leg_height_final = :leg_height_final,
                             track_depth = :track_depth,
                             frame_depth = :frame_depth,
                             stucco = :stucco,
@@ -332,6 +333,7 @@ class MeasureSheetDB:
                         params = {
                             "final_width": measurement.get('final_width'),
                             "final_height": measurement.get('final_height'),
+                            "leg_height_final": measurement.get('final_leg_height') or measurement.get('leg_height_final'),
                             "track_depth": measurement.get('track_depth'),
                             "frame_depth": measurement.get('frame_depth'),
                             "stucco": measurement.get('stucco'),

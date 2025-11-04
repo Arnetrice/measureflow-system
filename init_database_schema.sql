@@ -196,6 +196,7 @@ CREATE TABLE measure_lines (
     -- Final measurements
     width_final DECIMAL(10,2),
     height_final DECIMAL(10,2),
+    leg_height_final DECIMAL(10,2),
 
     -- Quantity
     quantity INT DEFAULT 1,

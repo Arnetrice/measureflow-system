@@ -377,6 +377,7 @@ class MeasureSheetSearchService(BaseSearchService):
             leg_height_initial,
             width_final,
             height_final,
+            leg_height_final,
             material_type,
             frame_color,
             glass_make_up,
@@ -442,47 +443,47 @@ class MeasureSheetSearchService(BaseSearchService):
                 'size_code': row[9],
                 'width_initial': row[10],  # width_initial
                 'height_initial': row[11],  # height_initial
-                'rough_width': row[27],
-                'rough_height': row[28],
+                'rough_width': row[28],
+                'rough_height': row[29],
                 'leg_height_initial': row[12],
-                'cutdown_required': row[44],
-                'cutdown_height': row[37],
+                'cutdown_required': row[45],
+                'cutdown_height': row[38],
                 'unit_type': row[8],
-                'material_type': row[15],
-                'frame_color': row[16],
-                'glass_make_up': row[17],
-                'glass_rating': row[18],
-                'glass_color': row[19],
-                'privacy_glass': row[20],
-                'grid_type': row[21],
-                'grid_vertical_qty': row[22],
-                'grid_horizontal_qty': row[23],
-                'hardware_finish': row[24],
-                'door_finish': row[25],
-                'bore_prep': row[26],
-                'wocd': row[35],
-                'mulled': row[36],
-                'fin_flange': row[38],
-                'int_trim': row[29],
-                'int_casing_pattern': row[30],
-                'ext_trim': row[31],
-                'ext_casing_pattern': row[32],
-                'drywall': row[33],
-                'stucco': row[34],
-                'lift_scaffold': row[40],
-                'pool_screen': row[39],
-                'roof_access': row[41],
-                'product_mfg': row[42],
-                'swing_handing': row[45],
-                'decorative_glass': row[46],
-                'notes': row[43],  # notes for initial measures
+                'material_type': row[16],
+                'frame_color': row[17],
+                'glass_make_up': row[18],
+                'glass_rating': row[19],
+                'glass_color': row[20],
+                'privacy_glass': row[21],
+                'grid_type': row[22],
+                'grid_vertical_qty': row[23],
+                'grid_horizontal_qty': row[24],
+                'hardware_finish': row[25],
+                'door_finish': row[26],
+                'bore_prep': row[27],
+                'wocd': row[36],
+                'mulled': row[37],
+                'fin_flange': row[39],
+                'int_trim': row[30],
+                'int_casing_pattern': row[31],
+                'ext_trim': row[32],
+                'ext_casing_pattern': row[33],
+                'drywall': row[34],
+                'stucco': row[35],
+                'lift_scaffold': row[41],
+                'pool_screen': row[40],
+                'roof_access': row[42],
+                'product_mfg': row[43],
+                'swing_handing': row[46],
+                'decorative_glass': row[47],
+                'notes': row[44],  # notes for initial measures
                 'measure_type': row[2],
                 'final_width': row[13],  # width_final
                 'final_height': row[14],  # height_final
-                'leg_height_final': row[12],  # Use leg_height_initial as fallback
-                'final_notes': row[43],  # notes (same as notes for now)
-                'track_depth': row[47],  # track_depth
-                'frame_depth': row[48]  # frame_depth
+                'leg_height_final': row[15],  # leg_height_final
+                'final_notes': row[44],  # notes (same as notes for now)
+                'track_depth': row[48],  # track_depth
+                'frame_depth': row[49]  # frame_depth
             }
         
         try:
