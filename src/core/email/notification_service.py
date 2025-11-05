@@ -149,39 +149,31 @@ class EmailNotificationService:
             return False
     
     def _create_email_body(self, measure_sheet_data: Dict, submitted_by: str) -> str:
-        """Create HTML email body"""
-        
-        # Count completed measurements
+        """Create HTML email body matching PDF styling"""
+
+        # Count line items
         lines = measure_sheet_data.get('lines', [])
-        completed_count = sum(1 for line in lines if line.get('final_width') and line.get('final_height'))
         total_count = len(lines)
-        
-        # Create measurement summary
-        measurement_summary = ""
-        for line in lines:
-            if line.get('final_width') and line.get('final_height'):
-                measurement_summary += f"""
-                <tr>
-                    <td>{line.get('room', 'N/A')}</td>
-                    <td>{line.get('window_type', 'N/A')}</td>
-                    <td>{line.get('final_width', 'N/A')}"</td>
-                    <td>{line.get('final_height', 'N/A')}"</td>
-                    <td>{line.get('final_quantity', 'N/A')}</td>
-                </tr>
-                """
-        
+
+        # Get address
+        address = measure_sheet_data.get('address', 'N/A')
+
         html_body = f"""
         <html>
         <head>
             <style>
-                body {{ font-family: Arial, sans-serif; margin: 20px; }}
-                .header {{ background-color: #B22222; color: white; padding: 20px; text-align: center; }}
+                body {{ font-family: Helvetica, Arial, sans-serif; margin: 0; padding: 20px; color: #2D3748; }}
+                .header {{ background-color: #4A5568; color: white; padding: 20px; text-align: center; margin-bottom: 20px; }}
+                .header h1 {{ margin: 0; font-size: 24px; }}
+                .header p {{ margin: 5px 0 0 0; font-size: 14px; }}
                 .content {{ margin: 20px 0; }}
-                .summary {{ background-color: #f8f9fa; padding: 15px; border-radius: 5px; }}
-                table {{ border-collapse: collapse; width: 100%; margin: 10px 0; }}
-                th, td {{ border: 1px solid #ddd; padding: 8px; text-align: left; }}
-                th {{ background-color: #B22222; color: white; }}
-                .footer {{ margin-top: 20px; padding: 15px; background-color: #f8f9fa; border-radius: 5px; }}
+                .summary {{ background-color: #F7FAFC; padding: 15px; border-left: 4px solid #4A5568; margin: 15px 0; }}
+                .summary p {{ margin: 8px 0; line-height: 1.6; }}
+                .footer {{ margin-top: 30px; padding: 15px; background-color: #F7FAFC; border-top: 2px solid #4A5568; }}
+                .footer ul {{ margin: 10px 0; padding-left: 20px; }}
+                .footer li {{ margin: 5px 0; }}
+                strong {{ color: #2D3748; }}
+                .attachment-note {{ background-color: #EDF2F7; padding: 12px; border-radius: 4px; margin: 15px 0; font-style: italic; }}
             </style>
         </head>
         <body>
@@ -189,38 +181,22 @@ class EmailNotificationService:
                 <h1>Final Measurements Submitted</h1>
                 <p>STH Windows & Doors</p>
             </div>
-            
+
             <div class="content">
-                <h2>Project Details</h2>
-                <p><strong>Customer:</strong> {measure_sheet_data.get('customer_name', 'N/A')}</p>
-                <p><strong>Measure Sheet ID:</strong> {measure_sheet_data.get('measure_sheet_id', 'N/A')}</p>
-                <p><strong>Address:</strong> {measure_sheet_data.get('address', 'N/A')}</p>
-                <p><strong>Submitted By:</strong> {submitted_by}</p>
-                <p><strong>Submission Time:</strong> {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}</p>
-                
                 <div class="summary">
-                    <h3>Summary</h3>
-                    <p><strong>Completed Measurements:</strong> {completed_count} of {total_count}</p>
-                    <p><strong>Completion Rate:</strong> {(completed_count/total_count*100):.1f}%</p>
+                    <p><strong>Customer:</strong> {measure_sheet_data.get('customer_name', 'N/A')}</p>
+                    <p><strong>Job ID:</strong> {measure_sheet_data.get('measure_sheet_id', 'N/A')}</p>
+                    <p><strong>Address:</strong> {address}</p>
+                    <p><strong>Submitted By:</strong> {submitted_by}</p>
+                    <p><strong>Submission Date:</strong> {datetime.now().strftime('%Y-%m-%d %I:%M %p')}</p>
+                    <p><strong>Total Line Items:</strong> {total_count}</p>
                 </div>
-                
-                <h3>Completed Measurements</h3>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Room</th>
-                            <th>Type</th>
-                            <th>Width</th>
-                            <th>Height</th>
-                            <th>Quantity</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {measurement_summary}
-                    </tbody>
-                </table>
+
+                <div class="attachment-note">
+                    <strong>📎 Attachment:</strong> Complete final measurements, specifications, and project details are included in the attached PDF.
+                </div>
             </div>
-            
+
             <div class="footer">
                 <p><strong>Next Steps:</strong></p>
                 <ul>
@@ -228,26 +204,33 @@ class EmailNotificationService:
                     <li>Approve for production</li>
                     <li>Schedule installation</li>
                 </ul>
-                <p><em>This is an automated notification from the STH Windows Final Measure Interface.</em></p>
+                <p style="margin-top: 15px; font-size: 12px; color: #718096;"><em>This is an automated notification from the STH Windows Measure Sheet System.</em></p>
             </div>
         </body>
         </html>
         """
-        
+
         return html_body
 
     def _create_initial_measure_email_body(self, measure_sheet_id: str, customer_name: str, created_by: str) -> str:
-        """Create HTML email body for initial measure sheet notification"""
-        
+        """Create HTML email body for initial measure sheet notification matching PDF styling"""
+
         html_body = f"""
         <html>
         <head>
             <style>
-                body {{ font-family: Arial, sans-serif; margin: 20px; }}
-                .header {{ background-color: #B22222; color: white; padding: 20px; text-align: center; }}
+                body {{ font-family: Helvetica, Arial, sans-serif; margin: 0; padding: 20px; color: #2D3748; }}
+                .header {{ background-color: #4A5568; color: white; padding: 20px; text-align: center; margin-bottom: 20px; }}
+                .header h1 {{ margin: 0; font-size: 24px; }}
+                .header p {{ margin: 5px 0 0 0; font-size: 14px; }}
                 .content {{ margin: 20px 0; }}
-                .summary {{ background-color: #f8f9fa; padding: 15px; border-radius: 5px; }}
-                .footer {{ margin-top: 20px; padding: 15px; background-color: #f8f9fa; border-radius: 5px; }}
+                .summary {{ background-color: #F7FAFC; padding: 15px; border-left: 4px solid #4A5568; margin: 15px 0; }}
+                .summary p {{ margin: 8px 0; line-height: 1.6; }}
+                .footer {{ margin-top: 30px; padding: 15px; background-color: #F7FAFC; border-top: 2px solid #4A5568; }}
+                .footer ul {{ margin: 10px 0; padding-left: 20px; }}
+                .footer li {{ margin: 5px 0; }}
+                strong {{ color: #2D3748; }}
+                .attachment-note {{ background-color: #EDF2F7; padding: 12px; border-radius: 4px; margin: 15px 0; font-style: italic; }}
             </style>
         </head>
         <body>
@@ -255,21 +238,20 @@ class EmailNotificationService:
                 <h1>New Initial Measure Sheet Created</h1>
                 <p>STH Windows & Doors</p>
             </div>
-            
+
             <div class="content">
-                <h2>Project Details</h2>
-                <p><strong>Job ID:</strong> #{measure_sheet_id}</p>
-                <p><strong>Customer:</strong> {customer_name}</p>
-                <p><strong>Created By:</strong> {created_by}</p>
-                <p><strong>Creation Time:</strong> {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}</p>
-                
                 <div class="summary">
-                    <h3>Summary</h3>
-                    <p>A new initial measure sheet has been created and is ready for review.</p>
-                    <p>The attached PDF contains all customer information, project specifications, and initial measurements.</p>
+                    <p><strong>Job ID:</strong> {measure_sheet_id}</p>
+                    <p><strong>Customer:</strong> {customer_name}</p>
+                    <p><strong>Created By:</strong> {created_by}</p>
+                    <p><strong>Creation Date:</strong> {datetime.now().strftime('%Y-%m-%d %I:%M %p')}</p>
+                </div>
+
+                <div class="attachment-note">
+                    <strong>📎 Attachment:</strong> Complete initial measurements, customer information, and project specifications are included in the attached PDF.
                 </div>
             </div>
-            
+
             <div class="footer">
                 <p><strong>Next Steps:</strong></p>
                 <ul>
@@ -278,12 +260,12 @@ class EmailNotificationService:
                     <li>Schedule installer for final measurements</li>
                     <li>Prepare for field visit</li>
                 </ul>
-                <p><em>This is an automated notification from the STH Windows Measure Sheet System.</em></p>
+                <p style="margin-top: 15px; font-size: 12px; color: #718096;"><em>This is an automated notification from the STH Windows Measure Sheet System.</em></p>
             </div>
         </body>
         </html>
         """
-        
+
         return html_body
     
     def _attach_pdf(self, msg: MIMEMultipart, pdf_path: str):

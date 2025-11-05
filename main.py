@@ -797,25 +797,10 @@ async def update_measure_sheet(measure_id: str, payload: dict):
                 print(f"⚠️ Warning: Could not record status history: {str(e)}")
 
         # Send email notification if measure sheet is being finalized
+        # Note: Email notifications for status updates removed - only send on initial creation (scenario 1)
+        # This prevents duplicate emails when status is manually changed after creation
         email_sent = False
-        if result["success"] and new_status == 'Finalized' and current_status != 'Finalized':
-            try:
-                # Get updated measure sheet data
-                updated_measure_sheet = db.get_measure_sheet_by_id(measure_id)
-                
-                # Use the email service to send to admin/supervisor emails
-                email_sent = email_service.send_initial_measure_sheet_notification(
-                    measure_sheet_id=measure_id,
-                    customer_name=updated_measure_sheet.get('customer_name', 'Unknown'),
-                    created_by=updated_measure_sheet.get('created_by', 'Unknown')
-                )
-                if email_sent:
-                    print(f"✅ Email notification sent to admin/supervisor for initial measure sheet finalization")
-                else:
-                    print(f"⚠️ Failed to send email notification")
-            except Exception as e:
-                print(f"❌ Error sending email notification: {e}")
-        
+
         # Add email_sent to result if measure sheet was finalized
         if new_status == 'Finalized' and current_status != 'Finalized':
             result["email_sent"] = email_sent
@@ -899,23 +884,11 @@ async def save_final_measurements(measure_id: str, payload: dict):
         
         if result["success"]:
             message = "Draft saved successfully" if is_draft else "Final measurements submitted successfully"
-            
-            # Send email notification only for final submissions (not drafts)
+
+            # Note: Email notifications for batch updates removed - only send via frontend submission (scenario 3)
+            # This prevents duplicate emails when using different submission methods
             email_sent = False
-            if not is_draft:
-                try:
-                    # Use the email service to send to admin/supervisor emails
-                    email_sent = email_service.send_final_measure_notification(
-                        measure_sheet_data=measure_sheet,
-                        submitted_by="Installer"
-                    )
-                    if email_sent:
-                        print(f"✅ Email notification sent to admin/supervisor for final measurements")
-                    else:
-                        print(f"⚠️ Failed to send email notification")
-                except Exception as e:
-                    print(f"❌ Error sending email notification: {e}")
-            
+
             return {
                 "success": True,
                 "message": message,
