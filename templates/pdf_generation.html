@@ -465,13 +465,15 @@
                 const data = await response.json();
 
                 if (data.success) {
+                    // For mobile/PWA: Just show success message, no auto-download
+                    // User can manually save from their device if needed
                     const downloadHtml = `
                         <div>
                             <p><strong>✅ PDF Generated Successfully!</strong></p>
                             <p>Filename: ${data.pdf_filename}</p>
-                            <a href="${data.download_url}" class="download-link" download="${data.pdf_filename}">
-                                📥 Download PDF
-                            </a>
+                            <p style="color: #6c757d; font-size: 14px; margin-top: 10px;">
+                                The PDF has been generated and saved on the server.
+                            </p>
                         </div>
                     `;
                     showResult(downloadHtml, 'success');
