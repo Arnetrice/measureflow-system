@@ -466,258 +466,98 @@
         </div>
     </main>
 
+    <!-- PWA Install Prompt -->
+    <div id="pwa-install-prompt" style="display: none; margin: 20px auto; max-width: 900px; padding: 16px 24px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 15px; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 12px; flex: 1; min-width: 200px;">
+                <img src="/static/icons/icon-72x72.png" alt="STH ERP" style="width: 40px; height: 40px; border-radius: 8px; background: white; padding: 4px;">
+                <div style="color: white;">
+                    <div style="font-weight: 600; font-size: 14px; margin-bottom: 2px;">Install STH ERP App</div>
+                    <div style="font-size: 12px; opacity: 0.9;">Get quick access and work offline</div>
+                </div>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button onclick="installPWAPrompt()" style="background: white; color: #667eea; border: none; padding: 8px 20px; border-radius: 6px; font-weight: 600; font-size: 14px; cursor: pointer; white-space: nowrap;">
+                    Install App
+                </button>
+                <button onclick="dismissPWAPrompt()" style="background: transparent; color: white; border: 1px solid rgba(255,255,255,0.5); padding: 8px 16px; border-radius: 6px; font-weight: 600; font-size: 14px; cursor: pointer; white-space: nowrap;">
+                    Not Now
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- External JavaScript Files -->
     <script src="/static/js/final_measure_sheet.js?v=20251026"></script>
 
-    <!-- PWA Install Footer -->
-    <!-- PWA Install Footer -->
-<style>
-    #pwa-install-footer {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
-        padding: 12px 20px;
-        box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
-        z-index: 9999;
-        display: none;
-        animation: slideUpFooter 0.4s ease-out;
-    }
+    <!-- PWA Install Prompt Script -->
+    <script>
+        let deferredPromptInline;
+        let pwaPromptDismissed = false;
 
-    @keyframes slideUpFooter {
-        from {
-            transform: translateY(100%);
-            opacity: 0;
-        }
-        to {
-            transform: translateY(0);
-            opacity: 1;
-        }
-    }
-
-    #pwa-install-footer.visible {
-        display: flex;
-    }
-
-    .pwa-footer-content {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        max-width: 1200px;
-        margin: 0 auto;
-        width: 100%;
-        gap: 15px;
-        flex-wrap: wrap;
-    }
-
-    .pwa-footer-left {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        flex: 1;
-        min-width: 200px;
-    }
-
-    .pwa-footer-icon {
-        width: 40px;
-        height: 40px;
-        border-radius: 8px;
-        background: white;
-        padding: 4px;
-    }
-
-    .pwa-footer-text {
-        flex: 1;
-    }
-
-    .pwa-footer-title {
-        font-weight: 600;
-        font-size: 14px;
-        margin-bottom: 2px;
-    }
-
-    .pwa-footer-subtitle {
-        font-size: 12px;
-        opacity: 0.9;
-    }
-
-    .pwa-footer-buttons {
-        display: flex;
-        gap: 10px;
-        align-items: center;
-    }
-
-    .pwa-footer-btn {
-        padding: 8px 20px;
-        border: none;
-        border-radius: 6px;
-        font-weight: 600;
-        font-size: 14px;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        white-space: nowrap;
-    }
-
-    .pwa-footer-btn-primary {
-        background: white;
-        color: #667eea;
-    }
-
-    .pwa-footer-btn-primary:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 2px 8px rgba(255,255,255,0.3);
-    }
-
-    .pwa-footer-btn-dismiss {
-        background: transparent;
-        color: white;
-        border: 1px solid rgba(255,255,255,0.5);
-    }
-
-    .pwa-footer-btn-dismiss:hover {
-        background: rgba(255,255,255,0.1);
-    }
-
-    @media (max-width: 768px) {
-        #pwa-install-footer {
-            padding: 10px 15px;
+        // Check if prompt was previously dismissed
+        if (localStorage.getItem('pwa-prompt-dismissed') === 'true') {
+            pwaPromptDismissed = true;
         }
 
-        .pwa-footer-content {
-            gap: 10px;
-        }
+        // Listen for install prompt event
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPromptInline = e;
 
-        .pwa-footer-left {
-            flex: 1 1 100%;
-        }
-
-        .pwa-footer-buttons {
-            flex: 1 1 100%;
-            justify-content: stretch;
-        }
-
-        .pwa-footer-btn {
-            flex: 1;
-            padding: 10px 15px;
-        }
-
-        .pwa-footer-subtitle {
-            display: none;
-        }
-    }
-</style>
-
-<div id="pwa-install-footer">
-    <div class="pwa-footer-content">
-        <div class="pwa-footer-left">
-            <img src="/static/icons/icon-72x72.png" alt="STH ERP" class="pwa-footer-icon">
-            <div class="pwa-footer-text">
-                <div class="pwa-footer-title">Install STH ERP</div>
-                <div class="pwa-footer-subtitle">Get quick access and work offline</div>
-            </div>
-        </div>
-        <div class="pwa-footer-buttons">
-            <button class="pwa-footer-btn pwa-footer-btn-primary" onclick="installPWAFooter()">
-                Install App
-            </button>
-            <button class="pwa-footer-btn pwa-footer-btn-dismiss" onclick="dismissPWAFooter()">
-                Not Now
-            </button>
-        </div>
-    </div>
-</div>
-
-<script>
-    let deferredPromptFooter;
-    let pwaFooterDismissed = false;
-
-    // Check if footer was previously dismissed
-    if (localStorage.getItem('pwa-footer-dismissed') === 'true') {
-        pwaFooterDismissed = true;
-    }
-
-    // Listen for install prompt event
-    window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredPromptFooter = e;
-
-        // Show footer if not dismissed and not already installed
-        if (!pwaFooterDismissed && !isAppInstalled()) {
-            setTimeout(() => {
-                const footer = document.getElementById('pwa-install-footer');
-                if (footer) {
-                    footer.classList.add('visible');
+            // Show inline prompt if not dismissed and not already installed
+            if (!pwaPromptDismissed && !isAppInstalledPWA()) {
+                const prompt = document.getElementById('pwa-install-prompt');
+                if (prompt) {
+                    prompt.style.display = 'block';
                 }
-            }, 2000); // Show after 2 seconds
-        }
-    });
-
-    function installPWAFooter() {
-        if (deferredPromptFooter) {
-            deferredPromptFooter.prompt();
-            deferredPromptFooter.userChoice.then((choiceResult) => {
-                if (choiceResult.outcome === 'accepted') {
-                    console.log('[PWA] User installed the app from footer');
-                    hidePWAFooter();
-                } else {
-                    console.log('[PWA] User dismissed the install prompt');
-                }
-                deferredPromptFooter = null;
-            });
-        } else {
-            // Fallback: Show instructions
-            alert('To install:\n\n• Desktop: Click the install icon in the address bar\n• Mobile: Use your browser menu to "Add to Home Screen"');
-        }
-    }
-
-    function dismissPWAFooter() {
-        hidePWAFooter();
-        localStorage.setItem('pwa-footer-dismissed', 'true');
-        pwaFooterDismissed = true;
-    }
-
-    function hidePWAFooter() {
-        const footer = document.getElementById('pwa-install-footer');
-        if (footer) {
-            footer.style.animation = 'slideDownFooter 0.3s ease-out';
-            setTimeout(() => {
-                footer.classList.remove('visible');
-                footer.style.animation = '';
-            }, 300);
-        }
-    }
-
-    function isAppInstalled() {
-        // Check if running in standalone mode (already installed)
-        return window.matchMedia('(display-mode: standalone)').matches ||
-               window.navigator.standalone === true;
-    }
-
-    // Hide footer when app is installed
-    window.addEventListener('appinstalled', () => {
-        console.log('[PWA] App installed, hiding footer');
-        hidePWAFooter();
-        localStorage.setItem('pwa-footer-dismissed', 'true');
-    });
-
-    // Add slideDown animation to style
-    const style = document.createElement('style');
-    style.textContent = `
-        @keyframes slideDownFooter {
-            from {
-                transform: translateY(0);
-                opacity: 1;
             }
-            to {
-                transform: translateY(100%);
-                opacity: 0;
+        });
+
+        function installPWAPrompt() {
+            if (deferredPromptInline) {
+                deferredPromptInline.prompt();
+                deferredPromptInline.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('[PWA] User installed the app');
+                        hidePWAPrompt();
+                    } else {
+                        console.log('[PWA] User dismissed the install prompt');
+                    }
+                    deferredPromptInline = null;
+                });
+            } else {
+                // Fallback: Show instructions
+                alert('To install:\n\n• Desktop: Click the install icon in the address bar\n• Mobile: Use your browser menu to "Add to Home Screen"');
             }
         }
-    `;
-    document.head.appendChild(style);
-</script>
+
+        function dismissPWAPrompt() {
+            hidePWAPrompt();
+            localStorage.setItem('pwa-prompt-dismissed', 'true');
+            pwaPromptDismissed = true;
+        }
+
+        function hidePWAPrompt() {
+            const prompt = document.getElementById('pwa-install-prompt');
+            if (prompt) {
+                prompt.style.display = 'none';
+            }
+        }
+
+        function isAppInstalledPWA() {
+            // Check if running in standalone mode (already installed)
+            return window.matchMedia('(display-mode: standalone)').matches ||
+                   window.navigator.standalone === true;
+        }
+
+        // Hide prompt when app is installed
+        window.addEventListener('appinstalled', () => {
+            console.log('[PWA] App installed');
+            hidePWAPrompt();
+            localStorage.setItem('pwa-prompt-dismissed', 'true');
+        });
+    </script>
 
 
     <!-- PWA Service Worker -->
