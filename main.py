@@ -1,5 +1,5 @@
 from fastapi import FastAPI, Query, Request, HTTPException
-from fastapi.responses import HTMLResponse, JSONResponse  # 🔹 Added import for HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from pathlib import Path
@@ -228,27 +228,47 @@ async def serve_offline(request: Request):
 @app.get("/service-worker.js")
 async def serve_service_worker():
     """Serve the service worker JavaScript file"""
-    from fastapi.responses import FileResponse
-    sw_path = Path(__file__).parent / "static" / "service-worker.js"
-    return FileResponse(
-        path=str(sw_path),
-        media_type="application/javascript",
-        headers={
-            "Cache-Control": "public, max-age=3600",
-            "Service-Worker-Allowed": "/"
-        }
-    )
+    try:
+        sw_path = Path(__file__).parent / "static" / "service-worker.js"
+        print(f"[PWA] Attempting to serve service worker from: {sw_path}")
+        print(f"[PWA] Service worker exists: {sw_path.exists()}")
+
+        if not sw_path.exists():
+            print(f"[PWA ERROR] Service worker file not found at {sw_path}")
+            raise HTTPException(status_code=404, detail="Service worker not found")
+
+        return FileResponse(
+            path=str(sw_path),
+            media_type="application/javascript",
+            headers={
+                "Cache-Control": "public, max-age=3600",
+                "Service-Worker-Allowed": "/"
+            }
+        )
+    except Exception as e:
+        print(f"[PWA ERROR] Error serving service worker: {e}")
+        raise
 
 @app.get("/manifest.json")
 async def serve_manifest():
     """Serve the PWA manifest file"""
-    from fastapi.responses import FileResponse
-    manifest_path = Path(__file__).parent / "static" / "manifest.json"
-    return FileResponse(
-        path=str(manifest_path),
-        media_type="application/manifest+json",
-        headers={"Cache-Control": "public, max-age=3600"}
-    )
+    try:
+        manifest_path = Path(__file__).parent / "static" / "manifest.json"
+        print(f"[PWA] Attempting to serve manifest from: {manifest_path}")
+        print(f"[PWA] Manifest exists: {manifest_path.exists()}")
+
+        if not manifest_path.exists():
+            print(f"[PWA ERROR] Manifest file not found at {manifest_path}")
+            raise HTTPException(status_code=404, detail="Manifest not found")
+
+        return FileResponse(
+            path=str(manifest_path),
+            media_type="application/manifest+json",
+            headers={"Cache-Control": "public, max-age=3600"}
+        )
+    except Exception as e:
+        print(f"[PWA ERROR] Error serving manifest: {e}")
+        raise
 
 # Route for home page - redirect to initial measure interface
 
