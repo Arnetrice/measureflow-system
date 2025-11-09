@@ -53,7 +53,9 @@ class EmailNotificationService:
             # Create email message
             msg = MIMEMultipart('alternative')
             msg['From'] = self.from_email
-            msg['Subject'] = f"Final Measurements Submitted - {measure_sheet_data.get('customer_name', 'Unknown')} - ID: {measure_sheet_data.get('measure_sheet_id', 'N/A')}"
+            project_number = measure_sheet_data.get('project_number', 'N/A')
+            display_id = project_number.replace('P-', 'M-') if project_number != 'N/A' else 'N/A'
+            msg['Subject'] = f"Final Measurements Submitted - {measure_sheet_data.get('customer_name', 'Unknown')} - Project {display_id}"
             
             # Set recipients
             recipients = [self.admin_email] + self.supervisor_emails
@@ -93,14 +95,15 @@ class EmailNotificationService:
             logger.error(f"Failed to send email notification: {str(e)}")
             return False
 
-    def send_initial_measure_sheet_notification(self, measure_sheet_id: str, customer_name: str, created_by: str, pdf_path: Optional[str] = None) -> bool:
+    def send_initial_measure_sheet_notification(self, measure_sheet_id: str, customer_name: str, created_by: str, project_number: str, pdf_path: Optional[str] = None) -> bool:
         """
         Send email notification when initial measure sheet is created
-        
+
         Args:
             measure_sheet_id: ID of the measure sheet
             customer_name: Name of the customer
             created_by: Name of person who created the sheet
+            project_number: Project number (e.g., P-12345)
             pdf_path: Path to PDF attachment (optional)
         """
         try:
@@ -108,15 +111,16 @@ class EmailNotificationService:
             # Create email message
             msg = MIMEMultipart('alternative')
             msg['From'] = self.from_email
-            msg['Subject'] = f"New Initial Measure Sheet Created - Job #{measure_sheet_id}"
+            display_id = project_number.replace('P-', 'M-')
+            msg['Subject'] = f"New Initial Measure Sheet Created - Project {display_id}"
             
             # Set recipients
             recipients = [self.admin_email] + self.supervisor_emails
             msg['To'] = ', '.join(recipients)
             
-            
+
             # Create email body
-            body = self._create_initial_measure_email_body(measure_sheet_id, customer_name, created_by)
+            body = self._create_initial_measure_email_body(project_number, customer_name, created_by)
             msg.attach(MIMEText(body, 'html'))
             
             # Attach PDF if provided
@@ -185,7 +189,7 @@ class EmailNotificationService:
             <div class="content">
                 <div class="summary">
                     <p><strong>Customer:</strong> {measure_sheet_data.get('customer_name', 'N/A')}</p>
-                    <p><strong>Job ID:</strong> {measure_sheet_data.get('measure_sheet_id', 'N/A')}</p>
+                    <p><strong>Measure Sheet:</strong> {measure_sheet_data.get('project_number', 'N/A').replace('P-', 'M-')}</p>
                     <p><strong>Address:</strong> {address}</p>
                     <p><strong>Submitted By:</strong> {submitted_by}</p>
                     <p><strong>Submission Date:</strong> {datetime.now().strftime('%Y-%m-%d %I:%M %p')}</p>
@@ -212,9 +216,10 @@ class EmailNotificationService:
 
         return html_body
 
-    def _create_initial_measure_email_body(self, measure_sheet_id: str, customer_name: str, created_by: str) -> str:
+    def _create_initial_measure_email_body(self, project_number: str, customer_name: str, created_by: str) -> str:
         """Create HTML email body for initial measure sheet notification matching PDF styling"""
 
+        display_id = project_number.replace('P-', 'M-')
         html_body = f"""
         <html>
         <head>
@@ -241,7 +246,7 @@ class EmailNotificationService:
 
             <div class="content">
                 <div class="summary">
-                    <p><strong>Job ID:</strong> {measure_sheet_id}</p>
+                    <p><strong>Measure Sheet:</strong> {display_id}</p>
                     <p><strong>Customer:</strong> {customer_name}</p>
                     <p><strong>Created By:</strong> {created_by}</p>
                     <p><strong>Creation Date:</strong> {datetime.now().strftime('%Y-%m-%d %I:%M %p')}</p>

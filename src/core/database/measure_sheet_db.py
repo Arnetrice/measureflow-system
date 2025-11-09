@@ -632,6 +632,7 @@ class MeasureSheetDB:
                 query = """
                     SELECT
                         measure_sheet_id,
+                        project_number,
                         version,
                         measure_status,
                         final_measure_status,
@@ -649,18 +650,19 @@ class MeasureSheetDB:
                 for row in rows:
                     measures.append({
                         'measure_sheet_id': row[0],
-                        'version': row[1],
-                        'measure_status': row[2],
-                        'final_measure_status': row[3],
-                        'created_at': row[4].strftime('%Y-%m-%d %H:%M:%S') if row[4] else None,
-                        'created_by': row[5]
+                        'project_number': row[1],
+                        'version': row[2],
+                        'measure_status': row[3],
+                        'final_measure_status': row[4],
+                        'created_at': row[5].strftime('%Y-%m-%d %H:%M:%S') if row[5] else None,
+                        'created_by': row[6]
                     })
-                
-                logger.info(f"📊 Found {len(measures)} measure sheet(s) for project {project_number}")
+
+                logger.info(f"INFO: Found {len(measures)} measure sheet(s) for project {project_number}")
                 return measures
                 
         except Exception as e:
-            logger.error(f"❌ Error getting measures by project number: {str(e)}")
+            logger.error(f"ERROR: Error getting measures by project number: {str(e)}")
             return []
 
     def get_measure_sheet_for_edit(self, measure_id: str) -> dict:

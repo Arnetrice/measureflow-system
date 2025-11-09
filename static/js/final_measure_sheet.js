@@ -8,6 +8,14 @@ let currentMeasureSheet = null;
 let currentFinalLines = [];
 let lastSearchId = '';
 
+// Helper function to normalize measure IDs (supports P-, M-, or numeric formats)
+function normalizeMeasureId(measureId) {
+    if (!measureId) return measureId;
+    const normalized = measureId.trim().toUpperCase();
+    // Backend already handles M- to P- conversion
+    return normalized;
+}
+
 // Helper functions to determine unit types
 function isSlidingGlassDoorUnit(unitType) {
     const slidingGlassDoorTypes = ['Slider', 'Sliding Glass Door', 'SGD', 'Sliding'];
@@ -94,7 +102,7 @@ function handleSearchKeyPress(event) {
 }
 
 async function searchMeasureSheet() {
-    const searchInput = document.getElementById('measure-search').value.trim();
+    const searchInput = normalizeMeasureId(document.getElementById('measure-search').value);
     const searchMessage = document.getElementById('searchMessage');
     
     if (!searchInput) {
@@ -169,12 +177,13 @@ function showVersionSelection(versions, searchInput) {
         const statusText = version.measure_status === 'Draft' ? ' (Draft)' : ' (Finalized)';
         const statusColor = version.measure_status === 'Draft' ? '#e3f2fd' : '#d4edda';
         const textColor = version.measure_status === 'Draft' ? '#2c3e50' : '#155724';
-        
+        const versionDisplayId = version.project_number ? version.project_number.replace('P-', 'M-') : 'N/A';
+
         versionHtml += `
-            <button onclick="selectVersion('${version.measure_sheet_id}')" 
+            <button onclick="selectVersion('${version.measure_sheet_id}')"
                     class="version-option-btn"
                     style="background: ${statusColor}; color: ${textColor};">
-                <strong>Version ${version.version || 'N/A'}</strong> - ${version.measure_sheet_id}<br>
+                <strong>Version ${version.version || 'N/A'}</strong> - ${versionDisplayId}<br>
                 <small>Customer: ${customerName}${statusText} | Created: ${new Date(version.created_at).toLocaleDateString()}</small>
             </button>
         `;
@@ -230,12 +239,14 @@ function populateFinalMeasureSheetData(data) {
     const customerName = `${data.customer_data.first_name} ${data.customer_data.last_name}`;
     const searchMessage = document.getElementById('searchMessage');
 
+    const displayId = data.measure_sheet.project_number ? data.measure_sheet.project_number.replace('P-', 'M-') : 'N/A';
+
     if (data.sheet_data.measure_status !== 'Finalized') {
         const initialStatus = data.sheet_data.measure_status || 'Draft';
 
         // Show warning message inline
         const warningStyle = 'background: #fff3cd; color: #856404; padding: 12px 20px; border-radius: 6px; border-left: 4px solid #ffc107;';
-        searchMessage.innerHTML = `<div style="${warningStyle}">⚠️ Initial Measure Sheet ${data.measure_sheet.measure_sheet_id} is in ${initialStatus} status. It must be Finalized before starting final measurements.</div>`;
+        searchMessage.innerHTML = `<div style="${warningStyle}">⚠️ Initial Measure Sheet ${displayId} is in ${initialStatus} status. It must be Finalized before starting final measurements.</div>`;
 
         // Hide the form - don't show any details when not finalized
         document.getElementById('finalMeasureForm').style.display = 'none';
@@ -246,7 +257,7 @@ function populateFinalMeasureSheetData(data) {
         // Show success message
         const statusText = ' (Finalized - Ready for Final Measurements)';
         const messageStyle = 'background: #d4edda; color: #155724; padding: 12px 20px; border-radius: 6px; border-left: 4px solid #28a745;';
-        searchMessage.innerHTML = `<div style="${messageStyle}"><i class="fas fa-check-circle"></i> Loaded measure sheet: ${data.measure_sheet.measure_sheet_id} - Customer: ${customerName}${statusText}</div>`;
+        searchMessage.innerHTML = `<div style="${messageStyle}"><i class="fas fa-check-circle"></i> Loaded measure sheet: ${displayId} - Customer: ${customerName}${statusText}</div>`;
     }
 
     // Update button states based on final_measure_status
@@ -274,7 +285,8 @@ function populateCustomerInfo(customerData, propertyData, sheetData) {
     // Populate sheet metadata
     document.getElementById('branch').textContent = sheetData.branch || 'N/A';
     document.getElementById('projectNumber').textContent = sheetData.project_number || 'N/A';
-    document.getElementById('measureSheetId').textContent = sheetData.measure_sheet_id || 'N/A';
+    const sheetDisplayId = sheetData.project_number ? sheetData.project_number.replace('P-', 'M-') : 'N/A';
+    document.getElementById('measureSheetId').textContent = sheetDisplayId;
     document.getElementById('version').textContent = sheetData.version || 'N/A';
 
     // Populate final measure status with color coding

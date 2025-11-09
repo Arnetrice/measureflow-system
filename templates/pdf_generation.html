@@ -196,7 +196,7 @@
         <form id="pdfForm">
             <div class="form-group">
                 <label for="measureId">Measure Sheet ID:</label>
-                <input type="text" id="measureId" name="measureId" placeholder="e.g., 1005, P-00006" required>
+                <input type="text" id="measureId" name="measureId" placeholder="e.g., M-11111, P-11111, or 1" required>
             </div>
             
             <div class="form-group">
@@ -220,10 +220,19 @@
     </div>
 
     <script>
+        // Helper function to normalize measure IDs (supports P-, M-, or numeric formats)
+        function normalizeMeasureId(measureId) {
+            if (!measureId) return measureId;
+            const normalized = measureId.trim().toUpperCase();
+            // Backend already handles M- to P- conversion
+            return normalized;
+        }
+
         document.getElementById('pdfForm').addEventListener('submit', async function(e) {
             e.preventDefault();
 
-            const measureId = document.getElementById('measureId').value.trim();
+            const rawMeasureId = document.getElementById('measureId').value;
+            const measureId = normalizeMeasureId(rawMeasureId);
             const pdfType = document.querySelector('input[name="pdfType"]:checked').value;
 
             if (!measureId) {
@@ -231,8 +240,8 @@
                 return;
             }
 
-            // Check if this is a project number (starts with P-)
-            if (measureId.toUpperCase().startsWith('P-')) {
+            // Check if this is a project number (starts with P- or M-)
+            if (measureId.startsWith('P-') || measureId.startsWith('M-')) {
                 // Check for multiple versions
                 await checkForMultipleVersions(measureId, pdfType);
             } else {

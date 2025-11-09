@@ -50,6 +50,11 @@ class SearchController:
     def search_for_form_population(self, measure_id: str) -> dict:
         """Specialized search for form population with complete customer data and line items"""
         try:
+            # Normalize measure ID to support M-, P-, or numeric formats
+            # Convert M-11111 to P-11111 for database lookup
+            if measure_id and str(measure_id).strip().upper().startswith('M-'):
+                measure_id = 'P-' + str(measure_id).strip()[2:]
+
             # Try the measure_id as provided (now supports both measure_sheet_id and project_number)
             result = self.measure_search.search_by_id(measure_id, include_customer_data=True)
             
@@ -409,6 +414,11 @@ class SearchController:
     def search_for_final_measure_population(self, measure_id: str) -> dict:
         """Specialized search for final measure sheet population with both Initial and Final data"""
         try:
+            # Normalize measure ID to support M-, P-, or numeric formats
+            # Convert M-11111 to P-11111 for database lookup
+            if measure_id and str(measure_id).strip().upper().startswith('M-'):
+                measure_id = 'P-' + str(measure_id).strip()[2:]
+
             # Try the measure_id as provided (now supports both measure_sheet_id and project_number)
             result = self.measure_search.search_by_id(measure_id, include_customer_data=True)
             
@@ -444,7 +454,7 @@ class SearchController:
                         if success:
                             measure_sheet["final_measure_status"] = "In Progress"
                     except Exception as e:
-                        print(f"⚠️ Warning: Could not update final measure status: {str(e)}")
+                        print(f"WARNING: Could not update final measure status: {str(e)}")
                 
                 # Get all line items (both Initial and Final) for Final Measure Sheet
                 line_items_result = self.measure_search.get_all_line_items(measure_sheet["measure_sheet_id"])

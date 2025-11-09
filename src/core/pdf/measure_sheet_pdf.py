@@ -716,7 +716,7 @@ class MeasureSheetPDF:
             ["Created By:", data.get('created_by', 'N/A')],
             ["Date:", datetime.now().strftime('%Y-%m-%d')],
             ["Project Number:", data.get('project_number', 'N/A')],
-            ["Measure Sheet ID:", str(data.get('measure_sheet_id', 'N/A'))]
+            ["Measure Sheet:", data.get('project_number', 'N/A').replace('P-', 'M-')]
         ]
 
         customer_table = Table(customer_info, colWidths=[2*inch, 4*inch])
@@ -1124,7 +1124,7 @@ class MeasureSheetPDF:
             ["Created By:", data.get('created_by', 'N/A')],
             ["Date:", datetime.now().strftime('%Y-%m-%d')],
             ["Project Number:", data.get('project_number', 'N/A')],
-            ["Measure Sheet ID:", str(data.get('measure_sheet_id', 'N/A'))]
+            ["Measure Sheet:", data.get('project_number', 'N/A').replace('P-', 'M-')]
         ]
 
         customer_table = Table(customer_info, colWidths=[2*inch, 3*inch])

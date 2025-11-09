@@ -303,10 +303,11 @@
                 const createdDate = new Date(sheet.created_at).toLocaleDateString();
                 const initialStatus = getStatusBadge(sheet.measure_status, 'initial');
                 const finalStatus = getStatusBadge(sheet.final_measure_status, 'final');
-                
+                const displayId = sheet.project_number ? sheet.project_number.replace('P-', 'M-') : 'N/A';
+
                 return `
                     <tr>
-                        <td><strong>${sheet.project_number}</strong></td>
+                        <td><strong>${displayId}</strong></td>
                         <td>${sheet.created_by || 'Unknown'}</td>
                         <td>${createdDate}</td>
                         <td>${initialStatus}</td>
@@ -355,6 +356,7 @@
     </script>
 </body>
 </html>
+
 
 
 

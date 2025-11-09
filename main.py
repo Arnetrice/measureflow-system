@@ -1,20 +1,21 @@
-from fastapi import FastAPI, Query, Request, BackgroundTasks
+from fastapi import FastAPI, Query, Request, HTTPException
 from fastapi.responses import HTMLResponse, JSONResponse  # 🔹 Added import for HTMLResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from pathlib import Path
 from fastapi.templating import Jinja2Templates
-from contextlib import asynccontextmanager
 # from slides import router as slides_router
 # from orders import router as orders_router
 import sys
 import os
-import time
 from datetime import datetime
 from fastapi.middleware.cors import CORSMiddleware
-from dotenv import load_dotenv
 
-# Load environment variables from .env file (for local development)
-load_dotenv()
+# Fix Windows console encoding to support emoji/unicode characters
+if os.name == 'nt':  # Windows
+    import io
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+    sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8')
 
 # Add the src directory to the path
 sys.path.append(os.path.join(os.path.dirname(__file__), 'src'))
@@ -24,96 +25,25 @@ from core.database.customer_db import CustomerDB
 from core.database.inventory_db import InventoryDB
 from core.email.notification_service import EmailNotificationService
 from core.pdf.measure_sheet_pdf import MeasureSheetPDF
-from apscheduler.schedulers.background import BackgroundScheduler
 
-# ============================================================================
-# AUTOMATED PDF CLEANUP FUNCTION
-# ============================================================================
+app = FastAPI()
 
-def scheduled_pdf_cleanup():
-    """
-    Scheduled job to clean up old PDFs
-    Runs daily at 2:00 AM
-    """
-    from cleanup_old_pdfs import cleanup_old_pdfs
-
-    print(f"\n{'='*60}")
-    print(f"*** Starting scheduled PDF cleanup - {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-    print(f"{'='*60}")
-
-    try:
-        results = cleanup_old_pdfs(
-            directories=['temp', 'pdfs'],
-            max_age_hours=24,
-            dry_run=False
-        )
-
-        print(f"\n*** Scheduled cleanup completed successfully")
-        print(f"    PDFs deleted: {results['total_deleted']}")
-        print(f"    PDFs kept: {results['total_kept']}")
-        print(f"    Errors: {results['errors']}")
-        print(f"{'='*60}\n")
-
-    except Exception as e:
-        print(f"\n*** ERROR: Scheduled cleanup failed: {str(e)}")
-        print(f"{'='*60}\n")
-
-# ============================================================================
-# SCHEDULER SETUP (Using modern lifespan event handlers)
-# ============================================================================
-
-# Scheduler will be initialized in lifespan context
-scheduler = None
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    """
-    Lifespan context manager for startup and shutdown events
-    Replaces deprecated @app.on_event decorators
-    """
-    global scheduler
-
-    # Startup: Initialize scheduler
-    # TEMPORARILY DISABLED: Scheduler disabled to test Railway deployment
-    print("\n*** PDF cleanup scheduler DISABLED for Railway testing\n")
-
-    # Uncomment below to enable scheduler
-    # try:
-    #     print("\n*** Starting PDF cleanup scheduler...")
-    #     scheduler = BackgroundScheduler(daemon=True)
-    #     scheduler.add_job(
-    #         scheduled_pdf_cleanup,
-    #         trigger='cron',
-    #         hour=2,
-    #         minute=0,
-    #         id='daily_pdf_cleanup',
-    #         name='Daily PDF Cleanup',
-    #         replace_existing=True
-    #     )
-    #     scheduler.start()
-    #     print("*** PDF cleanup scheduler started successfully")
-    #     print("    -> Daily cleanup scheduled for 2:00 AM")
-    #     print("    -> PDFs older than 24 hours will be deleted automatically\n")
-    # except Exception as e:
-    #     print(f"*** WARNING: Failed to start scheduler: {str(e)}")
-    #     print("*** Application will continue without scheduled cleanup\n")
-
-    yield  # Application runs here
-
-    # Shutdown: Clean up scheduler
-    if scheduler:
-        try:
-            print("\n*** Shutting down PDF cleanup scheduler...")
-            scheduler.shutdown(wait=False)
-            print("*** Scheduler stopped\n")
-        except Exception as e:
-            print(f"*** WARNING: Error shutting down scheduler: {str(e)}\n")
-
-# ============================================================================
-# INITIALIZE FASTAPI APP
-# ============================================================================
-
-app = FastAPI(lifespan=lifespan)
+# Add custom exception handler to return JSON errors
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    """Catch all exceptions and return JSON instead of HTML"""
+    import traceback
+    print(f"GLOBAL EXCEPTION HANDLER CAUGHT: {exc}")
+    traceback.print_exc()
+    return JSONResponse(
+        status_code=500,
+        content={
+            "success": False,
+            "error": str(exc),
+            "message": "An internal server error occurred",
+            "type": type(exc).__name__
+        }
+    )
 
 # Add CORS middleware
 app.add_middleware(
@@ -127,12 +57,30 @@ app.add_middleware(
 # Global submission lock to prevent rapid duplicate submissions
 submission_locks = {}
 
-# Dashboard stats cache to improve performance
-dashboard_stats_cache = {
-    "data": None,
-    "timestamp": None,
-    "ttl": 5  # Cache for 5 seconds
-}
+# Helper function to normalize measure sheet ID input
+def normalize_measure_id(measure_id: str) -> str:
+    """
+    Normalize measure sheet ID to support P-, M-, or numeric formats
+
+    Converts:
+    - M-11111 -> P-11111 (replace M- with P-)
+    - P-11111 -> P-11111 (keep as-is)
+    - 11111 -> 11111 (keep numeric as-is)
+
+    Returns the normalized measure ID for database lookup
+    """
+    if not measure_id:
+        return measure_id
+
+    # Convert to string and strip whitespace
+    measure_id = str(measure_id).strip().upper()
+
+    # If starts with M-, convert to P-
+    if measure_id.startswith('M-'):
+        return 'P-' + measure_id[2:]
+
+    # Otherwise return as-is (handles P-XXXXX and numeric IDs)
+    return measure_id
 
 # Cache control headers to prevent caching
 @app.middleware("http")
@@ -199,49 +147,21 @@ recent_submissions = {}
 # app.include_router(slides_router)
 # app.include_router(orders_router)
 
-# Window and door defaults are stored in measure_sheets table
-# Legacy window_defaults and door_defaults routes removed
+# Import and register window defaults router
+from routes import window_defaults
+app.include_router(window_defaults.router)
 
-# Materials/product_lines routes removed - tables not used
-# Material selections use hardcoded values in frontend
+# Import and register door defaults router
+from routes import door_defaults
+app.include_router(door_defaults.router)
 
-# ONE-TIME DATABASE INITIALIZATION ENDPOINT (Remove after use)
-@app.get("/init-database-schema")
-async def init_database_schema():
-    """
-    ONE-TIME ENDPOINT: Initialize the database schema
-    Visit this URL once to set up the clean database schema on Railway
-    REMOVE THIS ENDPOINT AFTER RUNNING IT ONCE
-    """
-    try:
-        from init_railway_db import init_railway_database
-        success = init_railway_database()
+# Import and register materials router
+from routes import materials
+app.include_router(materials.router)
 
-        if success:
-            return JSONResponse({
-                "success": True,
-                "message": "Database schema initialized successfully!",
-                "tables_created": [
-                    "customers",
-                    "properties",
-                    "measure_sheets",
-                    "measure_lines",
-                    "measure_sheet_status_history"
-                ],
-                "next_step": "You can now use the application. Remember to remove this endpoint from main.py"
-            })
-        else:
-            return JSONResponse({
-                "success": False,
-                "message": "Failed to initialize database schema. Check server logs."
-            }, status_code=500)
-
-    except Exception as e:
-        return JSONResponse({
-            "success": False,
-            "error": str(e),
-            "message": "Error initializing database schema"
-        }, status_code=500)
+# Import and register product lines router
+from routes import product_lines
+app.include_router(product_lines.router)
 
 # Route for dashboard page
 @app.get("/dashboard", response_class=HTMLResponse)
@@ -343,36 +263,6 @@ async def serve_validation_test():
     else:
         return JSONResponse(content={"error": "Validation test page not found"}, status_code=404)
 
-@app.get("/test-36-performance", response_class=HTMLResponse)
-async def serve_test_36():
-    """Serve Test 36: API Performance Test"""
-    test_path = Path("test_36_performance.html")
-    if test_path.exists():
-        with open(test_path, "r", encoding="utf-8") as file:
-            return HTMLResponse(content=file.read())
-    else:
-        return JSONResponse(content={"error": "Test 36 performance page not found"}, status_code=404)
-
-@app.get("/test-37-malformed", response_class=HTMLResponse)
-async def serve_test_37():
-    """Serve Test 37: Malformed API Requests Test"""
-    test_path = Path("test_37_malformed_requests.html")
-    if test_path.exists():
-        with open(test_path, "r", encoding="utf-8") as file:
-            return HTMLResponse(content=file.read())
-    else:
-        return JSONResponse(content={"error": "Test 37 malformed requests page not found"}, status_code=404)
-
-@app.get("/test-38-filtering", response_class=HTMLResponse)
-async def serve_test_38():
-    """Serve Test 38: Status History Filtering Test"""
-    test_path = Path("test_38_status_filtering.html")
-    if test_path.exists():
-        with open(test_path, "r", encoding="utf-8") as file:
-            return HTMLResponse(content=file.read())
-    else:
-        return JSONResponse(content={"error": "Test 38 status filtering page not found"}, status_code=404)
-
 # API Endpoints for Measure Sheet Data
 @app.get("/api/measure-sheets")
 async def get_measure_sheets():
@@ -387,15 +277,20 @@ async def get_measure_sheets():
 async def create_measure_sheet(payload: dict):
     """Create a new measure sheet"""
     try:
+        print(f"INFO: Creating new measure sheet with payload: {payload}")
         result = db.create_draft_measure_sheet(payload)
+        print(f"SUCCESS: Creation result: {result}")
         return result
     except Exception as e:
+        print(f"ERROR: Error creating measure sheet: {str(e)}")
         return {"success": False, "error": str(e), "message": "Failed to create measure sheet"}
 
 @app.get("/api/measure-sheet/{measure_id}")
 async def get_measure_sheet(measure_id: str):
-    """Get specific measure sheet by ID"""
+    """Get specific measure sheet by ID (supports P-, M-, or numeric IDs)"""
     try:
+        # Normalize M-XXXXX to P-XXXXX for database lookup
+        measure_id = normalize_measure_id(measure_id)
         measure_sheet = db.get_measure_sheet_by_id(measure_id)
         if measure_sheet:
             return {"success": True, "data": measure_sheet}
@@ -439,17 +334,19 @@ async def count_measures_by_project(project_number: str = Query(..., description
         count = db.count_measures_by_project_number(project_number)
         return {"success": True, "count": count, "project_number": project_number}
     except Exception as e:
-        print(f"❌ Error counting measures by project: {str(e)}")
+        print(f"ERROR: Error counting measures by project: {str(e)}")
         return {"success": False, "error": str(e), "count": 0}
 
 @app.get("/api/measure-sheets/by-project")
 async def get_measures_by_project(project_number: str = Query(..., description="Project number to search for")):
-    """Get all measure sheets for a given project number"""
+    """Get all measure sheets for a given project number (supports P-, M-, or numeric IDs)"""
     try:
+        # Normalize M-XXXXX to P-XXXXX for database lookup
+        project_number = normalize_measure_id(project_number)
         measures = db.get_measures_by_project_number(project_number)
         return {"success": True, "measures": measures, "count": len(measures), "project_number": project_number}
     except Exception as e:
-        print(f"❌ Error getting measures by project: {str(e)}")
+        print(f"ERROR: Error getting measures by project: {str(e)}")
         return {"success": False, "error": str(e), "measures": []}
 
 @app.post("/api/test-validation")
@@ -468,11 +365,17 @@ async def test_validation_logic(payload: dict):
 
 @app.post("/api/measure-sheet/{measure_id}/submit-final")
 async def submit_final_measurements(measure_id: str, data: dict):
-    """Submit final measurements with email notification and PDF generation"""
+    """Submit final measurements with email notification and PDF generation (supports P-, M-, or numeric IDs)"""
     try:
+        # Normalize M-XXXXX to P-XXXXX for database lookup
+        measure_id = normalize_measure_id(measure_id)
+        print(f"INFO: SUBMIT-FINAL ENDPOINT CALLED for measure_id: {measure_id}")
+        print(f"DATA: Request data: {data}")
+
         # Check for duplicate submission
         submission_key = f"{measure_id}_{datetime.now().strftime('%Y%m%d_%H%M')}"
         if submission_key in recent_submissions:
+            print(f"WARNING: Duplicate submission detected for {measure_id}, skipping PDF generation")
             return {
                 "success": True, 
                 "message": "Submission already processed",
@@ -511,9 +414,9 @@ async def submit_final_measurements(measure_id: str, data: dict):
                 "Final measurements submitted and approved"
             )
             if not success:
-                pass  # Status update failed
+                print(f"WARNING: Could not update final measure status: {message}")
         except Exception as e:
-            pass  # Status management service error
+            print(f"WARNING: Status management service error: {str(e)}")
         
         success_count = 0
         for measurement in measurements:
@@ -529,20 +432,23 @@ async def submit_final_measurements(measure_id: str, data: dict):
                 success_count += 1
         
         if success_count > 0:
+            print(f"SUCCESS: Successfully updated {success_count} measurements")
+
             # Re-fetch the measure sheet data AFTER saving final measurements
             updated_measure_sheet = db.get_measure_sheet_by_id(measure_id)
-            
+            print(f"INFO: Re-fetched measure sheet data")
+
             # Generate PDF
             pdf_filename = f"measure_sheet_{measure_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
             pdf_path = f"temp/{pdf_filename}"
-            print(f"📄 Generating PDF: {pdf_path}")
+            print(f"PDF: Generating PDF: {pdf_path}")
             
             # Ensure temp directory exists
             os.makedirs("temp", exist_ok=True)
             
             try:
                 pdf_success = pdf_service.generate_measure_sheet_pdf(updated_measure_sheet, pdf_path)
-                print(f"📄 PDF generation result: {pdf_success}")
+                print(f"PDF: PDF generation result: {pdf_success}")
             except Exception as e:
                 print(f"PDF generation error: {e}")
                 pdf_success = False
@@ -586,28 +492,26 @@ async def create_initial_measure_sheet(payload: dict):
         
         if result.get("success"):
             measure_sheet_id = result.get("measure_sheet_id")
-
-            # Generate PDF in temp directory for download
+            
+            # Generate PDF
             pdf_success = False
             pdf_path = None
-            pdf_filename = None
             try:
-                pdf_path = pdf_service.generate_initial_measure_sheet_pdf(measure_sheet_id, "temp")
+                pdf_path = pdf_service.generate_initial_measure_sheet_pdf(measure_sheet_id)
                 print(f"PDF generated: {pdf_path}")
                 if pdf_path and os.path.exists(pdf_path):
-                    print(f"✅ PDF path exists: {os.path.exists(pdf_path)}")
-                    print(f"📏 PDF file size: {os.path.getsize(pdf_path) if os.path.exists(pdf_path) else 'N/A'} bytes")
+                    print(f"SUCCESS: PDF path exists: {os.path.exists(pdf_path)}")
+                    print(f"INFO: PDF file size: {os.path.getsize(pdf_path) if os.path.exists(pdf_path) else 'N/A'} bytes")
                     pdf_success = True
-                    pdf_filename = os.path.basename(pdf_path)
                 else:
-                    print(f"❌ PDF path is None or file doesn't exist")
+                    print(f"ERROR: PDF path is None or file doesn't exist")
             except Exception as e:
                 print(f"Error generating PDF: {e}")
                 pdf_path = None
 
             # Send email notification
             try:
-                print(f"📧 Sending email with PDF path: {pdf_path}")
+                print(f"EMAIL: Sending email with PDF path: {pdf_path}")
                 email_service.send_initial_measure_sheet_notification(
                     measure_sheet_id=measure_sheet_id,
                     customer_name=f"{payload['customer_info']['first_name']} {payload['customer_info']['last_name']}",
@@ -617,12 +521,7 @@ async def create_initial_measure_sheet(payload: dict):
                 print("Email notification sent successfully")
             except Exception as e:
                 print(f"Error sending email: {e}")
-
-            # Add download URL to response if PDF was generated successfully
-            if pdf_success and pdf_filename:
-                result["pdf_filename"] = pdf_filename
-                result["download_url"] = f"/api/download-pdf/{pdf_filename}"
-
+        
         return result
     except Exception as e:
         print(f"Error creating initial measure sheet: {e}")
@@ -636,30 +535,13 @@ async def create_initial_measure_sheet(payload: dict):
 async def save_draft_measure_sheet(payload: dict):
     """Save a draft measure sheet with relaxed validation"""
     try:
-        # Log the incoming payload for debugging
-        print(f"📝 Draft save request received")
-        print(f"Customer: {payload.get('customer_info', {}).get('first_name')} {payload.get('customer_info', {}).get('last_name')}")
-
         result = db.create_draft_measure_sheet(payload)
-
-        # Log the result
-        if result.get("success"):
-            print(f"✅ Draft saved successfully: {result.get('measure_sheet_id')}")
-        else:
-            print(f"❌ Draft save failed: {result.get('error')}")
-            print(f"Full error details: {result}")
-
         return result
     except Exception as e:
-        import traceback
-        error_trace = traceback.format_exc()
-        print(f"❌ CRITICAL ERROR saving draft measure sheet:")
-        print(f"Error: {e}")
-        print(f"Traceback:\n{error_trace}")
+        print(f"Error saving draft measure sheet: {e}")
         return {
             "success": False,
             "error": str(e),
-            "error_type": type(e).__name__,
             "message": "Failed to save draft measure sheet"
         }
 
@@ -756,17 +638,54 @@ async def get_measure_sheet_for_edit(measure_id: str):
 
 @app.put("/api/measure-sheet/{measure_id}/update")
 async def update_measure_sheet(measure_id: str, payload: dict):
-    """Update an existing measure sheet"""
+    """Update an existing measure sheet (supports P-, M-, or numeric IDs)"""
     try:
+        # Normalize M-XXXXX to P-XXXXX for database lookup
+        measure_id = normalize_measure_id(measure_id)
+
         # Check if this is a finalization (status change to 'Finalized')
         sheet_metadata = payload.get('sheet_metadata', {})
         new_status = sheet_metadata.get('measure_status', 'Draft')
         
         # Get current measure sheet to check if status is changing
         current_measure_sheet = db.get_measure_sheet_by_id(measure_id)
-        current_status = current_measure_sheet.get('measure_status', 'Draft') if current_measure_sheet else 'Draft'
+        current_status = current_measure_sheet.get('status', 'Draft') if current_measure_sheet else 'Draft'
         
         # Debug: Log the payload being received
+        print(f"DEBUG: Payload received for measure sheet {measure_id}:")
+        print(f"   includes_windows: {payload.get('includes_windows')} (type: {type(payload.get('includes_windows'))})")
+        print(f"   includes_sgd: {payload.get('includes_sgd')} (type: {type(payload.get('includes_sgd'))})")
+        print(f"   includes_swing_door: {payload.get('includes_swing_door')} (type: {type(payload.get('includes_swing_door'))})")
+        print(f"   includes_spec_door: {payload.get('includes_spec_door')} (type: {type(payload.get('includes_spec_door'))})")
+        print(f"   window_same_material: {payload.get('window_same_material')} (type: {type(payload.get('window_same_material'))})")
+        print(f"   sgd_same_material: {payload.get('sgd_same_material')} (type: {type(payload.get('sgd_same_material'))})")
+        print(f"\nDEBUG: Swing Door fields:")
+        print(f"   swing_door_same_material: {payload.get('swing_door_same_material')}")
+        print(f"   default_swing_door_same_material: {payload.get('default_swing_door_same_material')}")
+        print(f"   swing_door_same_frame_color: {payload.get('swing_door_same_frame_color')}")
+        print(f"   default_swing_door_same_frame_color: {payload.get('default_swing_door_same_frame_color')}")
+        print(f"   swing_door_same_glass_rating: {payload.get('swing_door_same_glass_rating')}")
+        print(f"   default_swing_door_same_glass_rating: {payload.get('default_swing_door_same_glass_rating')}")
+        print(f"   swing_door_same_glass_makeup: {payload.get('swing_door_same_glass_makeup')}")
+        print(f"   default_swing_door_same_glass_makeup: {payload.get('default_swing_door_same_glass_makeup')}")
+        print(f"   swing_door_same_glass_color: {payload.get('swing_door_same_glass_color')}")
+        print(f"   default_swing_door_same_glass_color: {payload.get('default_swing_door_same_glass_color')}")
+        print(f"   swing_door_same_privacy_glass: {payload.get('swing_door_same_privacy_glass')}")
+        print(f"   default_swing_door_same_privacy_glass: {payload.get('default_swing_door_same_privacy_glass')}")
+        print(f"\nDEBUG: Specialty Door fields:")
+        print(f"   spec_door_same_material: {payload.get('spec_door_same_material')}")
+        print(f"   default_spec_door_same_material: {payload.get('default_spec_door_same_material')}")
+        print(f"   spec_door_same_frame_color: {payload.get('spec_door_same_frame_color')}")
+        print(f"   default_spec_door_same_frame_color: {payload.get('default_spec_door_same_frame_color')}")
+        print(f"   spec_door_same_glass_rating: {payload.get('spec_door_same_glass_rating')}")
+        print(f"   default_spec_door_same_glass_rating: {payload.get('default_spec_door_same_glass_rating')}")
+        print(f"   spec_door_same_glass_makeup: {payload.get('spec_door_same_glass_makeup')}")
+        print(f"   default_spec_door_same_glass_makeup: {payload.get('default_spec_door_same_glass_makeup')}")
+        print(f"   spec_door_same_glass_color: {payload.get('spec_door_same_glass_color')}")
+        print(f"   default_spec_door_same_glass_color: {payload.get('default_spec_door_same_glass_color')}")
+        print(f"   spec_door_same_privacy_glass: {payload.get('spec_door_same_privacy_glass')}")
+        print(f"   default_spec_door_same_privacy_glass: {payload.get('default_spec_door_same_privacy_glass')}")
+        
         # Update the measure sheet
         result = db.update_measure_sheet(measure_id, payload)
 
@@ -790,17 +709,32 @@ async def update_measure_sheet(measure_id: str, payload: dict):
                 )
 
                 if history_success:
-                    print(f"✅ Status history recorded: {current_status} → {new_status} by {changed_by}")
+                    print(f"SUCCESS: Status history recorded: {current_status} -> {new_status} by {changed_by}")
                 else:
-                    print(f"⚠️ Failed to record status history: {history_message}")
+                    print(f"WARNING: Failed to record status history: {history_message}")
             except Exception as e:
-                print(f"⚠️ Warning: Could not record status history: {str(e)}")
+                print(f"WARNING: Could not record status history: {str(e)}")
 
         # Send email notification if measure sheet is being finalized
-        # Note: Email notifications for status updates removed - only send on initial creation (scenario 1)
-        # This prevents duplicate emails when status is manually changed after creation
         email_sent = False
-
+        if result["success"] and new_status == 'Finalized' and current_status != 'Finalized':
+            try:
+                # Get updated measure sheet data
+                updated_measure_sheet = db.get_measure_sheet_by_id(measure_id)
+                
+                # Use the email service to send to admin/supervisor emails
+                email_sent = email_service.send_initial_measure_sheet_notification(
+                    measure_sheet_id=measure_id,
+                    customer_name=updated_measure_sheet.get('customer_name', 'Unknown'),
+                    created_by=updated_measure_sheet.get('created_by', 'Unknown')
+                )
+                if email_sent:
+                    print(f"SUCCESS: Email notification sent to admin/supervisor for initial measure sheet finalization")
+                else:
+                    print(f"WARNING: Failed to send email notification")
+            except Exception as e:
+                print(f"ERROR: Error sending email notification: {e}")
+        
         # Add email_sent to result if measure sheet was finalized
         if new_status == 'Finalized' and current_status != 'Finalized':
             result["email_sent"] = email_sent
@@ -816,10 +750,12 @@ async def update_measure_sheet(measure_id: str, payload: dict):
 
 @app.post("/api/measure-sheet/{measure_id}/final-measurements")
 async def save_final_measurements(measure_id: str, payload: dict):
-    """Save or submit final measurements for a measure sheet"""
+    """Save or submit final measurements for a measure sheet (supports P-, M-, or numeric IDs)"""
     try:
-        print(f"🔄 FINAL-MEASUREMENTS ENDPOINT CALLED for measure_id: {measure_id}")
-        print(f"📊 Request payload: {payload}")
+        # Normalize M-XXXXX to P-XXXXX for database lookup
+        measure_id = normalize_measure_id(measure_id)
+        print(f"INFO: FINAL-MEASUREMENTS ENDPOINT CALLED for measure_id: {measure_id}")
+        print(f"DATA: Request payload: {payload}")
         
         # Extract data from payload
         final_measurements = payload.get('final_measurements', [])
@@ -856,9 +792,9 @@ async def save_final_measurements(measure_id: str, payload: dict):
             }
         
         # Validate measure sheet exists and is finalized
-        print(f"🔍 Looking for measure sheet: {measure_id}")
+        print(f"DEBUG: Looking for measure sheet: {measure_id}")
         measure_sheet = db.get_measure_sheet_by_id(measure_id)
-        print(f"🔍 Measure sheet result: {measure_sheet}")
+        print(f"DEBUG: Measure sheet result: {measure_sheet}")
         
         if not measure_sheet:
             return {
@@ -867,10 +803,14 @@ async def save_final_measurements(measure_id: str, payload: dict):
                 "message": f"Measure sheet {measure_id} does not exist"
             }
         
-        # Note: We no longer block submissions for non-finalized measure sheets at the API level
-        # The frontend displays an inline warning and disables buttons if not finalized
-        # This allows the API to handle the request, and the frontend controls the user experience
-
+        # Check if initial measure sheet is finalized
+        if measure_sheet.get('status') != 'Finalized':
+            return {
+                "success": False,
+                "error": "Initial measure sheet must be finalized first",
+                "message": f"Initial measure sheet {measure_id} must be finalized before final measurements can be entered. Current status: {measure_sheet.get('status', 'Unknown')}"
+            }
+        
         # Check if final measure sheet is already completed (prevent duplicate submissions)
         if not is_draft and measure_sheet.get('final_measure_status') == 'Completed':
             return {
@@ -884,11 +824,23 @@ async def save_final_measurements(measure_id: str, payload: dict):
         
         if result["success"]:
             message = "Draft saved successfully" if is_draft else "Final measurements submitted successfully"
-
-            # Note: Email notifications for batch updates removed - only send via frontend submission (scenario 3)
-            # This prevents duplicate emails when using different submission methods
+            
+            # Send email notification only for final submissions (not drafts)
             email_sent = False
-
+            if not is_draft:
+                try:
+                    # Use the email service to send to admin/supervisor emails
+                    email_sent = email_service.send_final_measure_notification(
+                        measure_sheet_data=measure_sheet,
+                        submitted_by="Installer"
+                    )
+                    if email_sent:
+                        print(f"SUCCESS: Email notification sent to admin/supervisor for final measurements")
+                    else:
+                        print(f"WARNING: Failed to send email notification")
+                except Exception as e:
+                    print(f"ERROR: Error sending email notification: {e}")
+            
             return {
                 "success": True,
                 "message": message,
@@ -909,7 +861,7 @@ async def save_final_measurements(measure_id: str, payload: dict):
             }
             
     except Exception as e:
-        print(f"❌ Error in final measurements endpoint: {str(e)}")
+        print(f"ERROR: Error in final measurements endpoint: {str(e)}")
         return {
             "success": False,
             "error": str(e),
@@ -919,33 +871,15 @@ async def save_final_measurements(measure_id: str, payload: dict):
 # Dashboard and Status Management Endpoints
 @app.get("/api/dashboard/stats")
 async def get_dashboard_stats():
-    """Get dashboard statistics for measure sheet statuses (with caching)"""
+    """Get dashboard statistics for measure sheet statuses"""
     try:
-        # Check if cache is valid
-        current_time = time.time()
-        if (dashboard_stats_cache["data"] is not None and
-            dashboard_stats_cache["timestamp"] is not None and
-            current_time - dashboard_stats_cache["timestamp"] < dashboard_stats_cache["ttl"]):
-            # Return cached data
-            return {
-                "success": True,
-                "data": dashboard_stats_cache["data"],
-                "cached": True
-            }
-
-        # Cache miss or expired - fetch fresh data
         from src.core.services.status_management_service import StatusManagementService
         status_service = StatusManagementService()
         stats = status_service.get_dashboard_stats()
-
-        # Update cache
-        dashboard_stats_cache["data"] = stats
-        dashboard_stats_cache["timestamp"] = current_time
-
+        
         return {
             "success": True,
-            "data": stats,
-            "cached": False
+            "data": stats
         }
     except Exception as e:
         return {"success": False, "error": str(e)}
@@ -954,32 +888,16 @@ async def get_dashboard_stats():
 async def get_measure_sheet_status_history(measure_id: str, status_type: str = None):
     """Get status history for a measure sheet"""
     try:
-        # Validate measure_id is numeric
-        try:
-            measure_id_int = int(measure_id)
-        except ValueError:
-            return JSONResponse(
-                status_code=422,
-                content={
-                    "success": False,
-                    "error": "Invalid measure sheet ID",
-                    "message": f"Measure sheet ID must be a valid integer, received: {measure_id}"
-                }
-            )
-
         from src.core.services.status_management_service import StatusManagementService
         status_service = StatusManagementService()
-        history = status_service.get_status_history(measure_id_int, status_type)
-
+        history = status_service.get_status_history(int(measure_id), status_type)
+        
         return {
             "success": True,
             "data": history
         }
     except Exception as e:
-        return JSONResponse(
-            status_code=500,
-            content={"success": False, "error": str(e)}
-        )
+        return {"success": False, "error": str(e)}
 
 @app.get("/api/measure-sheets/by-status")
 async def get_measure_sheets_by_status(initial_status: str = None, final_status: str = None):
@@ -1000,14 +918,16 @@ async def get_measure_sheets_by_status(initial_status: str = None, final_status:
 @app.get("/api/generate-pdf/{measure_id}")
 async def generate_pdf(measure_id: str, pdf_type: str = "final"):
     """
-    Generate and view PDFs without sending emails
-    
+    Generate and view PDFs without sending emails (supports P-, M-, or numeric IDs)
+
     Args:
-        measure_id: The measure sheet ID
+        measure_id: The measure sheet ID (accepts P-11111, M-11111, or 11111)
         pdf_type: 'final' or 'initial' - which type of PDF to generate
     """
     try:
-        print(f"🔍 Testing {pdf_type} PDF generation for measure sheet: {measure_id}")
+        # Normalize M-XXXXX to P-XXXXX for database lookup
+        measure_id = normalize_measure_id(measure_id)
+        print(f"DEBUG: Testing {pdf_type} PDF generation for measure sheet: {measure_id}")
         
         # Get measure sheet data using search service (same as Initial PDF)
         from src.core.services.measure_sheet_search_service import MeasureSheetSearchService
@@ -1018,42 +938,12 @@ async def generate_pdf(measure_id: str, pdf_type: str = "final"):
             return {
                 "success": False,
                 "error": "Measure sheet not found",
-                "message": f"Measure sheet {measure_id} does not exist. Please verify the measure sheet ID and try again."
+                "message": f"Measure sheet {measure_id} does not exist"
             }
-
+        
         # Extract the actual measure sheet data from the result (same as Initial PDF)
-        data_list = measure_sheet_result.get('data', [])
-        if not data_list or len(data_list) == 0:
-            return {
-                "success": False,
-                "error": "Measure sheet not found",
-                "message": f"Measure sheet {measure_id} does not exist. Please verify the measure sheet ID and try again."
-            }
-
-        measure_sheet = data_list[0]
-
-        # Validate status before generating PDF
-        if pdf_type == "initial":
-            # For Initial Measure PDFs, require Finalized status
-            if measure_sheet.get('measure_status') != 'Finalized':
-                current_status = measure_sheet.get('measure_status') or 'Draft'
-                return {
-                    "success": False,
-                    "error": "Cannot generate Initial Measure PDF",
-                    "message": f"Initial Measure Sheet {measure_id} must be Finalized before generating PDF. Current status: {current_status}"
-                }
-        else:
-            # For Final Measure PDFs, require both Initial Finalized and Final Completed
-            initial_status = measure_sheet.get('measure_status') or 'Draft'
-            final_status = measure_sheet.get('final_measure_status') or 'Not Started'
-
-            if initial_status != 'Finalized' or final_status != 'Completed':
-                return {
-                    "success": False,
-                    "error": "Cannot generate Final Measure PDF",
-                    "message": f"Measure Sheet {measure_id}: Initial Measure must be Finalized (currently: {initial_status}) AND Final Measure must be Completed (currently: {final_status})"
-                }
-
+        measure_sheet = measure_sheet_result.get('data', [{}])[0] if measure_sheet_result.get('data') else {}
+        
         # Generate PDF filename
         timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
         pdf_filename = f"{pdf_type}_measure_sheet_{measure_id}_{timestamp}.pdf"
@@ -1064,39 +954,23 @@ async def generate_pdf(measure_id: str, pdf_type: str = "final"):
         
         if pdf_type == "initial":
             # Generate Initial Measure Sheet PDF in temp directory
-            try:
-                pdf_path = pdf_service.generate_initial_measure_sheet_pdf(measure_id, "temp")
-                if pdf_path:
-                    # Extract filename from path
-                    filename = os.path.basename(pdf_path)
-                    return {
-                        "success": True,
-                        "message": "Initial PDF generated successfully",
-                        "pdf_path": pdf_path,
-                        "pdf_filename": filename,
-                        "download_url": f"/api/download-pdf/{filename}"
-                    }
-                else:
-                    return {
-                        "success": False,
-                        "error": "Initial PDF generation failed",
-                        "message": "Failed to generate Initial PDF file"
-                    }
-            except Exception as e:
-                error_msg = str(e)
-                # Check if it's a "not found" or "does not exist" error
-                if "not found" in error_msg.lower() or "does not exist" in error_msg.lower():
-                    return {
-                        "success": False,
-                        "error": "Measure sheet not found",
-                        "message": f"Measure sheet {measure_id} does not exist. Please verify the measure sheet ID and try again."
-                    }
-                else:
-                    return {
-                        "success": False,
-                        "error": "Initial PDF generation failed",
-                        "message": f"Failed to generate Initial PDF: {error_msg}"
-                    }
+            pdf_path = pdf_service.generate_initial_measure_sheet_pdf(measure_id, "temp")
+            if pdf_path:
+                # Extract filename from path
+                filename = os.path.basename(pdf_path)
+                return {
+                    "success": True,
+                    "message": "Initial PDF generated successfully",
+                    "pdf_path": pdf_path,
+                    "pdf_filename": filename,
+                    "download_url": f"/api/download-pdf/{filename}"
+                }
+            else:
+                return {
+                    "success": False,
+                    "error": "Initial PDF generation failed",
+                    "message": "Failed to generate Initial PDF file"
+                }
         else:
             # Generate Final Measure Sheet PDF (existing logic)
             # Get line items for the measure sheet - need both Initial and Final
@@ -1122,8 +996,6 @@ async def generate_pdf(measure_id: str, pdf_type: str = "final"):
                 'created_by': measure_sheet.get('created_by', 'N/A'),
                 'manufacturers': measure_sheet.get('manufacturers', []),
                 'final_notes': measure_sheet.get('final_notes', ''),  # Add final notes
-                'status': measure_sheet.get('status', 'Draft'),  # Initial measure status
-                'final_measure_status': measure_sheet.get('final_measure_status', 'Not Started'),  # Final measure status
                 'lines': line_items_result.get('line_items', [])
             }
             
@@ -1147,7 +1019,7 @@ async def generate_pdf(measure_id: str, pdf_type: str = "final"):
                 }
             
     except Exception as e:
-        print(f"❌ Error in PDF test endpoint: {str(e)}")
+        print(f"ERROR in PDF test endpoint: {str(e)}")
         return {
             "success": False,
             "error": str(e),
@@ -1155,23 +1027,20 @@ async def generate_pdf(measure_id: str, pdf_type: str = "final"):
         }
 
 @app.get("/api/download-pdf/{filename}")
-async def download_pdf(filename: str, background_tasks: BackgroundTasks):
+async def download_pdf(filename: str):
     """
     Download a generated PDF file
     """
     try:
         pdf_path = f"temp/{filename}"
-
+        
         if not os.path.exists(pdf_path):
             return {
                 "success": False,
                 "error": "PDF file not found",
                 "message": f"PDF file {filename} does not exist"
             }
-
-        # Add background task to delete PDF after download (with 5 second delay to ensure download completes)
-        background_tasks.add_task(delete_pdf_after_delay, pdf_path, delay=5)
-
+        
         # Return the PDF file for download
         from fastapi.responses import FileResponse
         return FileResponse(
@@ -1179,34 +1048,14 @@ async def download_pdf(filename: str, background_tasks: BackgroundTasks):
             filename=filename,
             media_type='application/pdf'
         )
-
+        
     except Exception as e:
-        print(f"❌ Error downloading PDF: {str(e)}")
+        print(f"ERROR downloading PDF: {str(e)}")
         return {
             "success": False,
             "error": str(e),
             "message": "An error occurred while downloading PDF"
         }
-
-def delete_pdf_after_delay(pdf_path: str, delay: int = 5):
-    """
-    Delete a PDF file after a delay to ensure download completes
-
-    Args:
-        pdf_path: Path to the PDF file
-        delay: Delay in seconds before deletion
-    """
-    import time
-    time.sleep(delay)
-    try:
-        if os.path.exists(pdf_path):
-            os.remove(pdf_path)
-            print(f"*** Auto-deleted PDF after download: {pdf_path}")
-    except Exception as e:
-        print(f"*** WARNING: Failed to auto-delete PDF: {pdf_path}, Error: {str(e)}")
-
-# Note: PDF cleanup scheduler and scheduled_pdf_cleanup function moved to top of file
-# using modern FastAPI lifespan context manager
 
 # Database Configuration
 # Database settings are now handled by environment variables in the database modules
@@ -1216,9 +1065,12 @@ def delete_pdf_after_delay(pdf_path: str, delay: int = 5):
 DEBUG = os.getenv("DEBUG", "True").lower() == "true"
 ENVIRONMENT = os.getenv("ENVIRONMENT", "development")
 
-# ============================================================================
-# NO EXECUTION CODE - Railway uses Procfile to start the server
-# ============================================================================
-# Production: Railway Procfile runs: uvicorn main:app --host 0.0.0.0 --port $PORT
-# Local dev: Run manually with: uvicorn main:app --reload --port 8000
+# Server startup
+if __name__ == "__main__":
+    import uvicorn
+    import datetime
+    print("Starting STH ERP FastAPI server...")
+    print(f"STARTUP TIMESTAMP: {datetime.datetime.now()}")
+    print("Server will be available at: http://localhost:8000")
+    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
 

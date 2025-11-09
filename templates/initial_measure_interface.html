@@ -1808,9 +1808,20 @@
         // Search functionality - ENABLED
         let searchHistory = [];
         let lastSearchId = null;
-        
+
+        // Helper function to normalize measure ID (supports M-, P-, or numeric)
+        function normalizeMeasureId(measureId) {
+            if (!measureId) return measureId;
+
+            const normalized = measureId.trim().toUpperCase();
+
+            // Backend already handles M- to P- conversion
+            // This function documents that M-11111, P-11111, and 11111 are all valid
+            return normalized;
+        }
+
         async function searchMeasureSheet() {
-            const searchInput = document.getElementById('measure-search').value.trim();
+            const searchInput = normalizeMeasureId(document.getElementById('measure-search').value);
             const searchMessage = document.getElementById('searchMessage');
             const form = document.getElementById('initialMeasureForm');
             
@@ -1895,12 +1906,13 @@
             const statusText = measureStatus === 'Draft' ? ' (Draft - Editable)' : ' (Finalized - Review Only)';
             
             // Style message based on measure status
-            const messageStyle = measureStatus === 'Draft' 
+            const messageStyle = measureStatus === 'Draft'
                 ? 'background: #e3f2fd; color: #2c3e50; padding: 12px 20px; border-radius: 6px; border-left: 4px solid #2c3e50;'
                 : 'background: #d4edda; color: #155724; padding: 12px 20px; border-radius: 6px; border-left: 4px solid #28a745;';
-            
+
             const searchMessage = document.getElementById('searchMessage');
-            searchMessage.innerHTML = `<div style="${messageStyle}">✅ Found measure sheet: ${data.measure_sheet.measure_sheet_id} - Customer: ${customerName}${statusText}</div>`;
+            const displayId = data.measure_sheet.project_number ? data.measure_sheet.project_number.replace('P-', 'M-') : 'N/A';
+            searchMessage.innerHTML = `<div style="${messageStyle}">✅ Found measure sheet: ${displayId} - Customer: ${customerName}${statusText}</div>`;
             
             // Hide search results and show form
             document.getElementById('searchResults').style.display = 'none';
@@ -1924,11 +1936,12 @@
                 const statusText = version.measure_status === 'Draft' ? ' (Draft)' : ' (Finalized)';
                 const statusColor = version.measure_status === 'Draft' ? '#e3f2fd' : '#d4edda';
                 const textColor = version.measure_status === 'Draft' ? '#2c3e50' : '#155724';
-                
+                const versionDisplayId = version.project_number ? version.project_number.replace('P-', 'M-') : 'N/A';
+
                 versionHtml += `
-                    <button onclick="selectVersion('${version.measure_sheet_id}')" 
+                    <button onclick="selectVersion('${version.measure_sheet_id}')"
                             style="background: ${statusColor}; color: ${textColor}; border: 1px solid #ddd; padding: 10px 15px; border-radius: 4px; text-align: left; cursor: pointer; transition: all 0.3s ease;">
-                        <strong>Version ${version.version || 'N/A'}</strong> - ${version.measure_sheet_id}<br>
+                        <strong>Version ${version.version || 'N/A'}</strong> - ${versionDisplayId}<br>
                         <small>Customer: ${customerName}${statusText} | Created: ${new Date(version.created_at).toLocaleDateString()}</small>
                     </button>
                 `;
@@ -3834,9 +3847,10 @@
                 state: document.getElementById('state')?.value || '',
                 zip: document.getElementById('zip')?.value || '',
                 nickname: document.getElementById('propertyNickname')?.value || '',
-                measureSheetId: document.getElementById('measureSheetId')?.value || ''
+                projectNumber: document.getElementById('projectNumber')?.value || ''
             };
-            
+
+            const displayId = customerData.projectNumber ? customerData.projectNumber.replace('P-', 'M-') : 'N/A';
             const infoText = `Customer Information:
 Name: ${customerData.firstName} ${customerData.lastName}
 Email: ${customerData.email}
@@ -3847,7 +3861,7 @@ ${customerData.address}
 ${customerData.city}, ${customerData.state} ${customerData.zip}
 ${customerData.nickname ? `Nickname: ${customerData.nickname}` : ''}
 
-Measure Sheet ID: ${customerData.measureSheetId}`;
+Measure Sheet: ${displayId}`;
             
             // Copy to clipboard
             navigator.clipboard.writeText(infoText).then(() => {
@@ -3868,7 +3882,8 @@ Measure Sheet ID: ${customerData.measureSheetId}`;
                 const latestMeasure = measures[0]; // First item is most recent
                 document.getElementById('modalVersion').textContent = latestMeasure.version;
                 document.getElementById('modalStatus').textContent = latestMeasure.measure_status;
-                document.getElementById('modalMeasureId').textContent = latestMeasure.measure_sheet_id;
+                const modalDisplayId = latestMeasure.project_number ? latestMeasure.project_number.replace('P-', 'M-') : 'N/A';
+                document.getElementById('modalMeasureId').textContent = modalDisplayId;
                 document.getElementById('modalLatestStatus').textContent = latestMeasure.measure_status;
                 
                 // Update options based on status
