@@ -208,13 +208,30 @@ app.include_router(materials.router)
 from routes import product_lines
 app.include_router(product_lines.router)
 
+# Route for home page
+@app.get("/", response_class=HTMLResponse)
+async def serve_home(request: Request):
+    """Serve the home/welcome page"""
+    try:
+        return templates.TemplateResponse(
+            "home.html",
+            {"request": request},
+            headers={"Content-Type": "text/html; charset=utf-8"}
+        )
+    except Exception as e:
+        print(f"Error serving home page: {e}")
+        return HTMLResponse(
+            content=f"<html><body><h1>Error loading home page</h1><p>{str(e)}</p></body></html>",
+            status_code=500
+        )
+
 # Route for dashboard page
 @app.get("/dashboard", response_class=HTMLResponse)
 async def serve_dashboard(request: Request):
     """Serve the dashboard interface"""
     try:
         return templates.TemplateResponse(
-            "dashboard.html", 
+            "dashboard.html",
             {"request": request},
             headers={"Content-Type": "text/html; charset=utf-8"}
         )

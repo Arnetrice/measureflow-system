@@ -2,7 +2,7 @@
   "name": "STH ERP - Measure Sheet Management",
   "short_name": "STH ERP",
   "description": "STH ERP system for managing measure sheets, orders, and installations",
-  "start_url": "/dashboard",
+  "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#2c3e50",
