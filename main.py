@@ -103,8 +103,11 @@ async def add_cache_control_headers(request: Request, call_next):
     if is_pwa_file:
         # Allow service worker and PWA assets to be cached for 1 hour
         response.headers["Cache-Control"] = "public, max-age=3600"
-        response.headers.pop("Pragma", None)
-        response.headers.pop("Expires", None)
+        # Remove no-cache headers if they exist
+        if "Pragma" in response.headers:
+            del response.headers["Pragma"]
+        if "Expires" in response.headers:
+            del response.headers["Expires"]
     else:
         # Disable caching for all other responses
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
@@ -154,8 +157,11 @@ class NoCacheStaticFiles(StaticFiles):
         if is_pwa_file:
             # Allow PWA assets to be cached for 1 hour
             response.headers["Cache-Control"] = "public, max-age=3600"
-            response.headers.pop("Pragma", None)
-            response.headers.pop("Expires", None)
+            # Remove no-cache headers if they exist
+            if "Pragma" in response.headers:
+                del response.headers["Pragma"]
+            if "Expires" in response.headers:
+                del response.headers["Expires"]
         else:
             # No cache for other static files
             response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
