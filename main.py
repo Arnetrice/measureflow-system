@@ -229,8 +229,9 @@ async def serve_offline(request: Request):
 async def serve_service_worker():
     """Serve the service worker JavaScript file"""
     from fastapi.responses import FileResponse
+    sw_path = Path(__file__).parent / "static" / "service-worker.js"
     return FileResponse(
-        path="static/service-worker.js",
+        path=str(sw_path),
         media_type="application/javascript",
         headers={
             "Cache-Control": "public, max-age=3600",
@@ -242,8 +243,9 @@ async def serve_service_worker():
 async def serve_manifest():
     """Serve the PWA manifest file"""
     from fastapi.responses import FileResponse
+    manifest_path = Path(__file__).parent / "static" / "manifest.json"
     return FileResponse(
-        path="static/manifest.json",
+        path=str(manifest_path),
         media_type="application/manifest+json",
         headers={"Cache-Control": "public, max-age=3600"}
     )
