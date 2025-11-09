@@ -317,19 +317,6 @@
         }
     </style>
     <style>
-        /* Responsive header alignment */
-        @media (max-width: 768px) {
-            .header-info h1 {
-                text-align: center !important;
-            }
-            .header-info .subtitle {
-                text-align: center !important;
-            }
-            .header-info {
-                align-items: center !important;
-            }
-        }
-        
         /* Remove border from section headers */
         .section-header {
             border-bottom: none !important;
@@ -339,41 +326,103 @@
             border-bottom: none !important;
         }
         
-        /* Navigation hover effects */
-        .nav-link:hover {
-            color: white !important;
+        /* Header Styles */
+        .header {
+            background: white;
+            border-bottom: 2px solid #dee2e6;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
         }
-        
-        /* Remove borders from navigation link */
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 8px 20px;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .nav-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+        }
+
+        .header-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header-info h1 {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 30px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            line-height: 1.2;
+            margin: 0;
+            text-align: center;
+            color: #2c3e50;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Navigation link styles */
         .nav-link {
-            border: none !important;
-            outline: none !important;
+            color: #333;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            background: none;
+            border: none;
+            outline: none;
+            padding-bottom: 4px;
+            border-bottom: 3px solid transparent;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: #2c3e50;
+            border-bottom-color: #dee2e6;
+        }
+
+        .nav-link.active {
+            color: #2c3e50;
+            font-weight: 700;
+            border-bottom-color: #2c3e50;
         }
         
-        /* Mobile navigation */
+        /* Responsive header */
         @media (max-width: 768px) {
-            .nav-center {
-                order: 2;
-                width: 100%;
-                margin-top: 10px;
-                justify-content: center;
-            }
-            
             .header-content {
                 flex-direction: column;
                 align-items: stretch;
             }
-            
+
             .logo-section {
                 justify-content: center;
                 order: 1;
             }
-            
+
             .header-right {
                 justify-content: center;
-                margin-top: 10px;
                 order: 3;
-                width: 100%;
             }
         }
         /* Custom Modal Styles */
@@ -606,30 +655,26 @@
 </head>
 <body>
     <div class="container">
-        <!-- Header -->
+        <!-- Header Section -->
         <header class="header">
-            <div class="header-content" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px; padding: 8px 20px;">
-                <div class="logo-section" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <div class="header-content">
+                <div class="logo-section">
                     <!-- Company Logo -->
                     <img src="/static/sth-logo.png" alt="STH Windows & Doors Logo" style="width: 150px; height: 80px; object-fit: contain; flex-shrink: 0;">
                 </div>
-                
-                <!-- Centered Page Title -->
-                <div class="nav-center" style="display: flex; align-items: center; justify-content: center; flex: 1;">
-                    <div class="header-info" style="display: flex; flex-direction: column; align-items: center;">
-                        <h1 style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 30px; font-weight: 700; letter-spacing: 0.5px; line-height: 1.2; margin: 0; text-align: center;">Initial Measure Sheet</h1>
-                    </div>
+
+                <div class="header-right">
+                    <!-- Navigation Links -->
+                    <a href="/measure-sheet/initial" class="nav-link active">
+                        Initial Measure Sheet
+                    </a>
+                    <a href="/measure-sheet/final" class="nav-link">
+                        Final Measure Sheet
+                    </a>
+                    <a href="/pdf-generation" class="nav-link">
+                        PDF Generation
+                    </a>
                 </div>
-                
-                            <div class="header-right" style="display: flex; align-items: center; gap: 15px;">
-                <!-- Navigation Links -->
-                <a href="/measure-sheet/final" class="nav-link" style="color: #333; text-decoration: none; display: flex; align-items: center; font-size: 16px; font-weight: 600; transition: color 0.3s ease; background: none; margin-right: 15px;">
-                    Final Measure Sheet
-                </a>
-                <a href="/pdf-generation" class="nav-link" style="color: #333; text-decoration: none; display: flex; align-items: center; font-size: 16px; font-weight: 600; transition: color 0.3s ease; background: none;">
-                    PDF Generation
-                </a>
-            </div>
             </div>
         </header>
 
@@ -1858,7 +1903,7 @@
                     form.style.display = 'block';
                 }
             } catch (error) {
-                console.error('Search error:', error);
+
                 searchMessage.innerHTML = '<div style="background: #f8d7da; color: #721c24; padding: 12px 20px; border-radius: 6px; border-left: 4px solid #dc3545;">❌ Search failed. Please try again.</div>';
             }
         }
@@ -1920,17 +1965,16 @@
         }
         
         function showVersionSelection(versions, searchInput) {
-            const searchMessage = document.getElementById('searchMessage');
-            const form = document.getElementById('initialMeasureForm');
-            
-            // Create version selection HTML
+            const modal = document.getElementById('searchVersionModal');
+            const modalBody = document.getElementById('searchVersionBody');
+
+            // Create version selection HTML (matching final measure page style)
             let versionHtml = `
-                <div style="background: #fff3cd; color: #856404; padding: 12px 20px; border-radius: 6px; border-left: 4px solid #ffc107; margin-bottom: 15px;">
-                    <h4 style="margin: 0 0 10px 0;">Multiple versions found for: ${searchInput}</h4>
-                    <p style="margin: 0 0 15px 0;">Please select a specific version:</p>
-                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                <p>Found ${versions.length} versions for: <strong>${searchInput}</strong></p>
+                <p>Please select a specific version:</p>
+                <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 15px;">
             `;
-            
+
             versions.forEach(version => {
                 const customerName = `${version.customer_first_name} ${version.customer_last_name}`;
                 const statusText = version.measure_status === 'Draft' ? ' (Draft)' : ' (Finalized)';
@@ -1939,42 +1983,42 @@
                 const versionDisplayId = version.project_number ? version.project_number.replace('P-', 'M-') : 'N/A';
 
                 versionHtml += `
-                    <button onclick="selectVersion('${version.measure_sheet_id}')"
-                            style="background: ${statusColor}; color: ${textColor}; border: 1px solid #ddd; padding: 10px 15px; border-radius: 4px; text-align: left; cursor: pointer; transition: all 0.3s ease;">
+                    <button onclick="selectVersionFromSearch('${version.measure_sheet_id}')"
+                            type="button"
+                            style="background: ${statusColor}; color: ${textColor}; border: 1px solid #ddd; padding: 15px; border-radius: 6px; text-align: left; cursor: pointer; transition: all 0.3s ease; width: 100%;">
                         <strong>Version ${version.version || 'N/A'}</strong> - ${versionDisplayId}<br>
                         <small>Customer: ${customerName}${statusText} | Created: ${new Date(version.created_at).toLocaleDateString()}</small>
                     </button>
                 `;
             });
-            
-            versionHtml += `
-                    </div>
-                </div>
-            `;
-            
-            searchMessage.innerHTML = versionHtml;
-            
-            // Hide form while showing version selection
-            form.style.display = 'none';
+
+            versionHtml += `</div>`;
+
+            modalBody.innerHTML = versionHtml;
+            modal.style.display = 'flex';
         }
-        
-        async function selectVersion(measureSheetId) {
+
+        function closeSearchVersionModal() {
+            document.getElementById('searchVersionModal').style.display = 'none';
+        }
+
+        async function selectVersionFromSearch(measureSheetId) {
+            closeSearchVersionModal();
+
             try {
                 const response = await fetch(`/api/search/measure-sheet/select-version?measure_sheet_id=${measureSheetId}`);
                 const data = await response.json();
-                
+
                 if (data.success && data.measure_sheet) {
                     populateMeasureSheetData(data);
                 } else {
-                    const searchMessage = document.getElementById('searchMessage');
-                    searchMessage.innerHTML = `<div style="background: #f8d7da; color: #721c24; padding: 12px 20px; border-radius: 6px; border-left: 4px solid #dc3545;">❌ ${data.message || 'Failed to load selected version'}</div>`;
+                    showMessage(data.message || 'Failed to load selected version', 'error');
                 }
             } catch (error) {
-                console.error('Version selection error:', error);
-                const searchMessage = document.getElementById('searchMessage');
-                searchMessage.innerHTML = '<div style="background: #f8d7da; color: #721c24; padding: 12px 20px; border-radius: 6px; border-left: 4px solid #dc3545;">❌ Failed to load selected version. Please try again.</div>';
+                showMessage('Error loading selected version. Please try again.', 'error');
             }
         }
+        
         
         function copyCustomerInfo() {
             const customerInfoContent = document.getElementById('customerInfoContent');
@@ -2030,7 +2074,7 @@
                 showMessage('Customer information copied to clipboard!', 'success');
                 searchMessage.innerHTML = '<div style="background: #fff3cd; color: #856404; padding: 12px 20px; border-radius: 6px; border-left: 4px solid #ffc107;">📋 Customer Info Copied</div>';
             } catch (err) {
-                console.error('Error copying text: ', err);
+
                 showMessage('Failed to copy customer information. Please try again.', 'error');
             } finally {
                 document.body.removeChild(tempTextarea);
@@ -2748,7 +2792,6 @@
                     return { valid: true, version: 1, isNew: true };
                 }
             } catch (error) {
-                console.error('Error checking project number:', error);
                 // If API fails, default to version 1
                 document.getElementById('version').value = 1;
                 return { valid: true, version: 1, isNew: true };
@@ -2778,8 +2821,6 @@
         };
 
         async function createNewVersionFromExisting(previousMeasureSheetId, projectNumber, nextVersion) {
-            console.log(`Creating new version ${nextVersion} for project ${projectNumber}`);
-
             try {
                 // Fetch ALL versions for this project number
                 const response = await fetch(`/api/measure-sheets/by-project?project_number=${encodeURIComponent(projectNumber)}`);
@@ -2797,7 +2838,6 @@
                     showMessage('Error loading versions for this project', 'error');
                 }
             } catch (error) {
-                console.error('Error fetching versions:', error);
                 showMessage('Error fetching versions', 'error');
             }
         }
@@ -2930,9 +2970,23 @@
                 document.getElementById('projectNumber').value = projectNumber;
                 document.getElementById('version').value = nextVersion;
                 document.getElementById('measureSheetId').value = '';
+
+                // Set today's date for the new version
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('createdDate').value = today;
+
                 window.currentMeasureSheetId = null;
                 enableEditMode();
-                showMessage(`New Version ${nextVersion} created for Project ${projectNumber}. Starting from scratch.`, 'success');
+                showMessage(`New Version ${nextVersion} created for Project ${projectNumber}. Starting from scratch. Please fill in all required fields before saving.`, 'success');
+
+                // Focus on Created By field
+                setTimeout(() => {
+                    const createdByField = document.getElementById('createdBy');
+                    if (createdByField) {
+                        createdByField.focus();
+                        createdByField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                }, 500);
                 return;
             }
 
@@ -2975,6 +3029,10 @@
                     // DO NOT copy Created By - user should enter it
                     // Leave createdBy empty for user to fill
 
+                    // Set today's date for the new version
+                    const today = new Date().toISOString().split('T')[0];
+                    document.getElementById('createdDate').value = today;
+
                     // Reset currentMeasureSheetId to null (this is a NEW measure)
                     window.currentMeasureSheetId = null;
 
@@ -3003,12 +3061,20 @@
                     // Enable edit mode for the new version (it's a draft, not finalized)
                     enableEditMode();
 
-                    showMessage(`New Version ${nextVersion} created for Project ${projectNumber}. Data copied from Version ${prevSheet.version}.`, 'success');
+                    showMessage(`New Version ${nextVersion} created for Project ${projectNumber}. Data copied from Version ${prevSheet.version}. Please fill in the "Created By" field before saving.`, 'success');
+
+                    // Focus on Created By field to remind user to fill it
+                    setTimeout(() => {
+                        const createdByField = document.getElementById('createdBy');
+                        if (createdByField) {
+                            createdByField.focus();
+                            createdByField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }
+                    }, 500);
                 } else {
                     showMessage('Error loading version data', 'error');
                 }
             } catch (error) {
-                console.error('Error copying from version:', error);
                 showMessage('Error copying version data', 'error');
             }
         }
@@ -3251,8 +3317,6 @@
         
         // Form validation and submission functions
         async function validateAndSubmit() {
-            console.log('validateAndSubmit called');
-            
             // Validate and calculate version first
             const versionCheck = await validateAndCalculateVersion();
             if (!versionCheck.valid) {
@@ -3302,8 +3366,6 @@
         }
 
         async function validateAndSaveDraft() {
-            console.log('validateAndSaveDraft called');
-            
             // Validate and calculate version first
             const versionCheck = await validateAndCalculateVersion();
             if (!versionCheck.valid) {
@@ -3313,17 +3375,12 @@
             
             // For drafts, validate basic required fields (no line item validation)
             if (!validateRequiredFields()) {
-                console.log('Validation failed - stopping save operation');
-                return false; // ✅ This will now actually stop the save
+                return false;
             }
             
             // Set measure status to Draft
             const formData = collectFormData();
             formData.sheet_metadata.measure_status = 'Draft';
-            
-            // Debug: Log the form data being sent
-            console.log('Form data being sent:', formData);
-            console.log('window_same_material value:', formData.window_same_material);
 
             // Save the draft
             submitMeasureSheet(formData);
@@ -3466,13 +3523,11 @@
         function getToggleValue(toggleId) {
             const yesButton = document.querySelector(`[data-target="${toggleId}"][data-value="yes"]`);
             const isActive = yesButton && yesButton.classList.contains('active');
-            console.log(`getToggleValue(${toggleId}): ${isActive}`);
             return isActive;
         }
         
         function submitMeasureSheet(formData) {
-            console.log('Submitting measure sheet:', formData);
-            
+
             // Determine if this is a new sheet or update
             const measureSheetId = document.getElementById('measureSheetId')?.value;
             const url = measureSheetId ? `/api/measure-sheet/${measureSheetId}/update` : '/api/measure-sheets';
@@ -3536,15 +3591,14 @@
                 }
             })
             .catch(error => {
-                console.error('Error:', error);
+
                 customAlert('Error saving measure sheet: ' + error.message, 'Save Error', 'error');
             });
         }
         
         // Modal and utility functions
         function openReviewTableModal() {
-            console.log('Opening review table modal');
-            
+
             // First, ensure the review table is up to date
             if (window.updateReviewTable) {
                 window.updateReviewTable();
@@ -3577,7 +3631,7 @@
                 };
                 document.addEventListener('keydown', handleEscape);
             } else {
-                console.error('Modal not found');
+
             }
         }
         
@@ -3603,16 +3657,13 @@
                             <p>Please add some line items to the measure sheet to see the preview.</p>
                         </div>
                     `;
-                    console.log('Review table is empty, showing placeholder message');
+
                 } else {
                     modalContent.innerHTML = reviewTableHTML;
-                    console.log('Updated modal content with review table');
+
                 }
             } else {
-                console.log('Modal content or review table container not found:', {
-                    modalContent: !!modalContent,
-                    reviewTableContainer: !!reviewTableContainer
-                });
+
                 if (modalContent) {
                     modalContent.innerHTML = `
                         <div style="text-align: center; padding: 40px; color: #666;">
@@ -3625,30 +3676,28 @@
         }
         
         function debugReviewTable() {
-            console.log('=== DEBUG REVIEW TABLE ===');
-            console.log('window.lineItems:', window.lineItems);
-            console.log('window.accordionPanels:', window.accordionPanels);
-            console.log('window.lineItemCounter:', window.lineItemCounter);
-            console.log('updateReviewTable function exists:', !!window.updateReviewTable);
-            console.log('getDefaultValues function exists:', !!window.getDefaultValues);
-            
+
+
+
+
+
+
             if (window.updateReviewTable) {
-                console.log('Calling updateReviewTable...');
+
                 window.updateReviewTable();
             }
             
             const container = document.getElementById('reviewTableContainer');
-            console.log('reviewTableContainer:', container);
+
             if (container) {
-                console.log('reviewTableContainer.innerHTML:', container.innerHTML);
+
             }
             
             showMessage('Debug info logged to console. Check browser console for details.', 'info');
         }
         
         function showMessage(message, type = 'info') {
-            console.log('Showing message:', message, type);
-            
+
             // Create message element
             const messageDiv = document.createElement('div');
             messageDiv.className = `message message-${type}`;
@@ -3706,8 +3755,7 @@
         
         
         function resetFormToEditMode() {
-            console.log('Resetting form to edit mode');
-            
+
             // Remove the mode indicator
             const existingIndicator = document.getElementById('modeIndicator');
             if (existingIndicator) {
@@ -3757,8 +3805,7 @@
         }
         
         function resetFormToEditModeWithoutIndicator() {
-            console.log('Resetting form to edit mode without indicator');
-            
+
             // Remove the mode indicator
             const existingIndicator = document.getElementById('modeIndicator');
             if (existingIndicator) {
@@ -3835,8 +3882,7 @@
         }
         
         function copyCustomerInfo() {
-            console.log('Copying customer info');
-            
+
             const customerData = {
                 firstName: document.getElementById('firstName')?.value || '',
                 lastName: document.getElementById('lastName')?.value || '',
@@ -3867,7 +3913,7 @@ Measure Sheet: ${displayId}`;
             navigator.clipboard.writeText(infoText).then(() => {
                 showMessage('Customer information copied to clipboard!', 'success');
             }).catch(err => {
-                console.error('Failed to copy: ', err);
+
                 showMessage('Failed to copy to clipboard', 'error');
             });
         }
@@ -4249,7 +4295,7 @@ Measure Sheet: ${displayId}`;
             const isValid = /^P-\d{5,}$/.test(projectNumber);
 
             if (isValid) {
-                console.log('Project number valid - enabling customer fields');
+
                 removeHighlight(document.getElementById('projectNumber'));
 
                 // Enable customer info fields
@@ -4306,7 +4352,6 @@ Measure Sheet: ${displayId}`;
             
             if (allFilled && !customerInfoValidated) {
                 customerInfoValidated = true;
-                console.log('Customer info complete - enabling jobsite fields');
 
                 // Enable jobsite fields (including optional propertyNickname)
                 disableAllFieldsExcept([
@@ -4364,20 +4409,15 @@ Measure Sheet: ${displayId}`;
             }
             
             const requiredFields = ['address', 'city', 'state', 'zip'];
-            console.log('Validating jobsite info...');
-            
+
             const allFilled = requiredFields.every(fieldId => {
                 const field = document.getElementById(fieldId);
                 const hasValue = field && field.value.trim();
-                console.log(`Field ${fieldId}: ${hasValue ? 'FILLED' : 'EMPTY'} (value: "${field ? field.value : 'NOT_FOUND'}")`);
                 return hasValue;
             });
-            
-            console.log(`All jobsite fields filled: ${allFilled}`);
-            
+
             if (allFilled && !jobsiteInfoValidated) {
                 jobsiteInfoValidated = true;
-                console.log('Jobsite info complete - enabling metadata fields');
 
                 // Enable metadata fields and general notes (defaults/service options will be enabled after Created By is filled)
                 const enabledFields = [
@@ -4385,7 +4425,7 @@ Measure Sheet: ${displayId}`;
                     'address', 'city', 'state', 'zip', 'propertyNickname',
                     'createdBy', 'createdDate', 'notes'
                 ];
-                console.log('Enabling metadata fields and notes:', enabledFields);
+
                 disableAllFieldsExcept(enabledFields);
 
                 // Tab order is now controlled by explicit tabindex attributes (no programmatic focus needed)
@@ -4398,11 +4438,8 @@ Measure Sheet: ${displayId}`;
         function validateMetadata() {
             const createdByField = document.getElementById('createdBy');
             const createdByFilled = createdByField && createdByField.value.trim();
-            
-            console.log(`Created By field filled: ${createdByFilled}`);
-            
+
             if (createdByFilled) {
-                console.log('Created By filled - enabling defaults and service options');
 
                 // Enable defaults, service options, and notes
                 const enabledFields = [
@@ -4410,7 +4447,7 @@ Measure Sheet: ${displayId}`;
                     'address', 'city', 'state', 'zip', 'propertyNickname',
                     'createdBy', 'createdDate', 'notes', 'defaults', 'serviceOptions', 'actionButtons'
                 ];
-                console.log('Enabling defaults, service options, and notes:', enabledFields);
+
                 disableAllFieldsExcept(enabledFields);
             }
         }
@@ -4548,8 +4585,9 @@ Measure Sheet: ${displayId}`;
                 <h3 class="modal-title">Project <span id="modalProjectNumberTitle"></span> Already Exists</h3>
             </div>
             <div class="modal-body">
-                <p style="margin-bottom: 16px;"><strong>Project <span class="project-number" id="modalProjectNumber"></span> already exists.</strong></p>
-                
+                <!-- Hidden element to store project number for JavaScript -->
+                <span id="modalProjectNumber" style="display: none;"></span>
+
                 <div class="modal-info">
                     <p>Existing measure: Version <span id="modalVersion"></span> (<span class="status" id="modalStatus"></span>)</p>
                     <p>Measure Sheet ID: <span id="modalMeasureId"></span></p>
@@ -4576,7 +4614,7 @@ Measure Sheet: ${displayId}`;
             </div>
             <div class="modal-buttons">
                 <button class="modal-btn modal-btn-secondary" onclick="closeProjectModal()">Cancel</button>
-                <button class="modal-btn modal-btn-primary" onclick="handleProjectModalChoice()">OK</button>
+                <button class="modal-btn modal-btn-primary" onclick="handleProjectModalChoice()">Proceed</button>
             </div>
         </div>
     </div>
@@ -4620,7 +4658,20 @@ Measure Sheet: ${displayId}`;
         </div>
     </div>
 
-    <!-- Version Selection Modal -->
+    <!-- Search Version Selection Modal (for loading existing versions) -->
+    <div id="searchVersionModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Multiple Versions Found</h3>
+                <button type="button" class="modal-close" onclick="closeSearchVersionModal()" style="background: none; border: none; font-size: 28px; cursor: pointer; color: #999;">&times;</button>
+            </div>
+            <div class="modal-body" id="searchVersionBody">
+                <!-- Version options will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Version Selection Modal (for creating new versions) -->
     <div id="versionSelectionModal" class="modal-overlay" style="display: none;">
         <div class="modal-content" style="max-width: 600px;">
             <div class="modal-header">

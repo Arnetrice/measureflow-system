@@ -85,30 +85,126 @@
         .modal-btn-secondary:hover {
             background-color: #545b62;
         }
+
+        /* Header Styles */
+        .header {
+            background: white;
+            border-bottom: 2px solid #dee2e6;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 8px 20px;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .nav-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+        }
+
+        .header-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header-info h1 {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 30px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            line-height: 1.2;
+            margin: 0;
+            text-align: center;
+            color: #2c3e50;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Navigation link styles */
+        .nav-link {
+            color: #333;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            background: none;
+            border: none;
+            outline: none;
+            padding-bottom: 4px;
+            border-bottom: 3px solid transparent;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: #2c3e50;
+            border-bottom-color: #dee2e6;
+        }
+
+        .nav-link.active {
+            color: #2c3e50;
+            font-weight: 700;
+            border-bottom-color: #2c3e50;
+        }
+
+        /* Responsive header */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .logo-section {
+                justify-content: center;
+                order: 1;
+            }
+
+            .header-right {
+                justify-content: center;
+                order: 3;
+            }
+        }
     </style>
 </head>
 <body>
     <!-- Header Section -->
     <header class="header">
-        <div class="header-content" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px; padding: 8px 20px;">
-            <div class="logo-section" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+        <div class="header-content">
+            <div class="logo-section">
                 <!-- Company Logo -->
                 <img src="/static/sth-logo.png" alt="STH Windows & Doors Logo" style="width: 150px; height: 80px; object-fit: contain; flex-shrink: 0;">
             </div>
-            
-            <!-- Centered Page Title -->
-            <div class="nav-center" style="display: flex; align-items: center; justify-content: center; flex: 1;">
-                <div class="header-info" style="display: flex; flex-direction: column; align-items: center;">
-                    <h1 style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 30px; font-weight: 700; letter-spacing: 0.5px; line-height: 1.2; margin: 0; text-align: center;">Final Measure Sheet</h1>
-                </div>
-            </div>
-            
-            <div class="header-right" style="display: flex; align-items: center; gap: 15px;">
+
+            <div class="header-right">
                 <!-- Navigation Links -->
-                <a href="/measure-sheet/initial" class="nav-link" style="color: #333; text-decoration: none; display: flex; align-items: center; font-size: 16px; font-weight: 600; transition: color 0.3s ease; background: none; margin-right: 15px;">
+                <a href="/measure-sheet/initial" class="nav-link">
                     Initial Measure Sheet
                 </a>
-                <a href="/pdf-generation" class="nav-link" style="color: #333; text-decoration: none; display: flex; align-items: center; font-size: 16px; font-weight: 600; transition: color 0.3s ease; background: none;">
+                <a href="/measure-sheet/final" class="nav-link active">
+                    Final Measure Sheet
+                </a>
+                <a href="/pdf-generation" class="nav-link">
                     PDF Generation
                 </a>
             </div>

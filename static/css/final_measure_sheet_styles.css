@@ -100,22 +100,32 @@ body {
     align-items: center;
 }
 
+/* Navigation Styles - Matching PDF Generation */
 .nav-link {
-    display: inline-block;
-    padding: 0.75rem 1.5rem;
-    background: var(--sth-red);
-    color: var(--white);
+    color: #333;
     text-decoration: none;
-    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    font-size: 16px;
     font-weight: 600;
     transition: all 0.3s ease;
-    margin: 0 0.5rem;
+    background: none;
+    border: none;
+    outline: none;
+    padding-bottom: 4px;
+    border-bottom: 3px solid transparent;
+    position: relative;
 }
 
 .nav-link:hover {
-    background: var(--sth-dark-red);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-hover);
+    color: #2c3e50;
+    border-bottom-color: #dee2e6;
+}
+
+.nav-link.active {
+    color: #2c3e50;
+    font-weight: 700;
+    border-bottom-color: #2c3e50;
 }
 
 /* Main Content */
