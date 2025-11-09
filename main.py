@@ -82,19 +82,38 @@ def normalize_measure_id(measure_id: str) -> str:
     # Otherwise return as-is (handles P-XXXXX and numeric IDs)
     return measure_id
 
-# Cache control headers to prevent caching
+# Cache control headers to prevent caching (with PWA exceptions)
 @app.middleware("http")
 async def add_cache_control_headers(request: Request, call_next):
     response = await call_next(request)
-    
-    # Disable caching for all responses
-    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
-    response.headers["Pragma"] = "no-cache"
-    response.headers["Expires"] = "0"
-    
-    # Add ETag to force revalidation
-    response.headers["ETag"] = f'"{datetime.now().timestamp()}"'
-    
+
+    # Allow caching for PWA files (service worker, manifest, icons)
+    pwa_paths = [
+        '/service-worker.js',
+        '/static/service-worker.js',
+        '/static/manifest.json',
+        '/manifest.json',
+        '/static/icons/',
+        '/static/favicon.ico'
+    ]
+
+    # Check if this is a PWA-related file
+    is_pwa_file = any(request.url.path.startswith(path) for path in pwa_paths)
+
+    if is_pwa_file:
+        # Allow service worker and PWA assets to be cached for 1 hour
+        response.headers["Cache-Control"] = "public, max-age=3600"
+        response.headers.pop("Pragma", None)
+        response.headers.pop("Expires", None)
+    else:
+        # Disable caching for all other responses
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+        response.headers["Pragma"] = "no-cache"
+        response.headers["Expires"] = "0"
+
+        # Add ETag to force revalidation
+        response.headers["ETag"] = f'"{datetime.now().timestamp()}"'
+
     return response
 
 @app.get("/__whoami")
@@ -118,11 +137,31 @@ from fastapi.staticfiles import StaticFiles
 from fastapi import Response
 
 class NoCacheStaticFiles(StaticFiles):
-    def file_response(self, *args, **kwargs):
-        response = super().file_response(*args, **kwargs)
-        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
-        response.headers["Pragma"] = "no-cache"
-        response.headers["Expires"] = "0"
+    def file_response(self, full_path, stat_result, scope, *args, **kwargs):
+        response = super().file_response(full_path, stat_result, scope, *args, **kwargs)
+
+        # Allow caching for PWA-related files
+        file_path = str(full_path).replace('\\', '/')
+
+        # Check if this is a PWA file (icons, manifest, service worker)
+        is_pwa_file = (
+            '/icons/' in file_path or
+            'manifest.json' in file_path or
+            'service-worker.js' in file_path or
+            'favicon.ico' in file_path
+        )
+
+        if is_pwa_file:
+            # Allow PWA assets to be cached for 1 hour
+            response.headers["Cache-Control"] = "public, max-age=3600"
+            response.headers.pop("Pragma", None)
+            response.headers.pop("Expires", None)
+        else:
+            # No cache for other static files
+            response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+            response.headers["Pragma"] = "no-cache"
+            response.headers["Expires"] = "0"
+
         return response
 
 app.mount("/static", NoCacheStaticFiles(directory="static"), name="static")
@@ -179,6 +218,35 @@ async def serve_dashboard(request: Request):
             content=f"<html><body><h1>Error loading dashboard</h1><p>{str(e)}</p></body></html>",
             status_code=500
         )
+
+# PWA Routes
+@app.get("/offline", response_class=HTMLResponse)
+async def serve_offline(request: Request):
+    """Serve the offline fallback page"""
+    return templates.TemplateResponse("offline.html", {"request": request})
+
+@app.get("/service-worker.js")
+async def serve_service_worker():
+    """Serve the service worker JavaScript file"""
+    from fastapi.responses import FileResponse
+    return FileResponse(
+        path="static/service-worker.js",
+        media_type="application/javascript",
+        headers={
+            "Cache-Control": "public, max-age=3600",
+            "Service-Worker-Allowed": "/"
+        }
+    )
+
+@app.get("/manifest.json")
+async def serve_manifest():
+    """Serve the PWA manifest file"""
+    from fastapi.responses import FileResponse
+    return FileResponse(
+        path="static/manifest.json",
+        media_type="application/manifest+json",
+        headers={"Cache-Control": "public, max-age=3600"}
+    )
 
 # Route for home page - redirect to initial measure interface
 

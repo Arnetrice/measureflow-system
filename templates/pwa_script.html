@@ -1,0 +1,179 @@
+<script>
+    // PWA Service Worker Registration
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/service-worker.js')
+                .then(registration => {
+                    console.log('[PWA] Service Worker registered successfully:', registration.scope);
+
+                    // Check for updates periodically
+                    setInterval(() => {
+                        registration.update();
+                    }, 60000); // Check every minute
+
+                    // Listen for updates
+                    registration.addEventListener('updatefound', () => {
+                        const newWorker = registration.installing;
+
+                        newWorker.addEventListener('statechange', () => {
+                            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                // New service worker available, show update notification
+                                showUpdateNotification();
+                            }
+                        });
+                    });
+                })
+                .catch(error => {
+                    console.log('[PWA] Service Worker registration failed:', error);
+                });
+        });
+    }
+
+    // Show update notification when new version is available
+    function showUpdateNotification() {
+        const notification = document.createElement('div');
+        notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 10000;
+            font-family: 'Inter', sans-serif;
+            max-width: 350px;
+        `;
+        notification.innerHTML = `
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <i class="fas fa-sync-alt" style="font-size: 24px;"></i>
+                <div style="flex: 1;">
+                    <div style="font-weight: 600; margin-bottom: 4px;">Update Available</div>
+                    <div style="font-size: 14px; opacity: 0.9;">A new version is ready to install.</div>
+                </div>
+            </div>
+            <button onclick="updateApp()" style="
+                background: white;
+                color: #667eea;
+                border: none;
+                padding: 8px 16px;
+                border-radius: 6px;
+                font-weight: 600;
+                cursor: pointer;
+                margin-top: 12px;
+                width: 100%;
+            ">Reload to Update</button>
+        `;
+        document.body.appendChild(notification);
+    }
+
+    // Update the app
+    function updateApp() {
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistration().then(registration => {
+                if (registration && registration.waiting) {
+                    registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+                }
+                window.location.reload();
+            });
+        }
+    }
+
+    // Install prompt for PWA
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+        // Prevent the mini-infobar from appearing on mobile
+        e.preventDefault();
+        // Stash the event so it can be triggered later
+        deferredPrompt = e;
+
+        // Show install button/banner
+        showInstallPromotion();
+    });
+
+    function showInstallPromotion() {
+        // Create install banner
+        const banner = document.createElement('div');
+        banner.id = 'pwa-install-banner';
+        banner.style.cssText = `
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            max-width: 90%;
+            animation: slideUp 0.3s ease-out;
+        `;
+
+        banner.innerHTML = `
+            <style>
+                @keyframes slideUp {
+                    from { transform: translateX(-50%) translateY(100px); opacity: 0; }
+                    to { transform: translateX(-50%) translateY(0); opacity: 1; }
+                }
+            </style>
+            <img src="/static/icons/icon-72x72.png" alt="STH ERP" style="width: 48px; height: 48px; border-radius: 8px;">
+            <div style="flex: 1;">
+                <div style="font-weight: 600; color: #2c3e50; margin-bottom: 4px;">Install STH ERP</div>
+                <div style="font-size: 14px; color: #7f8c8d;">Install the app for quick access and offline support</div>
+            </div>
+            <button onclick="installPWA()" style="
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                border: none;
+                padding: 10px 20px;
+                border-radius: 8px;
+                font-weight: 600;
+                cursor: pointer;
+                white-space: nowrap;
+            ">Install</button>
+            <button onclick="dismissInstallBanner()" style="
+                background: transparent;
+                border: none;
+                color: #7f8c8d;
+                cursor: pointer;
+                font-size: 20px;
+                padding: 4px 8px;
+            ">×</button>
+        `;
+
+        document.body.appendChild(banner);
+    }
+
+    function installPWA() {
+        if (deferredPrompt) {
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then((choiceResult) => {
+                if (choiceResult.outcome === 'accepted') {
+                    console.log('[PWA] User accepted the install prompt');
+                } else {
+                    console.log('[PWA] User dismissed the install prompt');
+                }
+                deferredPrompt = null;
+                dismissInstallBanner();
+            });
+        }
+    }
+
+    function dismissInstallBanner() {
+        const banner = document.getElementById('pwa-install-banner');
+        if (banner) {
+            banner.style.animation = 'slideDown 0.3s ease-out';
+            setTimeout(() => banner.remove(), 300);
+        }
+    }
+
+    // Log when app is installed
+    window.addEventListener('appinstalled', () => {
+        console.log('[PWA] App was installed successfully');
+        dismissInstallBanner();
+    });
+</script>
