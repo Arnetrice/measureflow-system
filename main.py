@@ -1159,7 +1159,10 @@ async def download_pdf(filename: str):
         return FileResponse(
             path=pdf_path,
             filename=filename,
-            media_type='application/pdf'
+            media_type='application/pdf',
+            headers={
+                "Content-Disposition": f"attachment; filename={filename}"
+            }
         )
         
     except Exception as e:
