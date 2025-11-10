@@ -465,15 +465,13 @@
                 const data = await response.json();
 
                 if (data.success) {
-                    // For mobile/PWA: Just show success message, no auto-download
-                    // User can manually save from their device if needed
                     const downloadHtml = `
                         <div>
                             <p><strong>✅ PDF Generated Successfully!</strong></p>
                             <p>Filename: ${data.pdf_filename}</p>
-                            <p style="color: #6c757d; font-size: 14px; margin-top: 10px;">
-                                The PDF has been generated and saved on the server.
-                            </p>
+                            <button onclick="downloadPDFToDevice('${data.download_url}', '${data.pdf_filename}')" class="download-link" style="border: none; cursor: pointer;">
+                                📥 Download PDF
+                            </button>
                         </div>
                     `;
                     showResult(downloadHtml, 'success');
@@ -494,6 +492,39 @@
             resultDiv.className = `result ${type}`;
             resultDiv.innerHTML = message;
             resultDiv.style.display = 'block';
+        }
+
+        async function downloadPDFToDevice(url, filename) {
+            try {
+                // Fetch the PDF as a blob
+                const response = await fetch(url);
+                const blob = await response.blob();
+
+                // Create a blob URL
+                const blobUrl = window.URL.createObjectURL(blob);
+
+                // Create a temporary link element
+                const link = document.createElement('a');
+                link.href = blobUrl;
+                link.download = filename;
+                link.style.display = 'none';
+
+                // Append to body, click, and remove
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                // Clean up the blob URL
+                setTimeout(() => {
+                    window.URL.revokeObjectURL(blobUrl);
+                }, 100);
+
+                // Show success message
+                showResult('✅ PDF download started! Check your Downloads folder or Files app.', 'success');
+            } catch (error) {
+                console.error('Download error:', error);
+                showResult('⚠️ Download failed. Please try again.', 'error');
+            }
         }
     </script>
 
