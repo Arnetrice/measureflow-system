@@ -67,8 +67,8 @@ function isWindowFieldRequired(fieldName, lineItem) {
         case 'unit_type':
             return true; // Always required for windows
         case 'leg_height_initial':
-            // Only required if unit_type is 'Shape' (Architectural Window) or 'SH-Radius' (Radius Top Single Hung)
-            return lineItem.unit_type === 'Shape' || lineItem.unit_type === 'SH-Radius';
+            // Only required if unit_type is 'Shape' (Architectural Window), 'SH-Radius' (Radius Top Single Hung), or 'Combination'
+            return lineItem.unit_type === 'Shape' || lineItem.unit_type === 'SH-Radius' || lineItem.unit_type === 'Combination';
         case 'grid_type':
             return false; // Optional checkbox - not required
         case 'grid_vertical_qty':

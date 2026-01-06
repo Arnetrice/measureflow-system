@@ -1463,6 +1463,7 @@ class MeasureSheetPDF:
             'glass_make_up': 'Glass Make-Up',
             'glass_color': 'Glass Color',
             'privacy_glass': 'Privacy Glass',
+            'tempered_glass': 'Tempered Glass',
             'decorative_glass': 'Decorative Glass',
             'fin_flange': 'Fin/Flange',
             'hardware_finish': 'Hardware Finish',
@@ -1696,6 +1697,8 @@ class MeasureSheetPDF:
                 {'name': height_field, 'header': 'H', 'format': 'decimal', 'width': 0.52},
                 {'name': leg_height_field, 'header': 'Leg H', 'format': 'decimal', 'width': 0.52},
                 # {'name': 'glass_rating', 'header': 'Glass Rating'},  # Hidden from UI - kept for logic
+                {'name': 'privacy_glass', 'header': 'Priv', 'width': 0.5},
+                {'name': 'tempered_glass', 'header': 'TMP', 'width': 0.5},
                 {'name': 'grid_type', 'header': 'Grid', 'width': 0.65},
                 {'name': 'grid_vertical_qty', 'header': 'Grid V', 'width': 0.6},
                 {'name': 'grid_horizontal_qty', 'header': 'Grid H', 'width': 0.6},
@@ -1718,6 +1721,7 @@ class MeasureSheetPDF:
                 {'name': 'size_code', 'header': 'Size', 'width': 0.5},
                 {'name': 'cutdown_height', 'header': 'Cut H', 'format': 'decimal', 'width': 0.5},
                 {'name': 'privacy_glass', 'header': 'Priv', 'width': 0.5},
+                {'name': 'tempered_glass', 'header': 'TMP', 'width': 0.5},
                 {'name': 'grid_type', 'header': 'Grid', 'width': 0.55},
                 {'name': 'grid_vertical_qty', 'header': 'Grid V', 'width': 0.5},
                 {'name': 'grid_horizontal_qty', 'header': 'Grid H', 'width': 0.5},
@@ -1740,6 +1744,8 @@ class MeasureSheetPDF:
                 {'name': 'grid_type', 'header': 'Grid', 'width': 0.55},
                 {'name': 'grid_vertical_qty', 'header': 'Grid V', 'width': 0.45},
                 {'name': 'grid_horizontal_qty', 'header': 'Grid H', 'width': 0.45},
+                {'name': 'privacy_glass', 'header': 'Priv', 'width': 0.5},
+                {'name': 'tempered_glass', 'header': 'TMP', 'width': 0.5},
                 {'name': 'hardware_finish', 'header': 'Hardware', 'width': 0.65},
                 {'name': 'door_finish', 'header': 'Door Fin', 'width': 0.65},
                 {'name': 'bore_prep', 'header': 'Bore Prep', 'width': 0.65},
@@ -1764,6 +1770,7 @@ class MeasureSheetPDF:
                 # {'name': 'glass_rating', 'header': 'Glass Rating'},  # Hidden from UI
                 # {'name': 'glass_color', 'header': 'Glass Color'},  # Hidden from UI
                 {'name': 'privacy_glass', 'header': 'Priv', 'width': 0.55},
+                {'name': 'tempered_glass', 'header': 'TMP', 'width': 0.5},
                 {'name': 'grid_type', 'header': 'Grid', 'width': 0.55},
                 {'name': 'grid_vertical_qty', 'header': 'Grid V', 'width': 0.45},
                 {'name': 'grid_horizontal_qty', 'header': 'Grid H', 'width': 0.45},

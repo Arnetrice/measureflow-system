@@ -50,6 +50,9 @@ function initializeYesNoToggles() {
             } else if (target === 'windowPrivacyGlass') {
                 const dropdown = document.getElementById('windowPrivacyGlassDropdown');
                 dropdown.style.display = value === 'yes' ? 'block' : 'none';
+            } else if (target === 'windowTemperedGlass') {
+                const dropdown = document.getElementById('windowTemperedGlassDropdown');
+                dropdown.style.display = value === 'yes' ? 'block' : 'none';
             } else if (target === 'doorGlass') {
                 const dropdown = document.getElementById('doorGlassDropdown');
                 dropdown.style.display = value === 'yes' ? 'block' : 'none';
@@ -71,6 +74,9 @@ function initializeYesNoToggles() {
                 dropdown.style.display = value === 'yes' ? 'block' : 'none';
             } else if (target === 'doorPrivacyGlass') {
                 const dropdown = document.getElementById('doorPrivacyGlassDropdown');
+                dropdown.style.display = value === 'yes' ? 'block' : 'none';
+            } else if (target === 'doorTemperedGlass') {
+                const dropdown = document.getElementById('doorTemperedGlassDropdown');
                 dropdown.style.display = value === 'yes' ? 'block' : 'none';
             } else if (target === 'doorFrameColor') {
                 const dropdown = document.getElementById('doorFrameColorDropdown');
@@ -103,6 +109,9 @@ function initializeYesNoToggles() {
             } else if (target === 'swingDoorPrivacyGlass') {
                 const dropdown = document.getElementById('swingDoorPrivacyGlassDropdown');
                 dropdown.style.display = value === 'yes' ? 'block' : 'none';
+            } else if (target === 'swingDoorTemperedGlass') {
+                const dropdown = document.getElementById('swingDoorTemperedGlassDropdown');
+                dropdown.style.display = value === 'yes' ? 'block' : 'none';
             } else if (target === 'swingDoorFrameColor') {
                 const dropdown = document.getElementById('swingDoorFrameColorDropdown');
                 dropdown.style.display = value === 'yes' ? 'block' : 'none';
@@ -123,6 +132,9 @@ function initializeYesNoToggles() {
                 dropdown.style.display = value === 'yes' ? 'block' : 'none';
             } else if (target === 'specialtyDoorPrivacyGlass') {
                 const dropdown = document.getElementById('specialtyDoorPrivacyGlassDropdown');
+                dropdown.style.display = value === 'yes' ? 'block' : 'none';
+            } else if (target === 'specialtyDoorTemperedGlass') {
+                const dropdown = document.getElementById('specialtyDoorTemperedGlassDropdown');
                 dropdown.style.display = value === 'yes' ? 'block' : 'none';
             } else if (target === 'specialtyDoorMaterial') {
                 const dropdown = document.getElementById('specialtyDoorMaterialDropdown');

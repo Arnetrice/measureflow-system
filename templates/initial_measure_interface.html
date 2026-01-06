@@ -916,7 +916,6 @@
                                             <option value="" disabled selected>Select Material Type</option>
                                             <option value="Vinyl">Vinyl</option>
                                             <option value="Aluminum">Aluminum</option>
-                                            <option value="Composite">Composite</option>
                                         </select>
                                     </div>
                                 </div>
@@ -1001,6 +1000,27 @@
                                             <option value="Obscure">Obscure</option>
                                             <option value="Interlayer">Interlayer</option>
                                             <option value="Both">Both</option>
+                                            <option value="None">None</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="toggle-dropdown-group">
+                                <div class="question-section">
+                                    <label for="sameWindowTemperedGlass">Will all windows have the same tempered glass?</label>
+                                </div>
+                                <div class="action-section">
+                                    <div class="yes-no-toggle">
+                                        <button type="button" class="toggle-btn" data-target="windowTemperedGlass" data-value="yes">Yes</button>
+                                        <button type="button" class="toggle-btn active" data-target="windowTemperedGlass" data-value="no">No</button>
+                                    </div>
+                                    <div class="dropdown-group" id="windowTemperedGlassDropdown" style="display: none;">
+                                        <select id="defaultWindowTemperedGlass" name="defaultWindowTemperedGlass">
+                                            <option value="" disabled selected>Tempered Glass</option>
+                                            <option value="Tempered">Tempered</option>
+                                            <option value="Tempered Sash">Tempered Sash</option>
+                                            <option value="Tempered Fixed">Tempered Fixed</option>
                                             <option value="None">None</option>
                                         </select>
                                     </div>
@@ -1197,6 +1217,27 @@
                                 </div>
                             </div>
 
+                            <div class="toggle-dropdown-group">
+                                <div class="question-section">
+                                    <label for="sameDoorTemperedGlass">Will all doors have the same tempered glass?</label>
+                                </div>
+                                <div class="action-section">
+                                    <div class="yes-no-toggle">
+                                        <button type="button" class="toggle-btn" data-target="doorTemperedGlass" data-value="yes">Yes</button>
+                                        <button type="button" class="toggle-btn active" data-target="doorTemperedGlass" data-value="no">No</button>
+                                    </div>
+                                    <div class="dropdown-group" id="doorTemperedGlassDropdown" style="display: none;">
+                                        <select id="defaultDoorTemperedGlass" name="defaultDoorTemperedGlass">
+                                            <option value="" disabled selected>Tempered Glass</option>
+                                            <option value="Tempered">Tempered</option>
+                                            <option value="Tempered Sash">Tempered Sash</option>
+                                            <option value="Tempered Fixed">Tempered Fixed</option>
+                                            <option value="None">None</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
 
                             <div class="toggle-dropdown-group">
                                 <div class="question-section">
@@ -1381,6 +1422,27 @@
                                                 <option value="Obscure">Obscure</option>
                                                 <option value="Interlayer">Interlayer</option>
                                                 <option value="Both">Both</option>
+                                                <option value="None">None</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="toggle-dropdown-group">
+                                    <div class="question-section">
+                                        <label for="sameSwingDoorTemperedGlass">Will all doors have the same tempered glass?</label>
+                                    </div>
+                                    <div class="action-section">
+                                        <div class="yes-no-toggle">
+                                            <button type="button" class="toggle-btn" data-target="swingDoorTemperedGlass" data-value="yes">Yes</button>
+                                            <button type="button" class="toggle-btn active" data-target="swingDoorTemperedGlass" data-value="no">No</button>
+                                        </div>
+                                        <div class="dropdown-group" id="swingDoorTemperedGlassDropdown" style="display: none;">
+                                            <select id="defaultSwingDoorTemperedGlass" name="defaultSwingDoorTemperedGlass">
+                                                <option value="" disabled selected>Tempered Glass</option>
+                                                <option value="Tempered">Tempered</option>
+                                                <option value="Tempered Sash">Tempered Sash</option>
+                                                <option value="Tempered Fixed">Tempered Fixed</option>
                                                 <option value="None">None</option>
                                             </select>
                                         </div>
@@ -1595,6 +1657,27 @@
                                                 <option value="Obscure">Obscure</option>
                                                 <option value="Interlayer">Interlayer</option>
                                                 <option value="Both">Both</option>
+                                                <option value="None">None</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="toggle-dropdown-group">
+                                    <div class="question-section">
+                                        <label for="sameSpecialtyDoorTemperedGlass">Will all doors have the same tempered glass?</label>
+                                    </div>
+                                    <div class="action-section">
+                                        <div class="yes-no-toggle">
+                                            <button type="button" class="toggle-btn" data-target="specialtyDoorTemperedGlass" data-value="yes">Yes</button>
+                                            <button type="button" class="toggle-btn active" data-target="specialtyDoorTemperedGlass" data-value="no">No</button>
+                                        </div>
+                                        <div class="dropdown-group" id="specialtyDoorTemperedGlassDropdown" style="display: none;">
+                                            <select id="defaultSpecialtyDoorTemperedGlass" name="defaultSpecialtyDoorTemperedGlass">
+                                                <option value="" disabled selected>Tempered Glass</option>
+                                                <option value="Tempered">Tempered</option>
+                                                <option value="Tempered Sash">Tempered Sash</option>
+                                                <option value="Tempered Fixed">Tempered Fixed</option>
                                                 <option value="None">None</option>
                                             </select>
                                         </div>
@@ -2231,29 +2314,37 @@
             const supportingToggles = {
                 'window_same_material': 'windowType',
                 'window_same_glass_rating': 'windowGlass',
+                'window_same_privacy_glass': 'windowPrivacyGlass',
+                'window_same_tempered_glass': 'windowTemperedGlass',
                 'window_same_frame_color': 'windowColor',
                 'window_same_install_method': 'windowInstallation',
                 'sgd_same_material': 'doorType',
                 'sgd_same_glass_rating': 'doorGlass',
+                'sgd_same_glass_makeup': 'doorGlassMakeUp',
+                'sgd_same_glass_color': 'doorGlassColor',
+                'sgd_same_privacy_glass': 'doorPrivacyGlass',
+                'sgd_same_tempered_glass': 'doorTemperedGlass',
                 'sgd_same_hardware_finish': 'doorHardware',
                 'sgd_same_frame_color': 'doorFrameColor',
-                // Swing Door defaults (all 9 fields)
+                // Swing Door defaults (all 10 fields)
                 'swing_door_same_material': 'swingDoorMaterial',
                 'swing_door_same_frame_color': 'swingDoorFrameColor',
                 'swing_door_same_glass_rating': 'swingDoorGlassRating',
                 'swing_door_same_glass_makeup': 'swingDoorGlassMakeUp',
                 'swing_door_same_glass_color': 'swingDoorGlassColor',
                 'swing_door_same_privacy_glass': 'swingDoorPrivacyGlass',
+                'swing_door_same_tempered_glass': 'swingDoorTemperedGlass',
                 'swing_door_same_hardware_finish': 'swingDoorHardware',
                 'swing_door_same_bore_prep': 'swingDoorBorePrep',
                 'swing_door_same_prefinish': 'swingDoorPrefinished',
-                // Specialty Door defaults (all 9 fields)
+                // Specialty Door defaults (all 10 fields)
                 'spec_door_same_material': 'specialtyDoorMaterial',
                 'spec_door_same_frame_color': 'specialtyDoorFrameColor',
                 'spec_door_same_glass_rating': 'specialtyDoorGlassRating',
                 'spec_door_same_glass_makeup': 'specialtyDoorGlassMakeUp',
                 'spec_door_same_glass_color': 'specialtyDoorGlassColor',
                 'spec_door_same_privacy_glass': 'specialtyDoorPrivacyGlass',
+                'spec_door_same_tempered_glass': 'specialtyDoorTemperedGlass',
                 'spec_door_same_hardware_finish': 'specialtyDoorHardware',
                 'spec_door_same_bore_prep': 'specialtyDoorBorePrep',
                 'spec_door_same_prefinish': 'specialtyDoorPrefinished'
@@ -2300,29 +2391,37 @@
             const dropdownMappings = {
                 'default_window_same_material': 'defaultWindowType',
                 'default_window_same_glass_rating': 'defaultWindowGlass',
+                'default_window_same_privacy_glass': 'defaultWindowPrivacyGlass',
+                'default_window_same_tempered_glass': 'defaultWindowTemperedGlass',
                 'default_window_same_frame_color': 'defaultWindowColor',
                 'default_window_same_install_method': 'defaultWindowInstallation',
                 'default_sgd_same_material': 'defaultDoorType',
                 'default_sgd_same_glass_rating': 'defaultDoorGlass',
+                'default_sgd_same_glass_makeup': 'defaultDoorGlassMakeUp',
+                'default_sgd_same_glass_color': 'defaultDoorGlassColor',
+                'default_sgd_same_privacy_glass': 'defaultDoorPrivacyGlass',
+                'default_sgd_same_tempered_glass': 'defaultDoorTemperedGlass',
                 'default_sgd_same_hardware_finish': 'defaultDoorHardware',
                 'default_sgd_same_frame_color': 'defaultDoorFrameColor',
-                // Swing Door defaults (all 9 fields)
+                // Swing Door defaults (all 10 fields)
                 'default_swing_door_same_material': 'defaultSwingDoorMaterial',
                 'default_swing_door_same_frame_color': 'defaultSwingDoorFrameColor',
                 'default_swing_door_same_glass_rating': 'defaultSwingDoorGlassRating',
                 'default_swing_door_same_glass_makeup': 'defaultSwingDoorGlassMakeUp',
                 'default_swing_door_same_glass_color': 'defaultSwingDoorGlassColor',
                 'default_swing_door_same_privacy_glass': 'defaultSwingDoorPrivacyGlass',
+                'default_swing_door_same_tempered_glass': 'defaultSwingDoorTemperedGlass',
                 'default_swing_door_same_hardware_finish': 'defaultSwingDoorHardware',
                 'default_swing_door_same_bore_prep': 'defaultSwingDoorBorePrep',
                 'default_swing_door_same_prefinish': 'defaultSwingDoorPrefinished',
-                // Specialty Door defaults (all 9 fields)
+                // Specialty Door defaults (all 10 fields)
                 'default_spec_door_same_material': 'defaultSpecialtyDoorMaterial',
                 'default_spec_door_same_frame_color': 'defaultSpecialtyDoorFrameColor',
                 'default_spec_door_same_glass_rating': 'defaultSpecialtyDoorGlassRating',
                 'default_spec_door_same_glass_makeup': 'defaultSpecialtyDoorGlassMakeUp',
                 'default_spec_door_same_glass_color': 'defaultSpecialtyDoorGlassColor',
                 'default_spec_door_same_privacy_glass': 'defaultSpecialtyDoorPrivacyGlass',
+                'default_spec_door_same_tempered_glass': 'defaultSpecialtyDoorTemperedGlass',
                 'default_spec_door_same_hardware_finish': 'defaultSpecialtyDoorHardware',
                 'default_spec_door_same_bore_prep': 'defaultSpecialtyDoorBorePrep',
                 'default_spec_door_same_prefinish': 'defaultSpecialtyDoorPrefinished'
@@ -2548,13 +2647,11 @@
                 btn.style.pointerEvents = 'auto';
             });
             
-            // Enable product group buttons
-            const productButtons = document.querySelectorAll('.product-group-btn');
-            productButtons.forEach(btn => {
-                btn.disabled = false;
-                btn.style.opacity = '1';
-            });
-            
+            // Update product buttons based on toggle states (not unconditionally enable)
+            if (typeof updateProductButtons === 'function') {
+                updateProductButtons();
+            }
+
             // Enable line item buttons
             const lineItemButtons = document.querySelectorAll('.line-item-btn');
             lineItemButtons.forEach(btn => {
@@ -2772,13 +2869,11 @@
                 projectNumberField.disabled = false;
             }
             
-            // Re-enable product buttons
-            const productButtons = document.querySelectorAll('.product-btn');
-            productButtons.forEach(btn => {
-                btn.disabled = false;
-                btn.style.opacity = '1';
-            });
-            
+            // Update product buttons based on toggle states (not unconditionally enable)
+            if (typeof updateProductButtons === 'function') {
+                updateProductButtons();
+            }
+
             // Apply conditional section visibility
             if (typeof applyConditionalSectionVisibility === 'function') {
                 applyConditionalSectionVisibility();
@@ -3178,13 +3273,11 @@
                 accordionContainer.innerHTML = '';
             }
             
-            // Reset product group visibility to enabled
-            const productButtons = document.querySelectorAll('.product-group-btn');
-            productButtons.forEach(btn => {
-                btn.disabled = false;
-                btn.style.opacity = '1';
-            });
-            
+            // Update product buttons based on toggle states (not unconditionally enable)
+            if (typeof updateProductButtons === 'function') {
+                updateProductButtons();
+            }
+
             // Reset default section responses to "No"
             const defaultToggles = document.querySelectorAll('[data-target="containsWindows"], [data-target="containsSlidingDoors"], [data-target="containsSwingDoors"], [data-target="containsSpecialtyDoors"]');
             defaultToggles.forEach(toggle => {
@@ -3490,24 +3583,36 @@
                 // Window defaults
                 window_same_material: getToggleValue('windowType'),
                 window_same_glass_rating: getToggleValue('windowGlass'),
+                window_same_privacy_glass: getToggleValue('windowPrivacyGlass'),
+                window_same_tempered_glass: getToggleValue('windowTemperedGlass'),
                 window_same_frame_color: getToggleValue('windowColor'),
                 window_same_install_method: getToggleValue('windowInstallation'),
                 default_window_same_material: document.getElementById('defaultWindowType')?.value || '',
                 default_window_same_glass_rating: document.getElementById('defaultWindowGlass')?.value || '',
+                default_window_same_privacy_glass: document.getElementById('defaultWindowPrivacyGlass')?.value || '',
+                default_window_same_tempered_glass: document.getElementById('defaultWindowTemperedGlass')?.value || '',
                 default_window_same_frame_color: document.getElementById('defaultWindowColor')?.value || '',
                 default_window_same_install_method: document.getElementById('defaultWindowInstallation')?.value || '',
-                
+
                 // Sliding door defaults
                 sgd_same_material: getToggleValue('doorType'),
                 sgd_same_glass_rating: getToggleValue('doorGlass'),
+                sgd_same_glass_makeup: getToggleValue('doorGlassMakeUp'),
+                sgd_same_glass_color: getToggleValue('doorGlassColor'),
+                sgd_same_privacy_glass: getToggleValue('doorPrivacyGlass'),
+                sgd_same_tempered_glass: getToggleValue('doorTemperedGlass'),
                 sgd_same_hardware_finish: getToggleValue('doorHardware'),
                 sgd_same_frame_color: getToggleValue('doorFrameColor'),
                 default_sgd_same_material: document.getElementById('defaultDoorType')?.value || '',
                 default_sgd_same_glass_rating: document.getElementById('defaultDoorGlass')?.value || '',
+                default_sgd_same_glass_makeup: document.getElementById('defaultDoorGlassMakeUp')?.value || '',
+                default_sgd_same_glass_color: document.getElementById('defaultDoorGlassColor')?.value || '',
+                default_sgd_same_privacy_glass: document.getElementById('defaultDoorPrivacyGlass')?.value || '',
+                default_sgd_same_tempered_glass: document.getElementById('defaultDoorTemperedGlass')?.value || '',
                 default_sgd_same_hardware_finish: document.getElementById('defaultDoorHardware')?.value || '',
                 default_sgd_same_frame_color: document.getElementById('defaultDoorFrameColor')?.value || '',
-                
-                // Swing door defaults (all 9 fields)
+
+                // Swing door defaults (all 10 fields)
                 swing_door_same_material: getToggleValue('swingDoorMaterial'),
                 default_swing_door_same_material: document.getElementById('defaultSwingDoorMaterial')?.value || '',
                 swing_door_same_frame_color: getToggleValue('swingDoorFrameColor'),
@@ -3520,14 +3625,16 @@
                 default_swing_door_same_glass_color: document.getElementById('defaultSwingDoorGlassColor')?.value || '',
                 swing_door_same_privacy_glass: getToggleValue('swingDoorPrivacyGlass'),
                 default_swing_door_same_privacy_glass: document.getElementById('defaultSwingDoorPrivacyGlass')?.value || '',
+                swing_door_same_tempered_glass: getToggleValue('swingDoorTemperedGlass'),
+                default_swing_door_same_tempered_glass: document.getElementById('defaultSwingDoorTemperedGlass')?.value || '',
                 swing_door_same_hardware_finish: getToggleValue('swingDoorHardware'),
                 default_swing_door_same_hardware_finish: document.getElementById('defaultSwingDoorHardware')?.value || '',
                 swing_door_same_bore_prep: getToggleValue('swingDoorBorePrep'),
                 default_swing_door_same_bore_prep: document.getElementById('defaultSwingDoorBorePrep')?.value || '',
                 swing_door_same_prefinish: getToggleValue('swingDoorPrefinished'),
                 default_swing_door_same_prefinish: document.getElementById('defaultSwingDoorPrefinished')?.value || '',
-                
-                // Specialty door defaults (all 9 fields)
+
+                // Specialty door defaults (all 10 fields)
                 spec_door_same_material: getToggleValue('specialtyDoorMaterial'),
                 default_spec_door_same_material: document.getElementById('defaultSpecialtyDoorMaterial')?.value || '',
                 spec_door_same_frame_color: getToggleValue('specialtyDoorFrameColor'),
@@ -3540,6 +3647,8 @@
                 default_spec_door_same_glass_color: document.getElementById('defaultSpecialtyDoorGlassColor')?.value || '',
                 spec_door_same_privacy_glass: getToggleValue('specialtyDoorPrivacyGlass'),
                 default_spec_door_same_privacy_glass: document.getElementById('defaultSpecialtyDoorPrivacyGlass')?.value || '',
+                spec_door_same_tempered_glass: getToggleValue('specialtyDoorTemperedGlass'),
+                default_spec_door_same_tempered_glass: document.getElementById('defaultSpecialtyDoorTemperedGlass')?.value || '',
                 spec_door_same_hardware_finish: getToggleValue('specialtyDoorHardware'),
                 default_spec_door_same_hardware_finish: document.getElementById('defaultSpecialtyDoorHardware')?.value || '',
                 spec_door_same_bore_prep: getToggleValue('specialtyDoorBorePrep'),
@@ -3814,13 +3923,11 @@
                 searchInput.style.cursor = 'text';
             }
             
-            // Enable product group buttons
-            const productButtons = document.querySelectorAll('.product-group-btn');
-            productButtons.forEach(btn => {
-                btn.disabled = false;
-                btn.style.opacity = '1';
-            });
-            
+            // Update product buttons based on toggle states (not unconditionally enable)
+            if (typeof updateProductButtons === 'function') {
+                updateProductButtons();
+            }
+
             // Enable line item buttons
             const lineItemButtons = document.querySelectorAll('.line-item-btn');
             lineItemButtons.forEach(btn => {
@@ -3864,13 +3971,11 @@
                 searchInput.style.cursor = 'text';
             }
             
-            // Enable product group buttons
-            const productButtons = document.querySelectorAll('.product-group-btn');
-            productButtons.forEach(btn => {
-                btn.disabled = false;
-                btn.style.opacity = '1';
-            });
-            
+            // Update product buttons based on toggle states (not unconditionally enable)
+            if (typeof updateProductButtons === 'function') {
+                updateProductButtons();
+            }
+
             // Enable line item buttons
             const lineItemButtons = document.querySelectorAll('.line-item-btn');
             lineItemButtons.forEach(btn => {

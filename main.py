@@ -511,7 +511,16 @@ async def submit_final_measurements(measure_id: str, data: dict):
         measure_sheet = db.get_measure_sheet_by_id(measure_id)
         if not measure_sheet:
             return {"success": False, "error": "Measure sheet not found"}
-        
+
+        # Validate that initial measure is finalized before allowing final submission
+        initial_status = measure_sheet.get('measure_status', 'Draft')
+        if initial_status != 'Finalized':
+            return {
+                "success": False,
+                "error": "Initial measure not finalized",
+                "message": f"Cannot submit final measurements. Initial measure must be finalized first. Current status: {initial_status}"
+            }
+
         # Update all lines with final measurements
         submitted_by = data.get("submitted_by", "Installer")
         measurements = data.get("measurements", [])
@@ -917,11 +926,11 @@ async def save_final_measurements(measure_id: str, payload: dict):
             }
         
         # Check if initial measure sheet is finalized
-        if measure_sheet.get('status') != 'Finalized':
+        if measure_sheet.get('measure_status') != 'Finalized':
             return {
                 "success": False,
                 "error": "Initial measure sheet must be finalized first",
-                "message": f"Initial measure sheet {measure_id} must be finalized before final measurements can be entered. Current status: {measure_sheet.get('status', 'Unknown')}"
+                "message": f"Initial measure sheet {measure_id} must be finalized before final measurements can be entered. Current status: {measure_sheet.get('measure_status', 'Unknown')}"
             }
         
         # Check if final measure sheet is already completed (prevent duplicate submissions)
@@ -1037,6 +1046,9 @@ async def generate_pdf(measure_id: str, pdf_type: str = "final"):
         measure_id: The measure sheet ID (accepts P-11111, M-11111, or 11111)
         pdf_type: 'final' or 'initial' - which type of PDF to generate
     """
+    print("=" * 80)
+    print(f"GENERATE_PDF FUNCTION CALLED - measure_id: {measure_id}, pdf_type: {pdf_type}")
+    print("=" * 80)
     try:
         # Normalize M-XXXXX to P-XXXXX for database lookup
         measure_id = normalize_measure_id(measure_id)
@@ -1056,15 +1068,28 @@ async def generate_pdf(measure_id: str, pdf_type: str = "final"):
         
         # Extract the actual measure sheet data from the result (same as Initial PDF)
         measure_sheet = measure_sheet_result.get('data', [{}])[0] if measure_sheet_result.get('data') else {}
-        
+
+        # Validate status for final PDF generation
+        if pdf_type == "final":
+            initial_status = measure_sheet.get('measure_status', 'Draft')
+            print(f"DEBUG: PDF Generation - measure_id: {measure_id}, pdf_type: {pdf_type}, initial_status: {initial_status}")
+            print(f"DEBUG: Full measure_sheet data keys: {list(measure_sheet.keys())}")
+            if initial_status != 'Finalized':
+                print(f"WARNING: Blocking final PDF generation - Status is '{initial_status}', not 'Finalized'")
+                return {
+                    "success": False,
+                    "error": "Initial measure not finalized",
+                    "message": f"Cannot generate final PDF. Initial measure must be finalized first. Current status: {initial_status}"
+                }
+
         # Generate PDF filename
         timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
         pdf_filename = f"{pdf_type}_measure_sheet_{measure_id}_{timestamp}.pdf"
         pdf_path = f"temp/{pdf_filename}"
-        
+
         # Ensure temp directory exists
         os.makedirs("temp", exist_ok=True)
-        
+
         if pdf_type == "initial":
             # Generate Initial Measure Sheet PDF in temp directory
             pdf_path = pdf_service.generate_initial_measure_sheet_pdf(measure_id, "temp")

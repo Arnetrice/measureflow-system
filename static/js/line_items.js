@@ -6,19 +6,19 @@
 // Configuration for field visibility by product type
 const FIELD_VISIBILITY = {
     'Windows': {
-                visible: ['room', 'floor', 'quantity', 'width_initial', 'height_initial',  'leg_height_initial', 'unit_type', 'material_type', 'frame_color', 'glass_make_up', 'glass_rating', 'glass_color', 'privacy_glass', 'grid_type', 'grid_vertical_qty', 'grid_horizontal_qty', 'wocd', 'mulled', 'fin_flange', 'ext_trim',  'stucco',  'notes'],
+                visible: ['room', 'floor', 'quantity', 'width_initial', 'height_initial',  'leg_height_initial', 'unit_type', 'material_type', 'frame_color', 'glass_make_up', 'glass_rating', 'glass_color', 'privacy_glass', 'tempered_glass', 'grid_type', 'grid_vertical_qty', 'grid_horizontal_qty', 'wocd', 'mulled', 'fin_flange', 'ext_trim',  'stucco',  'notes'],
         hidden: ['rough_width', 'rough_height', 'manufacturer', 'int_trim', 'drywall', 'lift_scaffold', 'pool_screen', 'roof_access']
     },
     'Sliding Glass Door': {
-        visible: ['room', 'floor', 'quantity', 'size_code', 'width_initial', 'height_initial',  'cutdown_required', 'cutdown_height', 'material_type', 'frame_color', 'track_depth', 'glass_make_up', 'glass_rating', 'glass_color', 'privacy_glass', 'grid_type', 'grid_vertical_qty', 'grid_horizontal_qty',  'unit_type', 'fin_flange', 'int_trim', 'ext_trim', 'stucco', 'notes'],
+        visible: ['room', 'floor', 'quantity', 'size_code', 'width_initial', 'height_initial',  'cutdown_required', 'cutdown_height', 'material_type', 'frame_color', 'track_depth', 'glass_make_up', 'glass_rating', 'glass_color', 'privacy_glass', 'tempered_glass', 'grid_type', 'grid_vertical_qty', 'grid_horizontal_qty',  'unit_type', 'fin_flange', 'int_trim', 'ext_trim', 'stucco', 'notes'],
         hidden: ['mulled', 'rough_width', 'rough_height', 'manufacturer', 'lift_scaffold', 'pool_screen', 'roof_access', 'hardware_finish', 'door_finish', 'drywall', 'frame_depth', 'wocd']
     },
     'Swing Door': {
-        visible: ['room', 'floor', 'quantity', 'width_initial', 'height_initial', 'material_type', 'frame_color', 'frame_depth', 'glass_make_up', 'glass_rating', 'glass_color', 'decorative_glass', 'grid_type', 'grid_vertical_qty', 'grid_horizontal_qty', 'hardware_finish', 'door_finish', 'bore_prep', 'swing_handing', 'unit_type', 'int_trim', 'int_casing_pattern', 'ext_trim', 'stucco', 'notes'],
-        hidden: ['mulled', 'pool_screen', 'roof_access', 'wocd', 'manufacturer', 'fin_flange', 'lift_scaffold', 'ext_casing_pattern', 'rough_width', 'rough_height', 'cutdown_required', 'cutdown_height', 'privacy_glass', 'drywall', 'track_depth']
+        visible: ['room', 'floor', 'quantity', 'width_initial', 'height_initial', 'material_type', 'frame_color', 'frame_depth', 'glass_make_up', 'glass_rating', 'glass_color', 'decorative_glass', 'privacy_glass', 'tempered_glass', 'grid_type', 'grid_vertical_qty', 'grid_horizontal_qty', 'hardware_finish', 'door_finish', 'bore_prep', 'swing_handing', 'unit_type', 'int_trim', 'int_casing_pattern', 'ext_trim', 'stucco', 'notes'],
+        hidden: ['mulled', 'pool_screen', 'roof_access', 'wocd', 'manufacturer', 'fin_flange', 'lift_scaffold', 'ext_casing_pattern', 'rough_width', 'rough_height', 'cutdown_required', 'cutdown_height', 'drywall', 'track_depth']
     },
     'Specialty Door': {
-        visible: ['room', 'floor', 'quantity', 'width_initial', 'height_initial', 'material_type', 'frame_color', 'frame_depth', 'glass_make_up', 'glass_rating', 'glass_color', 'privacy_glass', 'grid_type', 'grid_vertical_qty', 'grid_horizontal_qty', 'hardware_finish', 'door_finish', 'unit_type', 'int_trim', 'int_casing_pattern', 'ext_trim', 'stucco',  'notes'],
+        visible: ['room', 'floor', 'quantity', 'width_initial', 'height_initial', 'material_type', 'frame_color', 'frame_depth', 'glass_make_up', 'glass_rating', 'glass_color', 'privacy_glass', 'tempered_glass', 'grid_type', 'grid_vertical_qty', 'grid_horizontal_qty', 'hardware_finish', 'door_finish', 'unit_type', 'int_trim', 'int_casing_pattern', 'ext_trim', 'stucco',  'notes'],
         hidden: ['mulled', 'pool_screen', 'roof_access', 'lift_scaffold', 'manufacturer', 'bore_prep', 'wocd', 'cutdown_required', 'cutdown_height', 'rough_width', 'rough_height', 'fin_flange', 'ext_casing_pattern', 'drywall', 'track_depth']
     }
 };
@@ -539,7 +539,7 @@ async function updateLineItem(id, field, value) {
             if (accordionDiv) {
                 const legHeightInput = accordionDiv.querySelector('input[onchange*="leg_height_initial"]');
                 if (legHeightInput) {
-                    if (value === 'Shape' || value === 'SH-Radius') {
+                    if (value === 'Shape' || value === 'SH-Radius' || value === 'Combination') {
                         legHeightInput.disabled = false;
                     } else {
                         legHeightInput.disabled = true;
@@ -572,27 +572,17 @@ async function updateLineItem(id, field, value) {
             }
         }
         
-        // Handle quantity changes to enable/disable mulled field
+        // Handle quantity changes - mulled checkbox is now always enabled
+        // (Users want to be able to mark "Mulled" even with quantity 1 to note it goes with another line item)
         if (field === 'quantity') {
             const accordionDiv = document.getElementById(panel.id);
             if (accordionDiv) {
-                // Mulled is a checkbox, not a select
+                // Mulled checkbox is always enabled regardless of quantity
                 const mulledCheckbox = accordionDiv.querySelector(`#mulled-${id}`);
                 if (mulledCheckbox) {
-                    if (parseInt(value) > 1) {
-                        mulledCheckbox.disabled = false;
-                        mulledCheckbox.style.opacity = '1';
-                        mulledCheckbox.style.cursor = 'pointer';
-                    } else {
-                        mulledCheckbox.disabled = true;
-                        mulledCheckbox.checked = false;
-                        mulledCheckbox.style.opacity = '0.5';
-                        mulledCheckbox.style.cursor = 'not-allowed';
-                        item.mulled = '0';
-
-                        // Remove Notes highlight if it was there due to Mulled
-                        updateNotesFieldForMulled(id, false);
-                    }
+                    mulledCheckbox.disabled = false;
+                    mulledCheckbox.style.opacity = '1';
+                    mulledCheckbox.style.cursor = 'pointer';
                 }
             }
         }
@@ -743,15 +733,13 @@ function renderAccordionPanels() {
         `;
         container.appendChild(accordionDiv);
 
-        // Initialize Mulled checkbox state based on quantity
-        const quantity = parseInt(lineItem.quantity) || 0;
+        // Mulled checkbox is now always enabled regardless of quantity
+        // (Users can mark "Mulled" with quantity 1 to note it goes with another line item)
         const mulledCheckbox = accordionDiv.querySelector(`#mulled-${lineItem.id}`);
         if (mulledCheckbox) {
-            if (quantity <= 1) {
-                mulledCheckbox.disabled = true;
-                mulledCheckbox.style.opacity = '0.5';
-                mulledCheckbox.style.cursor = 'not-allowed';
-            }
+            mulledCheckbox.disabled = false;
+            mulledCheckbox.style.opacity = '1';
+            mulledCheckbox.style.cursor = 'pointer';
         }
 
         // Initialize Notes field styling if Mulled is checked
@@ -843,6 +831,7 @@ function renderLineItemFields(lineItem, product_type, defaults) {
                         <option value="FCA" ${lineItem.unit_type === 'FCA' ? 'selected' : ''}>Fixed Casement Window</option>
                         <option value="Shape" ${lineItem.unit_type === 'Shape' ? 'selected' : ''}>Architectural Window</option>
                         <option value="SH-Radius" ${lineItem.unit_type === 'SH-Radius' ? 'selected' : ''}>Radius Top Single Hung</option>
+                        <option value="Combination" ${lineItem.unit_type === 'Combination' ? 'selected' : ''}>Combination</option>
                     </optgroup>
                 </select>
             </div>
@@ -986,11 +975,30 @@ function renderLineItemFields(lineItem, product_type, defaults) {
                     <select onchange="updateLineItem(${lineItem.id}, 'privacy_glass', this.value)" data-field-id="line-item-${lineItem.id}-privacy_glass" id="privacy-glass-select-${lineItem.id}" style="display: ${lineItem.privacy_glass ? 'block' : 'none'};">
                         <option value="">Select Privacy Glass</option>
                         <option value="Obscure" ${lineItem.privacy_glass === 'Obscure' ? 'selected' : ''}>Obscure</option>
-                        <option value="White Interlayer" ${lineItem.privacy_glass === 'White Interlayer' ? 'selected' : ''}>White Interlayer</option>
+                        <option value="Interlayer" ${lineItem.privacy_glass === 'Interlayer' ? 'selected' : ''}>Interlayer</option>
+                        <option value="Both" ${lineItem.privacy_glass === 'Both' ? 'selected' : ''}>Both</option>
+                        <option value="None" ${lineItem.privacy_glass === 'None' ? 'selected' : ''}>None</option>
                     </select>
                 </div>
                 `}
-                
+
+                ${isFieldVisible('tempered_glass', product_type) ? `
+                <!-- Tempered Glass Checkbox and Dropdown -->
+                <div class="form-group">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                        <input type="checkbox" id="tempered-glass-${lineItem.id}" onchange="toggleTemperedGlassOptions(${lineItem.id})" ${lineItem.tempered_glass ? 'checked' : ''} style="margin: 0;">
+                        <label for="tempered-glass-${lineItem.id}" style="margin: 0; font-weight: normal;">Tempered Glass</label>
+                    </div>
+                    <select onchange="updateLineItem(${lineItem.id}, 'tempered_glass', this.value)" data-field-id="line-item-${lineItem.id}-tempered_glass" id="tempered-glass-select-${lineItem.id}" style="display: ${lineItem.tempered_glass ? 'block' : 'none'};">
+                        <option value="">Select Tempered Glass</option>
+                        <option value="Tempered" ${lineItem.tempered_glass === 'Tempered' ? 'selected' : ''}>Tempered</option>
+                        <option value="Tempered Sash" ${lineItem.tempered_glass === 'Tempered Sash' ? 'selected' : ''}>Tempered Sash</option>
+                        <option value="Tempered Fixed" ${lineItem.tempered_glass === 'Tempered Fixed' ? 'selected' : ''}>Tempered Fixed</option>
+                        <option value="None" ${lineItem.tempered_glass === 'None' ? 'selected' : ''}>None</option>
+                    </select>
+                </div>
+                ` : ''}
+
                 ${isFieldVisible('frame_depth', product_type) ? `
                 <div class="form-group">
                     <label>Frame Depth *</label>
@@ -1864,6 +1872,7 @@ function duplicateAccordionPanel(panelId) {
                 glass_rating: originalLineItem.glass_rating,
                 glass_color: originalLineItem.glass_color,
                 privacy_glass: originalLineItem.privacy_glass,
+                tempered_glass: originalLineItem.tempered_glass,
                 decorative_glass: originalLineItem.decorative_glass,
                 grid_type: originalLineItem.grid_type,
                 grid_vertical_qty: originalLineItem.grid_vertical_qty,
@@ -2144,6 +2153,26 @@ function togglePrivacyGlassOptions(lineItemId) {
         select.style.display = 'none';
         select.value = '';
         updateLineItem(lineItemId, 'privacy_glass', '');
+    }
+}
+
+// Function to toggle tempered glass options
+function toggleTemperedGlassOptions(lineItemId) {
+    const checkbox = document.getElementById(`tempered-glass-${lineItemId}`);
+    const select = document.getElementById(`tempered-glass-select-${lineItemId}`);
+
+    if (!checkbox || !select) return;
+
+    const isTemperedGlassChecked = checkbox.checked;
+
+    if (isTemperedGlassChecked) {
+        // Show tempered glass dropdown
+        select.style.display = 'block';
+    } else {
+        // Hide tempered glass dropdown and clear selection
+        select.style.display = 'none';
+        select.value = '';
+        updateLineItem(lineItemId, 'tempered_glass', '');
     }
 }
 

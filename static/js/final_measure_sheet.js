@@ -394,7 +394,7 @@ function populateFinalMeasureLines(lineItems) {
                        class="measure-input final-leg-height-input"
                        onchange="updateVisualIndicators(${line.line_id}, 'leg_height')"
                        placeholder="Enter leg height"
-                       ${(line.unit_type === 'Shape' || line.unit_type === 'SH-Radius') ? '' : 'disabled'}>
+                       ${(line.unit_type === 'Shape' || line.unit_type === 'SH-Radius' || line.unit_type === 'Combination') ? '' : 'disabled'}>
             </td>
             <td class="quantity">${line.quantity || 'N/A'}</td>
             <td class="track-depth-cell">
@@ -683,9 +683,9 @@ async function submitFinalMeasure() {
             validationErrors.push(`Line ${lineNumber}: Final Height is required`);
         }
         
-        // Only require leg height for Shape or SH-Radius unit types
+        // Only require leg height for Shape, SH-Radius, or Combination unit types
         const line = currentFinalLines.find(l => l.line_id === measurement.line_id);
-        if (line && (line.unit_type === 'Shape' || line.unit_type === 'SH-Radius')) {
+        if (line && (line.unit_type === 'Shape' || line.unit_type === 'SH-Radius' || line.unit_type === 'Combination')) {
             if (!measurement.final_leg_height || measurement.final_leg_height.toString().trim() === '') {
                 validationErrors.push(`Line ${lineNumber}: Final Leg Height is required for ${line.unit_type}`);
             }
