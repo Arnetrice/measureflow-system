@@ -65,8 +65,8 @@ class MeasureSheetDB:
                     ms.default_sgd_same_hardware_finish,
                     ms.sgd_same_frame_color,
                     ms.default_sgd_same_frame_color,
-                    ms.door_same_tempered_glass,
-                    ms.default_door_same_tempered_glass,
+                    ms.sgd_same_tempered_glass,
+                    ms.default_sgd_same_tempered_glass,
                     ms.includes_swing_door,
                     ms.swing_door_same_prefinish,
                     ms.default_swing_door_same_prefinish,
@@ -139,8 +139,8 @@ class MeasureSheetDB:
                         ms.default_sgd_same_hardware_finish,
                         ms.sgd_same_frame_color,
                         ms.default_sgd_same_frame_color,
-                        ms.door_same_tempered_glass,
-                        ms.default_door_same_tempered_glass,
+                        ms.sgd_same_tempered_glass,
+                        ms.default_sgd_same_tempered_glass,
                         ms.includes_swing_door,
                         ms.swing_door_same_prefinish,
                         ms.default_swing_door_same_prefinish,
@@ -170,10 +170,12 @@ class MeasureSheetDB:
                     return None
                     
                 # Convert boolean values back to readable strings
+                # Note: Index positions after removing door_same_tempered_glass (was at index 34)
                 includes_windows = 'Yes' if result[14] == 1 else 'No' if result[14] == 0 else 'Yes'
                 includes_sgd = 'Yes' if result[15] == 1 else 'No' if result[15] == 0 else 'Yes'
-                includes_swing_door = 'Yes' if result[36] == 1 else 'No' if result[36] == 0 else 'Yes'
-                includes_spec_door = 'Yes' if result[45] == 1 else 'No' if result[45] == 0 else 'Yes'
+                # After removing door_same_tempered_glass, swing_door fields shift by 2 positions
+                includes_swing_door = 'Yes' if result[34] == 1 else 'No' if result[34] == 0 else 'Yes'
+                includes_spec_door = 'Yes' if result[43] == 1 else 'No' if result[43] == 0 else 'Yes'
 
                 measure_sheet = {
                     'measure_sheet_id': result[0],
@@ -215,27 +217,27 @@ class MeasureSheetDB:
                     'default_sgd_same_hardware_finish': result[31] or '',
                     'sgd_same_frame_color': result[32] or False,
                     'default_sgd_same_frame_color': result[33] or '',
-                    'door_same_tempered_glass': result[34] or False,
-                    'default_door_same_tempered_glass': result[35] or '',
+                    'sgd_same_tempered_glass': result[34] or False,
+                    'default_sgd_same_tempered_glass': result[35] or '',
                     # Swing Door defaults
-                    'swing_door_same_prefinish': result[37] or False,
-                    'default_swing_door_same_prefinish': result[38] or '',
-                    'swing_door_same_hardware_finish': result[39] or False,
-                    'default_swing_door_same_hardware_finish': result[40] or '',
-                    'swing_door_same_bore_prep': result[41] or False,
-                    'default_swing_door_same_bore_prep': result[42] or '',
-                    'swing_door_same_tempered_glass': result[43] or False,
-                    'default_swing_door_same_tempered_glass': result[44] or '',
+                    'swing_door_same_prefinish': result[36] or False,
+                    'default_swing_door_same_prefinish': result[37] or '',
+                    'swing_door_same_hardware_finish': result[38] or False,
+                    'default_swing_door_same_hardware_finish': result[39] or '',
+                    'swing_door_same_bore_prep': result[40] or False,
+                    'default_swing_door_same_bore_prep': result[41] or '',
+                    'swing_door_same_tempered_glass': result[42] or False,
+                    'default_swing_door_same_tempered_glass': result[43] or '',
                     # Specialty Door defaults
-                    'spec_door_same_prefinish': result[46] or False,
-                    'default_spec_door_same_prefinish': result[47] or '',
-                    'spec_door_same_hardware_finish': result[48] or False,
-                    'default_spec_door_same_hardware_finish': result[49] or '',
-                    'spec_door_same_bore_prep': result[50] or False,
-                    'default_spec_door_same_bore_prep': result[51] or '',
-                    'spec_door_same_tempered_glass': result[52] or False,
-                    'default_spec_door_same_tempered_glass': result[53] or '',
-                    'final_notes': result[54] or ''
+                    'spec_door_same_prefinish': result[44] or False,
+                    'default_spec_door_same_prefinish': result[45] or '',
+                    'spec_door_same_hardware_finish': result[46] or False,
+                    'default_spec_door_same_hardware_finish': result[47] or '',
+                    'spec_door_same_bore_prep': result[48] or False,
+                    'default_spec_door_same_bore_prep': result[49] or '',
+                    'spec_door_same_tempered_glass': result[50] or False,
+                    'default_spec_door_same_tempered_glass': result[51] or '',
+                    'final_notes': result[52] or ''
                 }
                 
                 # Get measure lines
