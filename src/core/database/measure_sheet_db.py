@@ -390,6 +390,21 @@ class MeasureSheetDB:
             print(f"📊 Final measurements data: {final_measurements}")
             print(f"📝 Is draft: {is_draft}")
             
+            # First, get the actual numeric measure_sheet_id if measure_id is a project_number
+            measure_sheet_info = self.get_measure_sheet_by_id(measure_id)
+            if not measure_sheet_info:
+                return {
+                    "success": False,
+                    "success_count": 0,
+                    "error_count": len(final_measurements),
+                    "total_count": len(final_measurements),
+                    "errors": [f"Measure sheet {measure_id} not found"]
+                }
+            
+            # Use the numeric measure_sheet_id for the UPDATE query
+            numeric_measure_id = measure_sheet_info.get('measure_sheet_id')
+            print(f"📌 Using numeric measure_sheet_id: {numeric_measure_id} (from project_number: {measure_id})")
+            
             with db_manager.get_session() as session:
                 connection = session.connection()
                 
@@ -430,23 +445,38 @@ class MeasureSheetDB:
                             "frame_depth": measurement.get('frame_depth'),
                             "stucco": measurement.get('stucco'),
                             "fin_flange": measurement.get('fin_flange'),
-                            "final_notes": measurement.get('final_notes'),
-                            "measure_id": measure_id,
+                            "final_notes": measurement.get('final_notes') or final_notes,
+                            "measure_id": numeric_measure_id,  # Use numeric ID for database query
                             "line_id": line_id
                         }
                         
                         print(f"📝 Updating line {line_id} with params: {params}")
+                        print(f"🔍 Query will search for: measure_sheet_id={numeric_measure_id}, line_id={line_id}, measure_type='Final'")
                         
                         result = connection.execute(query, params)
                         rows_affected = result.rowcount
                         
                         if rows_affected > 0:
                             success_count += 1
-                            print(f"✅ Successfully updated line {line_id}")
+                            print(f"✅ Successfully updated line {line_id} (rows affected: {rows_affected})")
                         else:
                             error_count += 1
                             errors.append(f"No rows updated for line {line_id}")
                             print(f"⚠️ No rows updated for line {line_id}")
+                            # Debug: Check if the line exists
+                            check_query = text("""
+                                SELECT line_id, measure_type, line_item_number 
+                                FROM measure_lines 
+                                WHERE measure_sheet_id = :measure_id AND line_id = :line_id
+                            """)
+                            check_result = connection.execute(check_query, {
+                                "measure_id": numeric_measure_id,
+                                "line_id": line_id
+                            }).fetchone()
+                            if check_result:
+                                print(f"🔍 Line exists but measure_type is '{check_result[1]}' (expected 'Final')")
+                            else:
+                                print(f"🔍 Line {line_id} does not exist for measure_sheet_id {numeric_measure_id}")
                             
                     except Exception as e:
                         error_count += 1
