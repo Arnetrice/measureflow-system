@@ -88,25 +88,83 @@ class MeasureSheetDB:
                     ms.final_notes
                 FROM measure_sheets ms
                 JOIN customers c ON ms.customer_id = c.customer_id
-                WHERE ms.measure_sheet_id = :measure_id OR ms.project_number = :measure_id
+                WHERE ms.project_number = :measure_id OR CAST(ms.measure_sheet_id AS CHAR) = :measure_id
                 """)
                 
                 # Handle both numeric IDs and project numbers
-                # Try to convert to int if it's numeric, otherwise use as string
-                logger.info(f"🔍 Searching for measure sheet with ID: {measure_id} (type: {type(measure_id).__name__})")
+                # Convert to string and try project_number first (more specific), then measure_sheet_id
+                measure_id_str = str(measure_id).strip()
+                logger.info(f"🔍 Searching for measure sheet with ID: {measure_id_str} (original type: {type(measure_id).__name__})")
                 
-                # If measure_id is numeric string, try both string and int versions
-                if measure_id and str(measure_id).isdigit():
-                    # Try with integer first (for measure_sheet_id column)
-                    logger.info(f"🔍 Trying with integer: {int(measure_id)}")
-                    result = connection.execute(query, {"measure_id": int(measure_id)}).fetchone()
-                    if not result:
-                        # Fallback to string (for project_number column)
-                        logger.info(f"🔍 Retrying with string: {str(measure_id)}")
-                        result = connection.execute(query, {"measure_id": str(measure_id)}).fetchone()
-                else:
-                    # For project numbers (P-XXXXX), use as string
-                    result = connection.execute(query, {"measure_id": str(measure_id)}).fetchone()
+                # Execute query - MySQL will try project_number first, then CAST measure_sheet_id to string
+                # This handles both P-01472 (project_number) and numeric IDs (measure_sheet_id)
+                result = connection.execute(query, {"measure_id": measure_id_str}).fetchone()
+                
+                # If not found and it looks numeric, also try as integer for measure_sheet_id
+                if not result and measure_id_str.isdigit():
+                    logger.info(f"🔍 Retrying with integer lookup: {int(measure_id_str)}")
+                    query_int = text("""
+                    SELECT
+                        ms.measure_sheet_id,
+                        ms.branch,
+                        ms.project_number,
+                        ms.version,
+                        ms.customer_id,
+                        ms.created_at,
+                        ms.measure_status,
+                        ms.final_measure_status,
+                        CONCAT(c.first_name, ' ', c.last_name) as customer_name,
+                        CONCAT(c.address, ', ', c.city, ', ', c.state, ' ', c.zip) as full_address,
+                        c.primary_phone,
+                        c.email,
+                        ms.general_notes,
+                        ms.manufacturers,
+                        ms.includes_windows,
+                        ms.includes_sgd,
+                        ms.window_same_material,
+                        ms.default_window_same_material,
+                        ms.window_same_glass_rating,
+                        ms.default_window_same_glass_rating,
+                        ms.window_same_frame_color,
+                        ms.default_window_same_frame_color,
+                        ms.window_same_install_method,
+                        ms.default_window_same_install_method,
+                        ms.window_same_tempered_glass,
+                        ms.default_window_same_tempered_glass,
+                        ms.sgd_same_material,
+                        ms.default_sgd_same_material,
+                        ms.sgd_same_glass_rating,
+                        ms.default_sgd_same_glass_rating,
+                        ms.sgd_same_hardware_finish,
+                        ms.default_sgd_same_hardware_finish,
+                        ms.sgd_same_frame_color,
+                        ms.default_sgd_same_frame_color,
+                        ms.door_same_tempered_glass,
+                        ms.default_door_same_tempered_glass,
+                        ms.includes_swing_door,
+                        ms.swing_door_same_prefinish,
+                        ms.default_swing_door_same_prefinish,
+                        ms.swing_door_same_hardware_finish,
+                        ms.default_swing_door_same_hardware_finish,
+                        ms.swing_door_same_bore_prep,
+                        ms.default_swing_door_same_bore_prep,
+                        ms.swing_door_same_tempered_glass,
+                        ms.default_swing_door_same_tempered_glass,
+                        ms.includes_spec_door,
+                        ms.spec_door_same_prefinish,
+                        ms.default_spec_door_same_prefinish,
+                        ms.spec_door_same_hardware_finish,
+                        ms.default_spec_door_same_hardware_finish,
+                        ms.spec_door_same_bore_prep,
+                        ms.default_spec_door_same_bore_prep,
+                        ms.spec_door_same_tempered_glass,
+                        ms.default_spec_door_same_tempered_glass,
+                        ms.final_notes
+                    FROM measure_sheets ms
+                    JOIN customers c ON ms.customer_id = c.customer_id
+                    WHERE ms.measure_sheet_id = :measure_id_int
+                    """)
+                    result = connection.execute(query_int, {"measure_id_int": int(measure_id_str)}).fetchone()
                 
                 if not result:
                     return None
