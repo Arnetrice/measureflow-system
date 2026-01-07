@@ -602,13 +602,27 @@ async function saveDraft() {
         return;
     }
     
+    // Use project_number if available, otherwise use measure_sheet_id
+    // The API endpoint normalizes M- to P- and handles both numeric IDs and project numbers
+    const measureId = currentMeasureSheet.project_number || currentMeasureSheet.measure_sheet_id;
+    console.log('Using measure ID for draft save:', measureId);
+    console.log('Available IDs:', {
+        measure_sheet_id: currentMeasureSheet.measure_sheet_id,
+        project_number: currentMeasureSheet.project_number
+    });
+    
+    if (!measureId) {
+        showMessage('Error: Measure sheet ID is missing. Please search for the measure sheet again.', 'error');
+        return;
+    }
+    
     const finalMeasurements = collectFinalMeasureData();
     const finalNotes = collectFinalNotesData();
     console.log('Collected final measurements:', finalMeasurements);
     console.log('Collected final notes:', finalNotes);
     
     try {
-        const url = `/api/measure-sheet/${currentMeasureSheet.measure_sheet_id}/final-measurements`;
+        const url = `/api/measure-sheet/${measureId}/final-measurements`;
         const payload = {
             final_measurements: finalMeasurements,
             final_notes: finalNotes,
@@ -744,11 +758,15 @@ async function submitFinalMeasure() {
     }
 
     try {
-        // Log the measure sheet ID being used for debugging
-        const measureIdToSubmit = currentMeasureSheet.measure_sheet_id;
+        // Use project_number if available, otherwise use measure_sheet_id
+        // The API endpoint normalizes M- to P- and handles both numeric IDs and project numbers
+        const measureIdToSubmit = currentMeasureSheet.project_number || currentMeasureSheet.measure_sheet_id;
         console.log('Submitting final measurements for measure sheet:', measureIdToSubmit);
         console.log('Current measure sheet object:', currentMeasureSheet);
-        console.log('Project number:', currentMeasureSheet.project_number);
+        console.log('Available IDs:', {
+            measure_sheet_id: currentMeasureSheet.measure_sheet_id,
+            project_number: currentMeasureSheet.project_number
+        });
         
         if (!measureIdToSubmit) {
             showMessage('Error: Measure sheet ID is missing. Please search for the measure sheet again.', 'error');

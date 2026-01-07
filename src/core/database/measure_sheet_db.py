@@ -91,7 +91,16 @@ class MeasureSheetDB:
                 WHERE ms.measure_sheet_id = :measure_id OR ms.project_number = :measure_id
                 """)
                 
+                # Handle both numeric IDs and project numbers
+                # MySQL will auto-convert string numbers to int for measure_sheet_id comparison
+                # For project_number, it will do string comparison
+                logger.info(f"🔍 Searching for measure sheet with ID: {measure_id} (type: {type(measure_id).__name__})")
                 result = connection.execute(query, {"measure_id": measure_id}).fetchone()
+                
+                # If not found and measure_id looks numeric, try converting to int
+                if not result and measure_id and str(measure_id).isdigit():
+                    logger.info(f"🔍 Retrying with integer conversion: {int(measure_id)}")
+                    result = connection.execute(query, {"measure_id": int(measure_id)}).fetchone()
                 
                 if not result:
                     return None

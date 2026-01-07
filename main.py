@@ -916,8 +916,12 @@ async def save_final_measurements(measure_id: str, payload: dict):
         # Validate measure sheet exists and is finalized
         print(f"DEBUG: Looking for measure sheet: {measure_id}")
         print(f"DEBUG: Normalized measure_id (after normalize_measure_id): {measure_id}")
+        print(f"DEBUG: measure_id type: {type(measure_id)}")
+        print(f"DEBUG: is_draft flag: {is_draft}")
         measure_sheet = db.get_measure_sheet_by_id(measure_id)
         print(f"DEBUG: Measure sheet result: {measure_sheet}")
+        if measure_sheet:
+            print(f"DEBUG: Found measure sheet - ID: {measure_sheet.get('measure_sheet_id')}, Project: {measure_sheet.get('project_number')}, Status: {measure_sheet.get('measure_status')}")
         
         if not measure_sheet:
             # Try to find what IDs exist in the database for debugging
