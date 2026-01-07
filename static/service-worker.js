@@ -1,7 +1,7 @@
 // STH ERP Service Worker
-// Version: 1.0.0
+// Version: 1.0.1 - Updated to use network-first for JS files to prevent caching issues
 
-const CACHE_VERSION = 'v1.0.0';
+const CACHE_VERSION = 'v1.0.1';
 const STATIC_CACHE_NAME = `sth-erp-static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE_NAME = `sth-erp-dynamic-${CACHE_VERSION}`;
 const OFFLINE_PAGE = '/offline';
@@ -126,22 +126,27 @@ self.addEventListener('fetch', (event) => {
 async function handleFetchRequest(request) {
   const url = new URL(request.url);
 
-  // Strategy 1: Cache-first for static assets (CSS, JS, images, fonts)
+  // Strategy 1: Network-first for JavaScript files to ensure latest code is always used
+  if (isJavaScriptFile(url)) {
+    return networkFirst(request);
+  }
+
+  // Strategy 2: Cache-first for other static assets (CSS, images, fonts) - but not JS
   if (isStaticAsset(url)) {
     return cacheFirst(request);
   }
 
-  // Strategy 2: Cache-first for external CDN resources
+  // Strategy 3: Cache-first for external CDN resources
   if (isExternalResource(url)) {
     return cacheFirst(request);
   }
 
-  // Strategy 3: Network-first for HTML pages and API calls
+  // Strategy 4: Network-first for HTML pages and API calls
   if (isHTMLPage(url) || isAPICall(url)) {
     return networkFirst(request);
   }
 
-  // Strategy 4: Network-only for PDF generation and downloads
+  // Strategy 5: Network-only for PDF generation and downloads
   if (isPDFRequest(url)) {
     return networkOnly(request);
   }
@@ -227,12 +232,18 @@ async function networkOnly(request) {
 }
 
 /**
- * Check if URL is a static asset
+ * Check if URL is a JavaScript file
+ */
+function isJavaScriptFile(url) {
+  return url.pathname.endsWith('.js');
+}
+
+/**
+ * Check if URL is a static asset (excluding JS files which use network-first)
  */
 function isStaticAsset(url) {
   return url.pathname.startsWith('/static/') &&
          (url.pathname.endsWith('.css') ||
-          url.pathname.endsWith('.js') ||
           url.pathname.endsWith('.png') ||
           url.pathname.endsWith('.jpg') ||
           url.pathname.endsWith('.jpeg') ||

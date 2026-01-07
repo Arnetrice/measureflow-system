@@ -744,7 +744,18 @@ async function submitFinalMeasure() {
     }
 
     try {
-        const response = await fetch(`/api/measure-sheet/${currentMeasureSheet.measure_sheet_id}/final-measurements`, {
+        // Log the measure sheet ID being used for debugging
+        const measureIdToSubmit = currentMeasureSheet.measure_sheet_id;
+        console.log('Submitting final measurements for measure sheet:', measureIdToSubmit);
+        console.log('Current measure sheet object:', currentMeasureSheet);
+        console.log('Project number:', currentMeasureSheet.project_number);
+        
+        if (!measureIdToSubmit) {
+            showMessage('Error: Measure sheet ID is missing. Please search for the measure sheet again.', 'error');
+            return;
+        }
+        
+        const response = await fetch(`/api/measure-sheet/${measureIdToSubmit}/final-measurements`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -757,6 +768,7 @@ async function submitFinalMeasure() {
         });
         
         const result = await response.json();
+        console.log('Submit response:', result);
         
         if (result.success) {
             const emailText = result.email_sent ? ' Email notification sent.' : '';
@@ -770,7 +782,9 @@ async function submitFinalMeasure() {
                 searchMeasureSheet();
             }, 2000);
         } else {
-            showMessage(`Error submitting final measurements: ${result.error}`, 'error');
+            const errorMsg = result.message || result.error || 'Unknown error occurred';
+            console.error('Submit error:', errorMsg);
+            showMessage(`Error submitting final measurements: ${errorMsg}`, 'error');
         }
     } catch (error) {
         console.error('Submit error:', error);

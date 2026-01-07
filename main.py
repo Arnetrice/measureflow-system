@@ -915,15 +915,32 @@ async def save_final_measurements(measure_id: str, payload: dict):
         
         # Validate measure sheet exists and is finalized
         print(f"DEBUG: Looking for measure sheet: {measure_id}")
+        print(f"DEBUG: Normalized measure_id (after normalize_measure_id): {measure_id}")
         measure_sheet = db.get_measure_sheet_by_id(measure_id)
         print(f"DEBUG: Measure sheet result: {measure_sheet}")
         
         if not measure_sheet:
-            return {
-                "success": False,
-                "error": "Measure sheet not found",
-                "message": f"Measure sheet {measure_id} does not exist"
-            }
+            # Try to find what IDs exist in the database for debugging
+            print(f"ERROR: Measure sheet {measure_id} not found. Attempting to find similar IDs...")
+            try:
+                # Try searching by project_number if measure_id looks like a project number
+                if measure_id.startswith('P-') or measure_id.isdigit():
+                    # Try without normalization
+                    alt_result = db.get_measure_sheet_by_id(measure_id.replace('P-', ''))
+                    if alt_result:
+                        print(f"DEBUG: Found measure sheet using alternative ID format")
+                        measure_sheet = alt_result
+                    else:
+                        print(f"ERROR: Could not find measure sheet with any ID format")
+            except Exception as debug_e:
+                print(f"DEBUG: Error during alternative lookup: {debug_e}")
+            
+            if not measure_sheet:
+                return {
+                    "success": False,
+                    "error": "Measure sheet not found",
+                    "message": f"Measure sheet {measure_id} does not exist. Please verify the measure sheet ID and try again."
+                }
         
         # Check if initial measure sheet is finalized
         if measure_sheet.get('measure_status') != 'Finalized':
