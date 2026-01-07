@@ -602,13 +602,25 @@ async function saveDraft() {
         return;
     }
     
-    // Use project_number if available, otherwise use measure_sheet_id
-    // The API endpoint normalizes M- to P- and handles both numeric IDs and project numbers
-    const measureId = currentMeasureSheet.project_number || currentMeasureSheet.measure_sheet_id;
+    // Prefer project_number (like P-01472) if it exists and is not empty, otherwise use measure_sheet_id (numeric)
+    // Convert measure_sheet_id to string to ensure consistent format
+    let measureId = null;
+    const projectNumber = currentMeasureSheet.project_number;
+    const measureSheetId = currentMeasureSheet.measure_sheet_id;
+    
+    // Check if project_number exists and is not empty/null
+    if (projectNumber && typeof projectNumber === 'string' && projectNumber.trim() !== '') {
+        measureId = projectNumber;
+    } else if (measureSheetId !== undefined && measureSheetId !== null) {
+        // Use numeric measure_sheet_id as fallback, convert to string
+        measureId = String(measureSheetId);
+    }
+    
     console.log('Using measure ID for draft save:', measureId);
     console.log('Available IDs:', {
         measure_sheet_id: currentMeasureSheet.measure_sheet_id,
-        project_number: currentMeasureSheet.project_number
+        project_number: currentMeasureSheet.project_number,
+        measureId_type: typeof measureId
     });
     
     if (!measureId) {
@@ -758,14 +770,26 @@ async function submitFinalMeasure() {
     }
 
     try {
-        // Use project_number if available, otherwise use measure_sheet_id
-        // The API endpoint normalizes M- to P- and handles both numeric IDs and project numbers
-        const measureIdToSubmit = currentMeasureSheet.project_number || currentMeasureSheet.measure_sheet_id;
+        // Prefer project_number (like P-01472) if it exists and is not empty, otherwise use measure_sheet_id (numeric)
+        // Convert measure_sheet_id to string to ensure consistent format
+        let measureIdToSubmit = null;
+        const projectNumber = currentMeasureSheet.project_number;
+        const measureSheetId = currentMeasureSheet.measure_sheet_id;
+        
+        // Check if project_number exists and is not empty/null
+        if (projectNumber && typeof projectNumber === 'string' && projectNumber.trim() !== '') {
+            measureIdToSubmit = projectNumber;
+        } else if (measureSheetId !== undefined && measureSheetId !== null) {
+            // Use numeric measure_sheet_id as fallback, convert to string
+            measureIdToSubmit = String(measureSheetId);
+        }
+        
         console.log('Submitting final measurements for measure sheet:', measureIdToSubmit);
         console.log('Current measure sheet object:', currentMeasureSheet);
         console.log('Available IDs:', {
             measure_sheet_id: currentMeasureSheet.measure_sheet_id,
-            project_number: currentMeasureSheet.project_number
+            project_number: currentMeasureSheet.project_number,
+            measureIdToSubmit_type: typeof measureIdToSubmit
         });
         
         if (!measureIdToSubmit) {

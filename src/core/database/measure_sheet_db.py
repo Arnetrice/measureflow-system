@@ -92,15 +92,21 @@ class MeasureSheetDB:
                 """)
                 
                 # Handle both numeric IDs and project numbers
-                # MySQL will auto-convert string numbers to int for measure_sheet_id comparison
-                # For project_number, it will do string comparison
+                # Try to convert to int if it's numeric, otherwise use as string
                 logger.info(f"🔍 Searching for measure sheet with ID: {measure_id} (type: {type(measure_id).__name__})")
-                result = connection.execute(query, {"measure_id": measure_id}).fetchone()
                 
-                # If not found and measure_id looks numeric, try converting to int
-                if not result and measure_id and str(measure_id).isdigit():
-                    logger.info(f"🔍 Retrying with integer conversion: {int(measure_id)}")
+                # If measure_id is numeric string, try both string and int versions
+                if measure_id and str(measure_id).isdigit():
+                    # Try with integer first (for measure_sheet_id column)
+                    logger.info(f"🔍 Trying with integer: {int(measure_id)}")
                     result = connection.execute(query, {"measure_id": int(measure_id)}).fetchone()
+                    if not result:
+                        # Fallback to string (for project_number column)
+                        logger.info(f"🔍 Retrying with string: {str(measure_id)}")
+                        result = connection.execute(query, {"measure_id": str(measure_id)}).fetchone()
+                else:
+                    # For project numbers (P-XXXXX), use as string
+                    result = connection.execute(query, {"measure_id": str(measure_id)}).fetchone()
                 
                 if not result:
                     return None
