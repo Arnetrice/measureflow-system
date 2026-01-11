@@ -328,6 +328,7 @@ function populateCustomerInfo(customerData, propertyData, sheetData) {
 }
 
 function populateFinalMeasureLines(lineItems) {
+    console.log('🔍 DEBUG: populateFinalMeasureLines called with:', lineItems);
     const tableBody = document.getElementById('finalMeasureTableBody');
 
     if (!tableBody) {
@@ -357,6 +358,13 @@ function populateFinalMeasureLines(lineItems) {
     tableBody.innerHTML = '';
 
     finalLines.forEach((line, index) => {
+        console.log(`🔍 DEBUG Line ${index}:`, {
+            line_id: line.line_id,
+            line_item_number: line.line_item_number,
+            fin_flange: line.fin_flange,
+            fin_flange_type: typeof line.fin_flange,
+            fin_flange_length: line.fin_flange ? line.fin_flange.length : 0
+        });
         const row = document.createElement('tr');
         row.className = 'measure-row';
         row.dataset.lineId = line.line_id;
@@ -366,6 +374,12 @@ function populateFinalMeasureLines(lineItems) {
         const initialLine = initialLines.find(initLine =>
             initLine.line_item_number === line.line_item_number
         );
+        if (initialLine) {
+            console.log(`🔍 DEBUG Initial Line ${index}:`, {
+                fin_flange: initialLine.fin_flange,
+                fin_flange_type: typeof initialLine.fin_flange
+            });
+        }
 
         row.innerHTML = `
             <td class="line-number">${line.line_item_number}</td>
@@ -421,22 +435,77 @@ function populateFinalMeasureLines(lineItems) {
             </td>
             <td class="stucco-cell">
                 <div class="initial-value">${initialLine ? (initialLine.stucco || 'N/A') : 'N/A'}</div>
-                <select class="installation-select" onchange="updateVisualIndicators(${line.line_id}, 'stucco')">
+                <select class="installation-select" onchange="updateVisualIndicators(${line.line_id}, 'stucco')" required>
                     <option value="">Select</option>
-                    <option value="Flat" ${line.stucco === 'Flat' ? 'selected' : ''}>Flat</option>
-                    <option value="Textured" ${line.stucco === 'Textured' ? 'selected' : ''}>Textured</option>
-                    <option value="None" ${line.stucco === 'None' ? 'selected' : ''}>None</option>
+                    <option value="Yes" ${line.stucco === 'Yes' ? 'selected' : ''}>Yes</option>
+                    <option value="No" ${line.stucco === 'No' ? 'selected' : ''}>No</option>
+                </select>
+            </td>
+            <td class="buck-cell">
+                <div class="initial-value">N/A</div>
+                <select class="installation-select" onchange="updateVisualIndicators(${line.line_id}, 'buck')" required>
+                    <option value="">Select</option>
+                    <option value="Yes" ${line.buck === 'Yes' ? 'selected' : ''}>Yes</option>
+                    <option value="No" ${line.buck === 'No' ? 'selected' : ''}>No</option>
                 </select>
             </td>
             <td class="fin-flange-cell">
-                <div class="initial-value">${initialLine ? (initialLine.fin_flange || 'N/A') : 'N/A'}</div>
-                <select class="installation-select" onchange="updateVisualIndicators(${line.line_id}, 'fin_flange')">
-                    <option value="">Select</option>
-                    <option value="Fin" ${line.fin_flange === 'Fin' ? 'selected' : ''}>Fin</option>
-                    <option value="Flange" ${line.fin_flange === 'Flange' ? 'selected' : ''}>Flange</option>
-                    <option value="Box" ${line.fin_flange === 'Box' ? 'selected' : ''}>Box</option>
-                    <option value="None" ${line.fin_flange === 'None' ? 'selected' : ''}>None</option>
-                </select>
+                ${(() => {
+                    // Map numeric codes to text values if needed
+                    const mapFinFlange = (value) => {
+                        if (!value || value === 'N/A' || value === '') return null;
+                        // If it's already text, return as-is
+                        if (typeof value === 'string' && ['Fin', 'Flange', 'Fin/Flange', 'Box', 'None'].includes(value)) {
+                            return value;
+                        }
+                        // Map numeric codes to text (if database stores codes)
+                        const numValue = parseInt(value);
+                        const mapping = {1: 'Fin', 2: 'Flange', 3: 'Fin/Flange', 4: 'Box', 5: 'None'};
+                        return mapping[numValue] || null;
+                    };
+                    // Get initial value for display (always show this)
+                    const initialFinFlange = initialLine ? mapFinFlange(initialLine.fin_flange) : null;
+                    const initialDisplay = initialFinFlange || 'N/A';
+                    
+                    // Get final value - only pre-select if:
+                    // 1. The value exists and is not empty
+                    // 2. AND the final line has been actively edited (has final_width/final_height)
+                    // This prevents pre-filling from initial values when final line is new
+                    const finalFinFlangeRaw = line.fin_flange;
+                    const hasFinalMeasurements = (line.final_width || line.final_height);
+                    const finalMatchesInitial = initialLine && initialFinFlange && 
+                                               finalFinFlangeRaw === initialLine.fin_flange;
+                    
+                    let finalFinFlange = null;
+                    if (finalFinFlangeRaw && 
+                        finalFinFlangeRaw !== '' && 
+                        finalFinFlangeRaw !== null && 
+                        finalFinFlangeRaw !== undefined && 
+                        finalFinFlangeRaw !== 'N/A' &&
+                        (hasFinalMeasurements || !finalMatchesInitial)) {
+                        // Only use if final measurements exist OR it's different from initial
+                        finalFinFlange = mapFinFlange(finalFinFlangeRaw);
+                    }
+                    console.log(`🔍 fin_flange for line ${line.line_id}:`, {
+                        raw: finalFinFlangeRaw,
+                        mapped: finalFinFlange,
+                        hasFinalMeasurements: hasFinalMeasurements,
+                        finalMatchesInitial: finalMatchesInitial,
+                        willPreSelect: finalFinFlange !== null
+                    });
+                    
+                    return `
+                        <div class="initial-value">${initialDisplay}</div>
+                        <select class="installation-select" onchange="updateVisualIndicators(${line.line_id}, 'fin_flange')">
+                            <option value="">Select</option>
+                            <option value="Fin" ${finalFinFlange === 'Fin' ? 'selected' : ''}>Fin</option>
+                            <option value="Flange" ${finalFinFlange === 'Flange' ? 'selected' : ''}>Flange</option>
+                            <option value="Fin/Flange" ${finalFinFlange === 'Fin/Flange' ? 'selected' : ''}>Fin/Flange</option>
+                            <option value="Box" ${finalFinFlange === 'Box' ? 'selected' : ''}>Box</option>
+                            <option value="None" ${finalFinFlange === 'None' ? 'selected' : ''}>None</option>
+                        </select>
+                    `;
+                })()}
             </td>
             <td class="notes-cell">
                 <div class="initial-value" style="min-height: 24px; max-height: 60px; overflow-y: auto; white-space: normal; word-wrap: break-word; line-height: 1.4;">${initialLine && initialLine.notes !== null && initialLine.notes !== undefined ? initialLine.notes.toString() : 'N/A'}</div>
@@ -560,6 +629,7 @@ function collectFinalMeasureData() {
         const trackDepth = row.querySelector('.track-depth-input').value;
         const frameDepth = row.querySelector('.frame-depth-input').value;
         const stucco = row.querySelector('.stucco-cell select').value;
+        const buck = row.querySelector('.buck-cell select').value;
         const finFlange = row.querySelector('.fin-flange-cell select').value;
         const notes = row.querySelector('.notes-cell .notes-input').value;
         
@@ -572,6 +642,7 @@ function collectFinalMeasureData() {
             track_depth: trackDepth ? parseFloat(trackDepth) : null,
             frame_depth: frameDepth ? parseFloat(frameDepth) : null,
             stucco: stucco || null,
+            buck: buck || null,
             fin_flange: finFlange || null,
             final_notes: notes || null
         });
@@ -602,38 +673,29 @@ async function saveDraft() {
         return;
     }
     
-    // Prefer project_number (like P-01472) if it exists and is not empty, otherwise use measure_sheet_id (numeric)
-    // Convert measure_sheet_id to string to ensure consistent format
-    let measureId = null;
-    const projectNumber = currentMeasureSheet.project_number;
-    const measureSheetId = currentMeasureSheet.measure_sheet_id;
-    
-    // Check if project_number exists and is not empty/null
-    if (projectNumber && typeof projectNumber === 'string' && projectNumber.trim() !== '') {
-        measureId = projectNumber;
-    } else if (measureSheetId !== undefined && measureSheetId !== null) {
-        // Use numeric measure_sheet_id as fallback, convert to string
-        measureId = String(measureSheetId);
-    }
-    
-    console.log('Using measure ID for draft save:', measureId);
-    console.log('Available IDs:', {
-        measure_sheet_id: currentMeasureSheet.measure_sheet_id,
-        project_number: currentMeasureSheet.project_number,
-        measureId_type: typeof measureId
-    });
-    
-    if (!measureId) {
-        showMessage('Error: Measure sheet ID is missing. Please search for the measure sheet again.', 'error');
-        return;
-    }
-    
     const finalMeasurements = collectFinalMeasureData();
     const finalNotes = collectFinalNotesData();
     console.log('Collected final measurements:', finalMeasurements);
     console.log('Collected final notes:', finalNotes);
     
     try {
+        // Prefer project_number over measure_sheet_id for API calls
+        console.log('🔍 DEBUG: currentMeasureSheet object:', JSON.stringify(currentMeasureSheet, null, 2));
+        console.log('🔍 DEBUG: currentMeasureSheet.project_number:', currentMeasureSheet.project_number);
+        console.log('🔍 DEBUG: currentMeasureSheet.measure_sheet_id:', currentMeasureSheet.measure_sheet_id);
+        
+        const measureId = (currentMeasureSheet.project_number && currentMeasureSheet.project_number.trim()) 
+            ? currentMeasureSheet.project_number.trim() 
+            : (currentMeasureSheet.measure_sheet_id ? String(currentMeasureSheet.measure_sheet_id) : null);
+        
+        console.log('🔍 DEBUG: Selected measureId:', measureId);
+        
+        if (!measureId) {
+            console.error('❌ ERROR: No valid measure ID found!');
+            showMessage('Invalid measure sheet ID', 'error');
+            return;
+        }
+        
         const url = `/api/measure-sheet/${measureId}/final-measurements`;
         const payload = {
             final_measurements: finalMeasurements,
@@ -641,8 +703,9 @@ async function saveDraft() {
             is_draft: true
         };
         
-        console.log('Sending request to:', url);
-        console.log('Payload:', payload);
+        console.log('📤 Sending request to:', url);
+        console.log('📤 Using measure_id:', measureId);
+        console.log('📤 Payload:', payload);
         
         const response = await fetch(url, {
             method: 'POST',
@@ -652,13 +715,15 @@ async function saveDraft() {
             body: JSON.stringify(payload)
         });
         
-        console.log('Response status:', response.status);
+        console.log('📥 Response status:', response.status);
         const result = await response.json();
-        console.log('Response result:', result);
+        console.log('📥 Response result:', JSON.stringify(result, null, 2));
         
         if (result.success) {
             showMessage('Draft saved successfully', 'success');
         } else {
+            console.error('❌ Error response:', result.error);
+            console.error('❌ Error message:', result.message);
             showMessage(`Error saving draft: ${result.error}`, 'error');
         }
     } catch (error) {
@@ -722,6 +787,10 @@ async function submitFinalMeasure() {
             validationErrors.push(`Line ${lineNumber}: Stucco is required`);
         }
         
+        if (!measurement.buck || measurement.buck === '') {
+            validationErrors.push(`Line ${lineNumber}: Buck is required`);
+        }
+        
         if (!measurement.fin_flange || measurement.fin_flange === '') {
             validationErrors.push(`Line ${lineNumber}: Fin/Flange is required`);
         }
@@ -770,34 +839,20 @@ async function submitFinalMeasure() {
     }
 
     try {
-        // Prefer project_number (like P-01472) if it exists and is not empty, otherwise use measure_sheet_id (numeric)
-        // Convert measure_sheet_id to string to ensure consistent format
-        let measureIdToSubmit = null;
-        const projectNumber = currentMeasureSheet.project_number;
-        const measureSheetId = currentMeasureSheet.measure_sheet_id;
+        // Prefer project_number over measure_sheet_id for API calls
+        const measureId = (currentMeasureSheet.project_number && currentMeasureSheet.project_number.trim()) 
+            ? currentMeasureSheet.project_number.trim() 
+            : (currentMeasureSheet.measure_sheet_id ? String(currentMeasureSheet.measure_sheet_id) : null);
         
-        // Check if project_number exists and is not empty/null
-        if (projectNumber && typeof projectNumber === 'string' && projectNumber.trim() !== '') {
-            measureIdToSubmit = projectNumber;
-        } else if (measureSheetId !== undefined && measureSheetId !== null) {
-            // Use numeric measure_sheet_id as fallback, convert to string
-            measureIdToSubmit = String(measureSheetId);
-        }
-        
-        console.log('Submitting final measurements for measure sheet:', measureIdToSubmit);
-        console.log('Current measure sheet object:', currentMeasureSheet);
-        console.log('Available IDs:', {
-            measure_sheet_id: currentMeasureSheet.measure_sheet_id,
-            project_number: currentMeasureSheet.project_number,
-            measureIdToSubmit_type: typeof measureIdToSubmit
-        });
-        
-        if (!measureIdToSubmit) {
-            showMessage('Error: Measure sheet ID is missing. Please search for the measure sheet again.', 'error');
+        if (!measureId) {
+            showMessage('Invalid measure sheet ID', 'error');
+            isSubmitting = false;
             return;
         }
         
-        const response = await fetch(`/api/measure-sheet/${measureIdToSubmit}/final-measurements`, {
+        console.log('Submitting final measurements with measure_id:', measureId);
+        
+        const response = await fetch(`/api/measure-sheet/${measureId}/final-measurements`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -810,7 +865,6 @@ async function submitFinalMeasure() {
         });
         
         const result = await response.json();
-        console.log('Submit response:', result);
         
         if (result.success) {
             const emailText = result.email_sent ? ' Email notification sent.' : '';
@@ -824,9 +878,7 @@ async function submitFinalMeasure() {
                 searchMeasureSheet();
             }, 2000);
         } else {
-            const errorMsg = result.message || result.error || 'Unknown error occurred';
-            console.error('Submit error:', errorMsg);
-            showMessage(`Error submitting final measurements: ${errorMsg}`, 'error');
+            showMessage(`Error submitting final measurements: ${result.error}`, 'error');
         }
     } catch (error) {
         console.error('Submit error:', error);

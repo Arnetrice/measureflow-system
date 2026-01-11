@@ -103,6 +103,10 @@ class SearchController:
                         "created_by": measure_sheet["created_by"],
                         "general_notes": measure_sheet["general_notes"],
                         "manufacturers": measure_sheet["manufacturers"],
+                        "lift_scaffold": measure_sheet.get("lift_scaffold", False),
+                        "pool_screen": measure_sheet.get("pool_screen", False),
+                        "roof_access": measure_sheet.get("roof_access", False),
+                        "finance": measure_sheet.get("finance", False),
                         "defaults": {
                             "includes_windows": measure_sheet.get("includes_windows"),
                             "includes_sgd": measure_sheet.get("includes_sgd"),
@@ -116,6 +120,14 @@ class SearchController:
                             "default_window_same_frame_color": measure_sheet.get("default_window_same_frame_color"),
                             "window_same_install_method": measure_sheet.get("window_same_install_method"),
                             "default_window_same_install_method": measure_sheet.get("default_window_same_install_method"),
+                            "window_same_glass_makeup": measure_sheet.get("window_same_glass_makeup"),
+                            "default_window_same_glass_makeup": measure_sheet.get("default_window_same_glass_makeup"),
+                            "window_same_glass_color": measure_sheet.get("window_same_glass_color"),
+                            "default_window_same_glass_color": measure_sheet.get("default_window_same_glass_color"),
+                            "window_same_privacy_glass": measure_sheet.get("window_same_privacy_glass"),
+                            "default_window_same_privacy_glass": measure_sheet.get("default_window_same_privacy_glass"),
+                            "window_same_tempered_glass": measure_sheet.get("window_same_tempered_glass"),
+                            "default_window_same_tempered_glass": measure_sheet.get("default_window_same_tempered_glass"),
                             "sgd_same_material": measure_sheet.get("sgd_same_material"),
                             "default_sgd_same_material": measure_sheet.get("default_sgd_same_material"),
                             "sgd_same_glass_rating": measure_sheet.get("sgd_same_glass_rating"),
@@ -124,6 +136,12 @@ class SearchController:
                             "default_sgd_same_hardware_finish": measure_sheet.get("default_sgd_same_hardware_finish"),
                             "sgd_same_frame_color": measure_sheet.get("sgd_same_frame_color"),
                             "default_sgd_same_frame_color": measure_sheet.get("default_sgd_same_frame_color"),
+                            "sgd_same_glass_makeup": measure_sheet.get("sgd_same_glass_makeup"),
+                            "default_sgd_same_glass_makeup": measure_sheet.get("default_sgd_same_glass_makeup"),
+                            "sgd_same_glass_color": measure_sheet.get("sgd_same_glass_color"),
+                            "default_sgd_same_glass_color": measure_sheet.get("default_sgd_same_glass_color"),
+                            "sgd_same_tempered_glass": measure_sheet.get("sgd_same_tempered_glass"),
+                            "default_sgd_same_tempered_glass": measure_sheet.get("default_sgd_same_tempered_glass"),
                             # Swing Door defaults (all 9 fields)
                             "swing_door_same_material": measure_sheet.get("swing_door_same_material"),
                             "default_swing_door_same_material": measure_sheet.get("default_swing_door_same_material"),
@@ -143,6 +161,8 @@ class SearchController:
                             "default_swing_door_same_bore_prep": measure_sheet.get("default_swing_door_same_bore_prep"),
                             "swing_door_same_prefinish": measure_sheet.get("swing_door_same_prefinish"),
                             "default_swing_door_same_prefinish": measure_sheet.get("default_swing_door_same_prefinish"),
+                            "swing_door_same_tempered_glass": measure_sheet.get("swing_door_same_tempered_glass"),
+                            "default_swing_door_same_tempered_glass": measure_sheet.get("default_swing_door_same_tempered_glass"),
                             # Specialty Door defaults (all 9 fields)
                             "spec_door_same_material": measure_sheet.get("spec_door_same_material"),
                             "default_spec_door_same_material": measure_sheet.get("default_spec_door_same_material"),
@@ -161,7 +181,9 @@ class SearchController:
                             "spec_door_same_bore_prep": measure_sheet.get("spec_door_same_bore_prep"),
                             "default_spec_door_same_bore_prep": measure_sheet.get("default_spec_door_same_bore_prep"),
                             "spec_door_same_prefinish": measure_sheet.get("spec_door_same_prefinish"),
-                            "default_spec_door_same_prefinish": measure_sheet.get("default_spec_door_same_prefinish")
+                            "default_spec_door_same_prefinish": measure_sheet.get("default_spec_door_same_prefinish"),
+                            "spec_door_same_tempered_glass": measure_sheet.get("spec_door_same_tempered_glass"),
+                            "default_spec_door_same_tempered_glass": measure_sheet.get("default_spec_door_same_tempered_glass")
                         }
                     },
                     "line_items": line_items
@@ -347,6 +369,14 @@ class SearchController:
                             "default_window_same_frame_color": measure_sheet.get("default_window_same_frame_color"),
                             "window_same_install_method": measure_sheet.get("window_same_install_method"),
                             "default_window_same_install_method": measure_sheet.get("default_window_same_install_method"),
+                            "window_same_glass_makeup": measure_sheet.get("window_same_glass_makeup"),
+                            "default_window_same_glass_makeup": measure_sheet.get("default_window_same_glass_makeup"),
+                            "window_same_glass_color": measure_sheet.get("window_same_glass_color"),
+                            "default_window_same_glass_color": measure_sheet.get("default_window_same_glass_color"),
+                            "window_same_privacy_glass": measure_sheet.get("window_same_privacy_glass"),
+                            "default_window_same_privacy_glass": measure_sheet.get("default_window_same_privacy_glass"),
+                            "window_same_tempered_glass": measure_sheet.get("window_same_tempered_glass"),
+                            "default_window_same_tempered_glass": measure_sheet.get("default_window_same_tempered_glass"),
                             "sgd_same_material": measure_sheet.get("sgd_same_material"),
                             "default_sgd_same_material": measure_sheet.get("default_sgd_same_material"),
                             "sgd_same_glass_rating": measure_sheet.get("sgd_same_glass_rating"),
@@ -355,6 +385,12 @@ class SearchController:
                             "default_sgd_same_hardware_finish": measure_sheet.get("default_sgd_same_hardware_finish"),
                             "sgd_same_frame_color": measure_sheet.get("sgd_same_frame_color"),
                             "default_sgd_same_frame_color": measure_sheet.get("default_sgd_same_frame_color"),
+                            "sgd_same_glass_makeup": measure_sheet.get("sgd_same_glass_makeup"),
+                            "default_sgd_same_glass_makeup": measure_sheet.get("default_sgd_same_glass_makeup"),
+                            "sgd_same_glass_color": measure_sheet.get("sgd_same_glass_color"),
+                            "default_sgd_same_glass_color": measure_sheet.get("default_sgd_same_glass_color"),
+                            "sgd_same_tempered_glass": measure_sheet.get("sgd_same_tempered_glass"),
+                            "default_sgd_same_tempered_glass": measure_sheet.get("default_sgd_same_tempered_glass"),
                             # Swing Door defaults (all 9 fields)
                             "swing_door_same_material": measure_sheet.get("swing_door_same_material"),
                             "default_swing_door_same_material": measure_sheet.get("default_swing_door_same_material"),
@@ -374,6 +410,8 @@ class SearchController:
                             "default_swing_door_same_bore_prep": measure_sheet.get("default_swing_door_same_bore_prep"),
                             "swing_door_same_prefinish": measure_sheet.get("swing_door_same_prefinish"),
                             "default_swing_door_same_prefinish": measure_sheet.get("default_swing_door_same_prefinish"),
+                            "swing_door_same_tempered_glass": measure_sheet.get("swing_door_same_tempered_glass"),
+                            "default_swing_door_same_tempered_glass": measure_sheet.get("default_swing_door_same_tempered_glass"),
                             # Specialty Door defaults (all 9 fields)
                             "spec_door_same_material": measure_sheet.get("spec_door_same_material"),
                             "default_spec_door_same_material": measure_sheet.get("default_spec_door_same_material"),
@@ -392,7 +430,9 @@ class SearchController:
                             "spec_door_same_bore_prep": measure_sheet.get("spec_door_same_bore_prep"),
                             "default_spec_door_same_bore_prep": measure_sheet.get("default_spec_door_same_bore_prep"),
                             "spec_door_same_prefinish": measure_sheet.get("spec_door_same_prefinish"),
-                            "default_spec_door_same_prefinish": measure_sheet.get("default_spec_door_same_prefinish")
+                            "default_spec_door_same_prefinish": measure_sheet.get("default_spec_door_same_prefinish"),
+                            "spec_door_same_tempered_glass": measure_sheet.get("spec_door_same_tempered_glass"),
+                            "default_spec_door_same_tempered_glass": measure_sheet.get("default_spec_door_same_tempered_glass")
                         }
                     },
                     "line_items": line_items
@@ -500,6 +540,14 @@ class SearchController:
                             "default_window_same_frame_color": measure_sheet.get("default_window_same_frame_color"),
                             "window_same_install_method": measure_sheet.get("window_same_install_method"),
                             "default_window_same_install_method": measure_sheet.get("default_window_same_install_method"),
+                            "window_same_glass_makeup": measure_sheet.get("window_same_glass_makeup"),
+                            "default_window_same_glass_makeup": measure_sheet.get("default_window_same_glass_makeup"),
+                            "window_same_glass_color": measure_sheet.get("window_same_glass_color"),
+                            "default_window_same_glass_color": measure_sheet.get("default_window_same_glass_color"),
+                            "window_same_privacy_glass": measure_sheet.get("window_same_privacy_glass"),
+                            "default_window_same_privacy_glass": measure_sheet.get("default_window_same_privacy_glass"),
+                            "window_same_tempered_glass": measure_sheet.get("window_same_tempered_glass"),
+                            "default_window_same_tempered_glass": measure_sheet.get("default_window_same_tempered_glass"),
                             "sgd_same_material": measure_sheet.get("sgd_same_material"),
                             "default_sgd_same_material": measure_sheet.get("default_sgd_same_material"),
                             "sgd_same_glass_rating": measure_sheet.get("sgd_same_glass_rating"),
@@ -508,6 +556,12 @@ class SearchController:
                             "default_sgd_same_hardware_finish": measure_sheet.get("default_sgd_same_hardware_finish"),
                             "sgd_same_frame_color": measure_sheet.get("sgd_same_frame_color"),
                             "default_sgd_same_frame_color": measure_sheet.get("default_sgd_same_frame_color"),
+                            "sgd_same_glass_makeup": measure_sheet.get("sgd_same_glass_makeup"),
+                            "default_sgd_same_glass_makeup": measure_sheet.get("default_sgd_same_glass_makeup"),
+                            "sgd_same_glass_color": measure_sheet.get("sgd_same_glass_color"),
+                            "default_sgd_same_glass_color": measure_sheet.get("default_sgd_same_glass_color"),
+                            "sgd_same_tempered_glass": measure_sheet.get("sgd_same_tempered_glass"),
+                            "default_sgd_same_tempered_glass": measure_sheet.get("default_sgd_same_tempered_glass"),
                             # Swing Door defaults (all 9 fields)
                             "swing_door_same_material": measure_sheet.get("swing_door_same_material"),
                             "default_swing_door_same_material": measure_sheet.get("default_swing_door_same_material"),
@@ -527,6 +581,8 @@ class SearchController:
                             "default_swing_door_same_bore_prep": measure_sheet.get("default_swing_door_same_bore_prep"),
                             "swing_door_same_prefinish": measure_sheet.get("swing_door_same_prefinish"),
                             "default_swing_door_same_prefinish": measure_sheet.get("default_swing_door_same_prefinish"),
+                            "swing_door_same_tempered_glass": measure_sheet.get("swing_door_same_tempered_glass"),
+                            "default_swing_door_same_tempered_glass": measure_sheet.get("default_swing_door_same_tempered_glass"),
                             # Specialty Door defaults (all 9 fields)
                             "spec_door_same_material": measure_sheet.get("spec_door_same_material"),
                             "default_spec_door_same_material": measure_sheet.get("default_spec_door_same_material"),
@@ -545,7 +601,9 @@ class SearchController:
                             "spec_door_same_bore_prep": measure_sheet.get("spec_door_same_bore_prep"),
                             "default_spec_door_same_bore_prep": measure_sheet.get("default_spec_door_same_bore_prep"),
                             "spec_door_same_prefinish": measure_sheet.get("spec_door_same_prefinish"),
-                            "default_spec_door_same_prefinish": measure_sheet.get("default_spec_door_same_prefinish")
+                            "default_spec_door_same_prefinish": measure_sheet.get("default_spec_door_same_prefinish"),
+                            "spec_door_same_tempered_glass": measure_sheet.get("spec_door_same_tempered_glass"),
+                            "default_spec_door_same_tempered_glass": measure_sheet.get("default_spec_door_same_tempered_glass")
                         }
                     },
                     "line_items": line_items

@@ -1198,27 +1198,6 @@
 
                             <div class="toggle-dropdown-group">
                                 <div class="question-section">
-                                    <label for="sameDoorPrivacyGlass">Will all doors have the same privacy glass?</label>
-                                </div>
-                                <div class="action-section">
-                                    <div class="yes-no-toggle">
-                                        <button type="button" class="toggle-btn" data-target="doorPrivacyGlass" data-value="yes">Yes</button>
-                                        <button type="button" class="toggle-btn active" data-target="doorPrivacyGlass" data-value="no">No</button>
-                                    </div>
-                                    <div class="dropdown-group" id="doorPrivacyGlassDropdown" style="display: none;">
-                                        <select id="defaultDoorPrivacyGlass" name="defaultDoorPrivacyGlass">
-                                            <option value="" disabled selected>Privacy Glass</option>
-                                            <option value="Obscure">Obscure</option>
-                                            <option value="Interlayer">Interlayer</option>
-                                            <option value="Both">Both</option>
-                                            <option value="None">None</option>
-                                        </select>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="toggle-dropdown-group">
-                                <div class="question-section">
                                     <label for="sameDoorTemperedGlass">Will all doors have the same tempered glass?</label>
                                 </div>
                                 <div class="action-section">
@@ -2266,6 +2245,35 @@
                 checkbox.checked = manufacturers.includes(checkbox.value);
             });
             
+            // Populate service options
+            console.log('🔍 Populating service options:', {
+                lift_scaffold: sheetData.lift_scaffold,
+                pool_screen: sheetData.pool_screen,
+                roof_access: sheetData.roof_access,
+                finance: sheetData.finance
+            });
+            const liftScaffoldEl = document.getElementById('lift_scaffold');
+            const poolScreenEl = document.getElementById('pool_screen');
+            const roofAccessEl = document.getElementById('roof_access');
+            const financeEl = document.getElementById('finance');
+            
+            if (liftScaffoldEl && sheetData.lift_scaffold !== undefined) {
+                liftScaffoldEl.checked = Boolean(sheetData.lift_scaffold);
+                console.log('   lift_scaffold set to:', liftScaffoldEl.checked);
+            }
+            if (poolScreenEl && sheetData.pool_screen !== undefined) {
+                poolScreenEl.checked = Boolean(sheetData.pool_screen);
+                console.log('   pool_screen set to:', poolScreenEl.checked);
+            }
+            if (roofAccessEl && sheetData.roof_access !== undefined) {
+                roofAccessEl.checked = Boolean(sheetData.roof_access);
+                console.log('   roof_access set to:', roofAccessEl.checked);
+            }
+            if (financeEl && sheetData.finance !== undefined) {
+                financeEl.checked = Boolean(sheetData.finance);
+                console.log('   finance set to:', financeEl.checked);
+            }
+            
             // Populate defaults if available
             if (sheetData.defaults) {
                 populateDefaults(sheetData.defaults);
@@ -2314,6 +2322,8 @@
             const supportingToggles = {
                 'window_same_material': 'windowType',
                 'window_same_glass_rating': 'windowGlass',
+                'window_same_glass_makeup': 'windowGlassMakeUp',
+                'window_same_glass_color': 'windowGlassColor',
                 'window_same_privacy_glass': 'windowPrivacyGlass',
                 'window_same_tempered_glass': 'windowTemperedGlass',
                 'window_same_frame_color': 'windowColor',
@@ -2322,7 +2332,6 @@
                 'sgd_same_glass_rating': 'doorGlass',
                 'sgd_same_glass_makeup': 'doorGlassMakeUp',
                 'sgd_same_glass_color': 'doorGlassColor',
-                'sgd_same_privacy_glass': 'doorPrivacyGlass',
                 'sgd_same_tempered_glass': 'doorTemperedGlass',
                 'sgd_same_hardware_finish': 'doorHardware',
                 'sgd_same_frame_color': 'doorFrameColor',
@@ -2391,6 +2400,8 @@
             const dropdownMappings = {
                 'default_window_same_material': 'defaultWindowType',
                 'default_window_same_glass_rating': 'defaultWindowGlass',
+                'default_window_same_glass_makeup': 'defaultWindowGlassMakeUp',
+                'default_window_same_glass_color': 'defaultWindowGlassColor',
                 'default_window_same_privacy_glass': 'defaultWindowPrivacyGlass',
                 'default_window_same_tempered_glass': 'defaultWindowTemperedGlass',
                 'default_window_same_frame_color': 'defaultWindowColor',
@@ -2399,7 +2410,6 @@
                 'default_sgd_same_glass_rating': 'defaultDoorGlass',
                 'default_sgd_same_glass_makeup': 'defaultDoorGlassMakeUp',
                 'default_sgd_same_glass_color': 'defaultDoorGlassColor',
-                'default_sgd_same_privacy_glass': 'defaultDoorPrivacyGlass',
                 'default_sgd_same_tempered_glass': 'defaultDoorTemperedGlass',
                 'default_sgd_same_hardware_finish': 'defaultDoorHardware',
                 'default_sgd_same_frame_color': 'defaultDoorFrameColor',
@@ -3563,7 +3573,7 @@
                     branch: document.getElementById('branch')?.value || 'Tampa',  // Default to Tampa if not selected
                     project_number: document.getElementById('projectNumber')?.value || '',
                     version: document.getElementById('version')?.value || '1',  // Default to version 1 for new sheets
-                    notes: document.getElementById('measureNotes')?.value || '',
+                    notes: document.getElementById('notes')?.value || '',
                     created_by: document.getElementById('createdBy')?.value || '',
                     manufacturers: Array.from(document.querySelectorAll('input[name="manufacturers"]:checked')).map(cb => cb.value)
                 },
@@ -3583,12 +3593,16 @@
                 // Window defaults
                 window_same_material: getToggleValue('windowType'),
                 window_same_glass_rating: getToggleValue('windowGlass'),
+                window_same_glass_makeup: getToggleValue('windowGlassMakeUp'),
+                window_same_glass_color: getToggleValue('windowGlassColor'),
                 window_same_privacy_glass: getToggleValue('windowPrivacyGlass'),
                 window_same_tempered_glass: getToggleValue('windowTemperedGlass'),
                 window_same_frame_color: getToggleValue('windowColor'),
                 window_same_install_method: getToggleValue('windowInstallation'),
                 default_window_same_material: document.getElementById('defaultWindowType')?.value || '',
                 default_window_same_glass_rating: document.getElementById('defaultWindowGlass')?.value || '',
+                default_window_same_glass_makeup: document.getElementById('defaultWindowGlassMakeUp')?.value || '',
+                default_window_same_glass_color: document.getElementById('defaultWindowGlassColor')?.value || '',
                 default_window_same_privacy_glass: document.getElementById('defaultWindowPrivacyGlass')?.value || '',
                 default_window_same_tempered_glass: document.getElementById('defaultWindowTemperedGlass')?.value || '',
                 default_window_same_frame_color: document.getElementById('defaultWindowColor')?.value || '',
@@ -3599,18 +3613,18 @@
                 sgd_same_glass_rating: getToggleValue('doorGlass'),
                 sgd_same_glass_makeup: getToggleValue('doorGlassMakeUp'),
                 sgd_same_glass_color: getToggleValue('doorGlassColor'),
-                sgd_same_privacy_glass: getToggleValue('doorPrivacyGlass'),
                 sgd_same_tempered_glass: getToggleValue('doorTemperedGlass'),
                 sgd_same_hardware_finish: getToggleValue('doorHardware'),
                 sgd_same_frame_color: getToggleValue('doorFrameColor'),
+                sgd_same_door_finish: getToggleValue('doorFinish'),
                 default_sgd_same_material: document.getElementById('defaultDoorType')?.value || '',
                 default_sgd_same_glass_rating: document.getElementById('defaultDoorGlass')?.value || '',
                 default_sgd_same_glass_makeup: document.getElementById('defaultDoorGlassMakeUp')?.value || '',
                 default_sgd_same_glass_color: document.getElementById('defaultDoorGlassColor')?.value || '',
-                default_sgd_same_privacy_glass: document.getElementById('defaultDoorPrivacyGlass')?.value || '',
                 default_sgd_same_tempered_glass: document.getElementById('defaultDoorTemperedGlass')?.value || '',
                 default_sgd_same_hardware_finish: document.getElementById('defaultDoorHardware')?.value || '',
                 default_sgd_same_frame_color: document.getElementById('defaultDoorFrameColor')?.value || '',
+                default_sgd_same_door_finish: document.getElementById('defaultDoorFinish')?.value || '',
 
                 // Swing door defaults (all 10 fields)
                 swing_door_same_material: getToggleValue('swingDoorMaterial'),

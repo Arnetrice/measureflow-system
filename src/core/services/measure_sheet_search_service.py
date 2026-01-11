@@ -44,6 +44,14 @@ class MeasureSheetSearchService(BaseSearchService):
                 ms.default_window_same_frame_color,
                 ms.window_same_install_method,
                 ms.default_window_same_install_method,
+                ms.window_same_glass_makeup,
+                ms.default_window_same_glass_makeup,
+                ms.window_same_glass_color,
+                ms.default_window_same_glass_color,
+                ms.window_same_privacy_glass,
+                ms.default_window_same_privacy_glass,
+                ms.window_same_tempered_glass,
+                ms.default_window_same_tempered_glass,
                 ms.sgd_same_material,
                 ms.default_sgd_same_material,
                 ms.sgd_same_glass_rating,
@@ -52,6 +60,12 @@ class MeasureSheetSearchService(BaseSearchService):
                 ms.default_sgd_same_hardware_finish,
                 ms.sgd_same_frame_color,
                 ms.default_sgd_same_frame_color,
+                ms.sgd_same_glass_makeup,
+                ms.default_sgd_same_glass_makeup,
+                ms.sgd_same_glass_color,
+                ms.default_sgd_same_glass_color,
+                ms.sgd_same_tempered_glass,
+                ms.default_sgd_same_tempered_glass,
                 ms.swing_door_same_material,
                 ms.default_swing_door_same_material,
                 ms.swing_door_same_frame_color,
@@ -70,6 +84,8 @@ class MeasureSheetSearchService(BaseSearchService):
                 ms.default_swing_door_same_bore_prep,
                 ms.swing_door_same_prefinish,
                 ms.default_swing_door_same_prefinish,
+                ms.swing_door_same_tempered_glass,
+                ms.default_swing_door_same_tempered_glass,
                 ms.spec_door_same_material,
                 ms.default_spec_door_same_material,
                 ms.spec_door_same_frame_color,
@@ -88,6 +104,8 @@ class MeasureSheetSearchService(BaseSearchService):
                 ms.default_spec_door_same_bore_prep,
                 ms.spec_door_same_prefinish,
                 ms.default_spec_door_same_prefinish,
+                ms.spec_door_same_tempered_glass,
+                ms.default_spec_door_same_tempered_glass,
                 c.first_name,
                 c.last_name,
                 c.email,
@@ -135,6 +153,14 @@ class MeasureSheetSearchService(BaseSearchService):
                 ms.default_window_same_frame_color,
                 ms.window_same_install_method,
                 ms.default_window_same_install_method,
+                ms.window_same_glass_makeup,
+                ms.default_window_same_glass_makeup,
+                ms.window_same_glass_color,
+                ms.default_window_same_glass_color,
+                ms.window_same_privacy_glass,
+                ms.default_window_same_privacy_glass,
+                ms.window_same_tempered_glass,
+                ms.default_window_same_tempered_glass,
                 ms.sgd_same_material,
                 ms.default_sgd_same_material,
                 ms.sgd_same_glass_rating,
@@ -143,6 +169,12 @@ class MeasureSheetSearchService(BaseSearchService):
                 ms.default_sgd_same_hardware_finish,
                 ms.sgd_same_frame_color,
                 ms.default_sgd_same_frame_color,
+                ms.sgd_same_glass_makeup,
+                ms.default_sgd_same_glass_makeup,
+                ms.sgd_same_glass_color,
+                ms.default_sgd_same_glass_color,
+                ms.sgd_same_tempered_glass,
+                ms.default_sgd_same_tempered_glass,
                 ms.swing_door_same_material,
                 ms.default_swing_door_same_material,
                 ms.swing_door_same_frame_color,
@@ -161,6 +193,8 @@ class MeasureSheetSearchService(BaseSearchService):
                 ms.default_swing_door_same_bore_prep,
                 ms.swing_door_same_prefinish,
                 ms.default_swing_door_same_prefinish,
+                ms.swing_door_same_tempered_glass,
+                ms.default_swing_door_same_tempered_glass,
                 ms.spec_door_same_material,
                 ms.default_spec_door_same_material,
                 ms.spec_door_same_frame_color,
@@ -178,7 +212,9 @@ class MeasureSheetSearchService(BaseSearchService):
                 ms.spec_door_same_bore_prep,
                 ms.default_spec_door_same_bore_prep,
                 ms.spec_door_same_prefinish,
-                ms.default_spec_door_same_prefinish
+                ms.default_spec_door_same_prefinish,
+                ms.spec_door_same_tempered_glass,
+                ms.default_spec_door_same_tempered_glass
             FROM measure_sheets ms
             WHERE ms.measure_sheet_id = :measure_id OR ms.project_number = :measure_id
             """
@@ -213,67 +249,85 @@ class MeasureSheetSearchService(BaseSearchService):
                     'default_window_same_frame_color': row[24],
                     'window_same_install_method': bool(row[25]),
                     'default_window_same_install_method': row[26],
-                    'sgd_same_material': bool(row[27]),
-                    'default_sgd_same_material': row[28],
-                    'sgd_same_glass_rating': bool(row[29]),
-                    'default_sgd_same_glass_rating': row[30],
-                    'sgd_same_hardware_finish': bool(row[31]),
-                    'default_sgd_same_hardware_finish': row[32],
-                    'sgd_same_frame_color': bool(row[33]),
-                    'default_sgd_same_frame_color': row[34],
-                    # Swing Door defaults (9 fields)
-                    'swing_door_same_material': bool(row[35]),
-                    'default_swing_door_same_material': row[36],
-                    'swing_door_same_frame_color': bool(row[37]),
-                    'default_swing_door_same_frame_color': row[38],
-                    'swing_door_same_glass_rating': bool(row[39]),
-                    'default_swing_door_same_glass_rating': row[40],
-                    'swing_door_same_glass_makeup': bool(row[41]),
-                    'default_swing_door_same_glass_makeup': row[42],
-                    'swing_door_same_glass_color': bool(row[43]),
-                    'default_swing_door_same_glass_color': row[44],
-                    'swing_door_same_privacy_glass': bool(row[45]),
-                    'default_swing_door_same_privacy_glass': row[46],
-                    'swing_door_same_hardware_finish': bool(row[47]),
-                    'default_swing_door_same_hardware_finish': row[48],
-                    'swing_door_same_bore_prep': bool(row[49]),
-                    'default_swing_door_same_bore_prep': row[50],
-                    'swing_door_same_prefinish': bool(row[51]),
-                    'default_swing_door_same_prefinish': row[52],
-                    # Specialty Door defaults (9 fields)
-                    'spec_door_same_material': bool(row[53]),
-                    'default_spec_door_same_material': row[54],
-                    'spec_door_same_frame_color': bool(row[55]),
-                    'default_spec_door_same_frame_color': row[56],
-                    'spec_door_same_glass_rating': bool(row[57]),
-                    'default_spec_door_same_glass_rating': row[58],
-                    'spec_door_same_glass_makeup': bool(row[59]),
-                    'default_spec_door_same_glass_makeup': row[60],
-                    'spec_door_same_glass_color': bool(row[61]),
-                    'default_spec_door_same_glass_color': row[62],
-                    'spec_door_same_privacy_glass': bool(row[63]),
-                    'default_spec_door_same_privacy_glass': row[64],
-                    'spec_door_same_hardware_finish': bool(row[65]),
-                    'default_spec_door_same_hardware_finish': row[66],
-                    'spec_door_same_bore_prep': bool(row[67]),
-                    'default_spec_door_same_bore_prep': row[68],
-                    'spec_door_same_prefinish': bool(row[69]),
-                    'default_spec_door_same_prefinish': row[70],
+                    'window_same_glass_makeup': bool(row[27]),
+                    'default_window_same_glass_makeup': row[28],
+                    'window_same_glass_color': bool(row[29]),
+                    'default_window_same_glass_color': row[30],
+                    'window_same_privacy_glass': bool(row[31]),
+                    'default_window_same_privacy_glass': row[32],
+                    'window_same_tempered_glass': bool(row[33]),
+                    'default_window_same_tempered_glass': row[34],
+                    'sgd_same_material': bool(row[35]),
+                    'default_sgd_same_material': row[36],
+                    'sgd_same_glass_rating': bool(row[37]),
+                    'default_sgd_same_glass_rating': row[38],
+                    'sgd_same_hardware_finish': bool(row[39]),
+                    'default_sgd_same_hardware_finish': row[40],
+                    'sgd_same_frame_color': bool(row[41]),
+                    'default_sgd_same_frame_color': row[42],
+                    'sgd_same_glass_makeup': bool(row[43]),
+                    'default_sgd_same_glass_makeup': row[44],
+                    'sgd_same_glass_color': bool(row[45]),
+                    'default_sgd_same_glass_color': row[46],
+                    'sgd_same_tempered_glass': bool(row[47]),
+                    'default_sgd_same_tempered_glass': row[48],
+                    # Swing Door defaults (10 pairs = 20 columns)
+                    'swing_door_same_material': bool(row[49]),
+                    'default_swing_door_same_material': row[50],
+                    'swing_door_same_frame_color': bool(row[51]),
+                    'default_swing_door_same_frame_color': row[52],
+                    'swing_door_same_glass_rating': bool(row[53]),
+                    'default_swing_door_same_glass_rating': row[54],
+                    'swing_door_same_glass_makeup': bool(row[55]),
+                    'default_swing_door_same_glass_makeup': row[56],
+                    'swing_door_same_glass_color': bool(row[57]),
+                    'default_swing_door_same_glass_color': row[58],
+                    'swing_door_same_privacy_glass': bool(row[59]),
+                    'default_swing_door_same_privacy_glass': row[60],
+                    'swing_door_same_hardware_finish': bool(row[61]),
+                    'default_swing_door_same_hardware_finish': row[62],
+                    'swing_door_same_bore_prep': bool(row[63]),
+                    'default_swing_door_same_bore_prep': row[64],
+                    'swing_door_same_prefinish': bool(row[65]),
+                    'default_swing_door_same_prefinish': row[66],
+                    'swing_door_same_tempered_glass': bool(row[67]),
+                    'default_swing_door_same_tempered_glass': row[68],
+                    # Specialty Door defaults (10 pairs = 20 columns)
+                    'spec_door_same_material': bool(row[69]),
+                    'default_spec_door_same_material': row[70],
+                    'spec_door_same_frame_color': bool(row[71]),
+                    'default_spec_door_same_frame_color': row[72],
+                    'spec_door_same_glass_rating': bool(row[73]),
+                    'default_spec_door_same_glass_rating': row[74],
+                    'spec_door_same_glass_makeup': bool(row[75]),
+                    'default_spec_door_same_glass_makeup': row[76],
+                    'spec_door_same_glass_color': bool(row[77]),
+                    'default_spec_door_same_glass_color': row[78],
+                    'spec_door_same_privacy_glass': bool(row[79]),
+                    'default_spec_door_same_privacy_glass': row[80],
+                    'spec_door_same_hardware_finish': bool(row[81]),
+                    'default_spec_door_same_hardware_finish': row[82],
+                    'spec_door_same_bore_prep': bool(row[83]),
+                    'default_spec_door_same_bore_prep': row[84],
+                    'spec_door_same_prefinish': bool(row[85]),
+                    'default_spec_door_same_prefinish': row[86],
+                    'spec_door_same_tempered_glass': bool(row[87]),
+                    'default_spec_door_same_tempered_glass': row[88],
                     # Customer info
-                    'customer_first_name': row[71],
-                    'customer_last_name': row[72],
-                    'customer_email': row[73],
-                    'customer_phone': row[74],
+                    'customer_first_name': row[89],
+                    'customer_last_name': row[90],
+                    'customer_email': row[91],
+                    'customer_phone': row[92],
                     # Property fields
-                    'property_nickname': row[75],
-                    'property_address': row[76],
-                    'property_address2': row[77],
-                    'property_city': row[78],
-                    'property_state': row[79],
-                    'property_zip': row[80],
-                    'property_country': row[81],
-                    'customer_name': f"{row[71]} {row[72]}",
-                    'full_address': f"{row[76]}, {row[78]}, {row[79]} {row[80]}"
+                    'property_nickname': row[93],
+                    'property_address': row[94],
+                    'property_address2': row[95],
+                    'property_city': row[96],
+                    'property_state': row[97],
+                    'property_zip': row[98],
+                    'property_country': row[99],
+                    'customer_name': f"{row[89]} {row[90]}",
+                    'full_address': f"{row[94]}, {row[96]}, {row[97]} {row[98]}"
                 }
             else:
                 return {
@@ -398,6 +452,8 @@ class MeasureSheetSearchService(BaseSearchService):
             ext_casing_pattern,
             drywall,
             stucco,
+            buck,
+            oriel_sash,
             wocd,
             mulled,
             cutdown_height,
@@ -446,8 +502,8 @@ class MeasureSheetSearchService(BaseSearchService):
                 'rough_width': row[28],
                 'rough_height': row[29],
                 'leg_height_initial': row[12],
-                'cutdown_required': row[45],
-                'cutdown_height': row[38],
+                'cutdown_required': row[47],
+                'cutdown_height': row[40],
                 'unit_type': row[8],
                 'material_type': row[16],
                 'frame_color': row[17],
@@ -461,29 +517,31 @@ class MeasureSheetSearchService(BaseSearchService):
                 'hardware_finish': row[25],
                 'door_finish': row[26],
                 'bore_prep': row[27],
-                'wocd': row[36],
-                'mulled': row[37],
-                'fin_flange': row[39],
+                'wocd': row[38],
+                'mulled': row[39],
+                'fin_flange': row[41],
                 'int_trim': row[30],
                 'int_casing_pattern': row[31],
                 'ext_trim': row[32],
                 'ext_casing_pattern': row[33],
                 'drywall': row[34],
                 'stucco': row[35],
-                'lift_scaffold': row[41],
-                'pool_screen': row[40],
-                'roof_access': row[42],
-                'product_mfg': row[43],
-                'swing_handing': row[46],
-                'decorative_glass': row[47],
-                'notes': row[44],  # notes for initial measures
+                'buck': row[36],
+                'oriel_sash': row[37],
+                'lift_scaffold': row[43],
+                'pool_screen': row[42],
+                'roof_access': row[44],
+                'product_mfg': row[45],
+                'swing_handing': row[48],
+                'decorative_glass': row[49],
+                'notes': row[46],  # notes for initial measures
                 'measure_type': row[2],
                 'final_width': row[13],  # width_final
                 'final_height': row[14],  # height_final
                 'leg_height_final': row[15],  # leg_height_final
-                'final_notes': row[44],  # notes (same as notes for now)
-                'track_depth': row[48],  # track_depth
-                'frame_depth': row[49]  # frame_depth
+                'final_notes': row[46],  # notes (same as notes for now)
+                'track_depth': row[50],  # track_depth
+                'frame_depth': row[51]  # frame_depth
             }
         
         try:
@@ -510,6 +568,17 @@ class MeasureSheetSearchService(BaseSearchService):
 
     def get_initial_line_items(self, measure_id: str) -> dict:
         """Get line items for initial measures (measure_type = 'Initial')"""
+        # Convert project number (P-XXXXX) to numeric measure_sheet_id if needed
+        actual_measure_id = measure_id
+        if isinstance(measure_id, str) and measure_id.startswith('P-'):
+            # Look up numeric ID from project number
+            with self.db_manager.get_session() as session:
+                connection = session.connection()
+                lookup_query = text("SELECT measure_sheet_id FROM measure_sheets WHERE project_number = :project_number LIMIT 1")
+                result = connection.execute(lookup_query, {"project_number": measure_id}).fetchone()
+                if result:
+                    actual_measure_id = str(result[0])
+        
         query = """
         SELECT 
             line_id,
@@ -556,6 +625,7 @@ class MeasureSheetSearchService(BaseSearchService):
             spec_door_decorative_glass,
             frame_depth,
             track_depth,
+            oriel_sash,
             notes
         FROM measure_lines 
         WHERE measure_sheet_id = :measure_id 
@@ -624,12 +694,14 @@ class MeasureSheetSearchService(BaseSearchService):
                 'decorative_glass': row[41],
                 'frame_depth': row[42],
                 'track_depth': row[43],
-                'notes': row[44]
+                'oriel_sash': row[44],
+                'notes': row[45],
+                'measure_type': 'Initial'  # Explicitly set since query filters for Initial
             }
         
         return self.execute_search_with_mapping(
             query, 
-            {"measure_id": measure_id}, 
+            {"measure_id": actual_measure_id}, 
             map_line_item_row
         )
     

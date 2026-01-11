@@ -25,10 +25,43 @@ class MeasureSheetDB:
     
     def get_measure_sheet_by_id(self, measure_id: str) -> Optional[Dict]:
         """Get measure sheet details by ID"""
+        print("="*80)
+        print(f"🚨 get_measure_sheet_by_id CALLED with measure_id: {measure_id} (type: {type(measure_id)})")
+        print("="*80)
         try:
+            measure_id_str = str(measure_id).strip() if measure_id else None
+            if not measure_id_str:
+                print(f"❌ get_measure_sheet_by_id: Empty measure_id provided")
+                return None
+                
+            print(f"🔍 get_measure_sheet_by_id: Looking for measure_id: '{measure_id_str}' (type: {type(measure_id)})")
+            
             with db_manager.get_session() as session:
                 connection = session.connection()
-                # Get measure sheet details
+                
+                # First, check if measure sheet exists (without JOIN to avoid JOIN issues)
+                check_query = text("""
+                    SELECT measure_sheet_id, project_number, customer_id 
+                    FROM measure_sheets 
+                    WHERE CAST(measure_sheet_id AS CHAR) = :measure_id 
+                       OR project_number = :measure_id
+                    LIMIT 1
+                """)
+                
+                try:
+                    check_result = connection.execute(check_query, {"measure_id": measure_id_str}).fetchone()
+                    print(f"🔍 get_measure_sheet_by_id: Check query result: {check_result}")
+                except Exception as e:
+                    print(f"❌ get_measure_sheet_by_id: Error in check query: {e}")
+                    import traceback
+                    traceback.print_exc()
+                    return None
+                
+                if not check_result:
+                    print(f"❌ get_measure_sheet_by_id: Measure sheet not found in database for: {measure_id_str}")
+                    return None
+                
+                # If found, get full details with JOIN
                 query = text("""
                 SELECT
                     ms.measure_sheet_id,
@@ -45,6 +78,10 @@ class MeasureSheetDB:
                     c.email,
                     ms.general_notes,
                     ms.manufacturers,
+                    ms.lift_scaffold,
+                    ms.pool_screen,
+                    ms.roof_access,
+                    ms.finance,
                     ms.includes_windows,
                     ms.includes_sgd,
                     ms.window_same_material,
@@ -55,6 +92,12 @@ class MeasureSheetDB:
                     ms.default_window_same_frame_color,
                     ms.window_same_install_method,
                     ms.default_window_same_install_method,
+                    ms.window_same_glass_makeup,
+                    ms.default_window_same_glass_makeup,
+                    ms.window_same_glass_color,
+                    ms.default_window_same_glass_color,
+                    ms.window_same_privacy_glass,
+                    ms.default_window_same_privacy_glass,
                     ms.window_same_tempered_glass,
                     ms.default_window_same_tempered_glass,
                     ms.sgd_same_material,
@@ -65,9 +108,25 @@ class MeasureSheetDB:
                     ms.default_sgd_same_hardware_finish,
                     ms.sgd_same_frame_color,
                     ms.default_sgd_same_frame_color,
+                    ms.sgd_same_glass_makeup,
+                    ms.default_sgd_same_glass_makeup,
+                    ms.sgd_same_glass_color,
+                    ms.default_sgd_same_glass_color,
                     ms.sgd_same_tempered_glass,
                     ms.default_sgd_same_tempered_glass,
                     ms.includes_swing_door,
+                    ms.swing_door_same_material,
+                    ms.default_swing_door_same_material,
+                    ms.swing_door_same_frame_color,
+                    ms.default_swing_door_same_frame_color,
+                    ms.swing_door_same_glass_rating,
+                    ms.default_swing_door_same_glass_rating,
+                    ms.swing_door_same_glass_makeup,
+                    ms.default_swing_door_same_glass_makeup,
+                    ms.swing_door_same_glass_color,
+                    ms.default_swing_door_same_glass_color,
+                    ms.swing_door_same_privacy_glass,
+                    ms.default_swing_door_same_privacy_glass,
                     ms.swing_door_same_prefinish,
                     ms.default_swing_door_same_prefinish,
                     ms.swing_door_same_hardware_finish,
@@ -77,6 +136,18 @@ class MeasureSheetDB:
                     ms.swing_door_same_tempered_glass,
                     ms.default_swing_door_same_tempered_glass,
                     ms.includes_spec_door,
+                    ms.spec_door_same_material,
+                    ms.default_spec_door_same_material,
+                    ms.spec_door_same_frame_color,
+                    ms.default_spec_door_same_frame_color,
+                    ms.spec_door_same_glass_rating,
+                    ms.default_spec_door_same_glass_rating,
+                    ms.spec_door_same_glass_makeup,
+                    ms.default_spec_door_same_glass_makeup,
+                    ms.spec_door_same_glass_color,
+                    ms.default_spec_door_same_glass_color,
+                    ms.spec_door_same_privacy_glass,
+                    ms.default_spec_door_same_privacy_glass,
                     ms.spec_door_same_prefinish,
                     ms.default_spec_door_same_prefinish,
                     ms.spec_door_same_hardware_finish,
@@ -87,95 +158,29 @@ class MeasureSheetDB:
                     ms.default_spec_door_same_tempered_glass,
                     ms.final_notes
                 FROM measure_sheets ms
-                JOIN customers c ON ms.customer_id = c.customer_id
-                WHERE ms.project_number = :measure_id OR CAST(ms.measure_sheet_id AS CHAR) = :measure_id
+                LEFT JOIN customers c ON ms.customer_id = c.customer_id
+                WHERE CAST(ms.measure_sheet_id AS CHAR) = :measure_id 
+                   OR ms.project_number = :measure_id
+                LIMIT 1
                 """)
                 
-                # Handle both numeric IDs and project numbers
-                # Convert to string and try project_number first (more specific), then measure_sheet_id
-                measure_id_str = str(measure_id).strip()
-                logger.info(f"🔍 Searching for measure sheet with ID: {measure_id_str} (original type: {type(measure_id).__name__})")
-                
-                # Execute query - MySQL will try project_number first, then CAST measure_sheet_id to string
-                # This handles both P-01472 (project_number) and numeric IDs (measure_sheet_id)
                 result = connection.execute(query, {"measure_id": measure_id_str}).fetchone()
-                
-                # If not found and it looks numeric, also try as integer for measure_sheet_id
-                if not result and measure_id_str.isdigit():
-                    logger.info(f"🔍 Retrying with integer lookup: {int(measure_id_str)}")
-                    query_int = text("""
-                    SELECT
-                        ms.measure_sheet_id,
-                        ms.branch,
-                        ms.project_number,
-                        ms.version,
-                        ms.customer_id,
-                        ms.created_at,
-                        ms.measure_status,
-                        ms.final_measure_status,
-                        CONCAT(c.first_name, ' ', c.last_name) as customer_name,
-                        CONCAT(c.address, ', ', c.city, ', ', c.state, ' ', c.zip) as full_address,
-                        c.primary_phone,
-                        c.email,
-                        ms.general_notes,
-                        ms.manufacturers,
-                        ms.includes_windows,
-                        ms.includes_sgd,
-                        ms.window_same_material,
-                        ms.default_window_same_material,
-                        ms.window_same_glass_rating,
-                        ms.default_window_same_glass_rating,
-                        ms.window_same_frame_color,
-                        ms.default_window_same_frame_color,
-                        ms.window_same_install_method,
-                        ms.default_window_same_install_method,
-                        ms.window_same_tempered_glass,
-                        ms.default_window_same_tempered_glass,
-                        ms.sgd_same_material,
-                        ms.default_sgd_same_material,
-                        ms.sgd_same_glass_rating,
-                        ms.default_sgd_same_glass_rating,
-                        ms.sgd_same_hardware_finish,
-                        ms.default_sgd_same_hardware_finish,
-                        ms.sgd_same_frame_color,
-                        ms.default_sgd_same_frame_color,
-                        ms.sgd_same_tempered_glass,
-                        ms.default_sgd_same_tempered_glass,
-                        ms.includes_swing_door,
-                        ms.swing_door_same_prefinish,
-                        ms.default_swing_door_same_prefinish,
-                        ms.swing_door_same_hardware_finish,
-                        ms.default_swing_door_same_hardware_finish,
-                        ms.swing_door_same_bore_prep,
-                        ms.default_swing_door_same_bore_prep,
-                        ms.swing_door_same_tempered_glass,
-                        ms.default_swing_door_same_tempered_glass,
-                        ms.includes_spec_door,
-                        ms.spec_door_same_prefinish,
-                        ms.default_spec_door_same_prefinish,
-                        ms.spec_door_same_hardware_finish,
-                        ms.default_spec_door_same_hardware_finish,
-                        ms.spec_door_same_bore_prep,
-                        ms.default_spec_door_same_bore_prep,
-                        ms.spec_door_same_tempered_glass,
-                        ms.default_spec_door_same_tempered_glass,
-                        ms.final_notes
-                    FROM measure_sheets ms
-                    JOIN customers c ON ms.customer_id = c.customer_id
-                    WHERE ms.measure_sheet_id = :measure_id_int
-                    """)
-                    result = connection.execute(query_int, {"measure_id_int": int(measure_id_str)}).fetchone()
+                print(f"🔍 get_measure_sheet_by_id: Full query result: {result is not None}")
+                if result:
+                    print(f"🔍 get_measure_sheet_by_id: Service options from DB:")
+                    print(f"   lift_scaffold: {result[14]} (type: {type(result[14])})")
+                    print(f"   pool_screen: {result[15]} (type: {type(result[15])})")
+                    print(f"   roof_access: {result[16]} (type: {type(result[16])})")
+                    print(f"   finance: {result[17]} (type: {type(result[17])})")
                 
                 if not result:
                     return None
                     
                 # Convert boolean values back to readable strings
-                # Note: Index positions after removing door_same_tempered_glass (was at index 34)
-                includes_windows = 'Yes' if result[14] == 1 else 'No' if result[14] == 0 else 'Yes'
-                includes_sgd = 'Yes' if result[15] == 1 else 'No' if result[15] == 0 else 'Yes'
-                # After removing door_same_tempered_glass, swing_door fields shift by 2 positions
-                includes_swing_door = 'Yes' if result[34] == 1 else 'No' if result[34] == 0 else 'Yes'
-                includes_spec_door = 'Yes' if result[43] == 1 else 'No' if result[43] == 0 else 'Yes'
+                includes_windows = 'Yes' if result[18] == 1 else 'No' if result[18] == 0 else 'Yes'
+                includes_sgd = 'Yes' if result[19] == 1 else 'No' if result[19] == 0 else 'Yes'
+                includes_swing_door = 'Yes' if result[50] == 1 else 'No' if result[50] == 0 else 'Yes'
+                includes_spec_door = 'Yes' if result[71] == 1 else 'No' if result[71] == 0 else 'Yes'
 
                 measure_sheet = {
                     'measure_sheet_id': result[0],
@@ -193,51 +198,89 @@ class MeasureSheetDB:
                     # Project specifications from database
                     'general_notes': result[12] or '',
                     'manufacturers': json.loads(result[13]) if result[13] else [],
+                    'lift_scaffold': bool(result[14]) if result[14] is not None else False,
+                    'pool_screen': bool(result[15]) if result[15] is not None else False,
+                    'roof_access': bool(result[16]) if result[16] is not None else False,
+                    'finance': bool(result[17]) if result[17] is not None else False,
                     'includes_windows': includes_windows,
                     'includes_sgd': includes_sgd,
                     'includes_swing_door': includes_swing_door,
                     'includes_spec_door': includes_spec_door,
                     # Window defaults
-                    'window_same_material': result[16] or False,
-                    'default_window_same_material': result[17] or '',
-                    'window_same_glass_rating': result[18] or False,
-                    'default_window_same_glass_rating': result[19] or '',
-                    'window_same_frame_color': result[20] or False,
-                    'default_window_same_frame_color': result[21] or '',
-                    'window_same_install_method': result[22] or False,
-                    'default_window_same_install_method': result[23] or '',
-                    'window_same_tempered_glass': result[24] or False,
-                    'default_window_same_tempered_glass': result[25] or '',
+                    'window_same_material': result[20] or False,
+                    'default_window_same_material': result[21] or '',
+                    'window_same_glass_rating': result[22] or False,
+                    'default_window_same_glass_rating': result[23] or '',
+                    'window_same_frame_color': result[24] or False,
+                    'default_window_same_frame_color': result[25] or '',
+                    'window_same_install_method': result[26] or False,
+                    'default_window_same_install_method': result[27] or '',
+                    'window_same_glass_makeup': result[28] or False,
+                    'default_window_same_glass_makeup': result[29] or '',
+                    'window_same_glass_color': result[30] or False,
+                    'default_window_same_glass_color': result[31] or '',
+                    'window_same_privacy_glass': result[32] or False,
+                    'default_window_same_privacy_glass': result[33] or '',
+                    'window_same_tempered_glass': result[34] or False,
+                    'default_window_same_tempered_glass': result[35] or '',
                     # Sliding Glass Door defaults
-                    'sgd_same_material': result[26] or False,
-                    'default_sgd_same_material': result[27] or '',
-                    'sgd_same_glass_rating': result[28] or False,
-                    'default_sgd_same_glass_rating': result[29] or '',
-                    'sgd_same_hardware_finish': result[30] or False,
-                    'default_sgd_same_hardware_finish': result[31] or '',
-                    'sgd_same_frame_color': result[32] or False,
-                    'default_sgd_same_frame_color': result[33] or '',
-                    'sgd_same_tempered_glass': result[34] or False,
-                    'default_sgd_same_tempered_glass': result[35] or '',
+                    'sgd_same_material': result[36] or False,
+                    'default_sgd_same_material': result[37] or '',
+                    'sgd_same_glass_rating': result[38] or False,
+                    'default_sgd_same_glass_rating': result[39] or '',
+                    'sgd_same_hardware_finish': result[40] or False,
+                    'default_sgd_same_hardware_finish': result[41] or '',
+                    'sgd_same_frame_color': result[42] or False,
+                    'default_sgd_same_frame_color': result[43] or '',
+                    'sgd_same_glass_makeup': result[44] or False,
+                    'default_sgd_same_glass_makeup': result[45] or '',
+                    'sgd_same_glass_color': result[46] or False,
+                    'default_sgd_same_glass_color': result[47] or '',
+                    'sgd_same_tempered_glass': result[48] or False,
+                    'default_sgd_same_tempered_glass': result[49] or '',
                     # Swing Door defaults
-                    'swing_door_same_prefinish': result[36] or False,
-                    'default_swing_door_same_prefinish': result[37] or '',
-                    'swing_door_same_hardware_finish': result[38] or False,
-                    'default_swing_door_same_hardware_finish': result[39] or '',
-                    'swing_door_same_bore_prep': result[40] or False,
-                    'default_swing_door_same_bore_prep': result[41] or '',
-                    'swing_door_same_tempered_glass': result[42] or False,
-                    'default_swing_door_same_tempered_glass': result[43] or '',
+                    'swing_door_same_material': result[51] or False,
+                    'default_swing_door_same_material': result[52] or '',
+                    'swing_door_same_frame_color': result[53] or False,
+                    'default_swing_door_same_frame_color': result[54] or '',
+                    'swing_door_same_glass_rating': result[55] or False,
+                    'default_swing_door_same_glass_rating': result[56] or '',
+                    'swing_door_same_glass_makeup': result[57] or False,
+                    'default_swing_door_same_glass_makeup': result[58] or '',
+                    'swing_door_same_glass_color': result[59] or False,
+                    'default_swing_door_same_glass_color': result[60] or '',
+                    'swing_door_same_privacy_glass': result[61] or False,
+                    'default_swing_door_same_privacy_glass': result[62] or '',
+                    'swing_door_same_prefinish': result[63] or False,
+                    'default_swing_door_same_prefinish': result[64] or '',
+                    'swing_door_same_hardware_finish': result[65] or False,
+                    'default_swing_door_same_hardware_finish': result[66] or '',
+                    'swing_door_same_bore_prep': result[67] or False,
+                    'default_swing_door_same_bore_prep': result[68] or '',
+                    'swing_door_same_tempered_glass': result[69] or False,
+                    'default_swing_door_same_tempered_glass': result[70] or '',
                     # Specialty Door defaults
-                    'spec_door_same_prefinish': result[44] or False,
-                    'default_spec_door_same_prefinish': result[45] or '',
-                    'spec_door_same_hardware_finish': result[46] or False,
-                    'default_spec_door_same_hardware_finish': result[47] or '',
-                    'spec_door_same_bore_prep': result[48] or False,
-                    'default_spec_door_same_bore_prep': result[49] or '',
-                    'spec_door_same_tempered_glass': result[50] or False,
-                    'default_spec_door_same_tempered_glass': result[51] or '',
-                    'final_notes': result[52] or ''
+                    'spec_door_same_material': result[72] or False,
+                    'default_spec_door_same_material': result[73] or '',
+                    'spec_door_same_frame_color': result[74] or False,
+                    'default_spec_door_same_frame_color': result[75] or '',
+                    'spec_door_same_glass_rating': result[76] or False,
+                    'default_spec_door_same_glass_rating': result[77] or '',
+                    'spec_door_same_glass_makeup': result[78] or False,
+                    'default_spec_door_same_glass_makeup': result[79] or '',
+                    'spec_door_same_glass_color': result[80] or False,
+                    'default_spec_door_same_glass_color': result[81] or '',
+                    'spec_door_same_privacy_glass': result[82] or False,
+                    'default_spec_door_same_privacy_glass': result[83] or '',
+                    'spec_door_same_prefinish': result[84] or False,
+                    'default_spec_door_same_prefinish': result[85] or '',
+                    'spec_door_same_hardware_finish': result[86] or False,
+                    'default_spec_door_same_hardware_finish': result[87] or '',
+                    'spec_door_same_bore_prep': result[88] or False,
+                    'default_spec_door_same_bore_prep': result[89] or '',
+                    'spec_door_same_tempered_glass': result[90] or False,
+                    'default_spec_door_same_tempered_glass': result[91] or '',
+                    'final_notes': result[92] or ''
                 }
                 
                 # Get measure lines
@@ -286,6 +329,9 @@ class MeasureSheetDB:
                 return measure_sheet
                 
         except Exception as e:
+            print(f"❌❌❌ EXCEPTION in get_measure_sheet_by_id: {str(e)}")
+            import traceback
+            traceback.print_exc()
             logger.error(f"Error getting measure sheet: {str(e)}")
             return None
     
@@ -390,23 +436,34 @@ class MeasureSheetDB:
             print(f"📊 Final measurements data: {final_measurements}")
             print(f"📝 Is draft: {is_draft}")
             
-            # First, get the actual numeric measure_sheet_id if measure_id is a project_number
-            measure_sheet_info = self.get_measure_sheet_by_id(measure_id)
-            if not measure_sheet_info:
-                return {
-                    "success": False,
-                    "success_count": 0,
-                    "error_count": len(final_measurements),
-                    "total_count": len(final_measurements),
-                    "errors": [f"Measure sheet {measure_id} not found"]
-                }
-            
-            # Use the numeric measure_sheet_id for the UPDATE query
-            numeric_measure_id = measure_sheet_info.get('measure_sheet_id')
-            print(f"📌 Using numeric measure_sheet_id: {numeric_measure_id} (from project_number: {measure_id})")
-            
             with db_manager.get_session() as session:
                 connection = session.connection()
+                
+                # First, get the numeric measure_sheet_id from the database
+                # measure_id could be a project_number (P-01472) or numeric ID
+                print(f"🔍 Looking up measure_sheet_id for: {measure_id} (type: {type(measure_id)})")
+                
+                id_query = text("""
+                    SELECT measure_sheet_id 
+                    FROM measure_sheets 
+                    WHERE CAST(measure_sheet_id AS CHAR) = :measure_id 
+                       OR project_number = :measure_id
+                    LIMIT 1
+                """)
+                
+                # Use the measure_id as-is (could be string or numeric)
+                id_result = connection.execute(id_query, {"measure_id": str(measure_id)}).fetchone()
+                
+                if not id_result:
+                    print(f"❌ No measure sheet found for: {measure_id}")
+                    return {
+                        "success": False,
+                        "error": f"Measure sheet not found: {measure_id}",
+                        "message": f"Could not find measure sheet with ID {measure_id}"
+                    }
+                
+                numeric_measure_sheet_id = int(id_result[0])
+                print(f"✅ Found measure_sheet_id: {numeric_measure_sheet_id} for measure_id: {measure_id}")
                 
                 success_count = 0
                 error_count = 0
@@ -430,9 +487,10 @@ class MeasureSheetDB:
                             track_depth = :track_depth,
                             frame_depth = :frame_depth,
                             stucco = :stucco,
+                            buck = :buck,
                             fin_flange = :fin_flange,
                             notes = :final_notes
-                        WHERE measure_sheet_id = :measure_id
+                        WHERE measure_sheet_id = :measure_sheet_id
                           AND line_id = :line_id
                           AND measure_type = 'Final'
                         """)
@@ -444,39 +502,25 @@ class MeasureSheetDB:
                             "track_depth": measurement.get('track_depth'),
                             "frame_depth": measurement.get('frame_depth'),
                             "stucco": measurement.get('stucco'),
+                            "buck": measurement.get('buck'),
                             "fin_flange": measurement.get('fin_flange'),
-                            "final_notes": measurement.get('final_notes') or final_notes,
-                            "measure_id": numeric_measure_id,  # Use numeric ID for database query
+                            "final_notes": measurement.get('final_notes'),
+                            "measure_sheet_id": numeric_measure_sheet_id,
                             "line_id": line_id
                         }
                         
                         print(f"📝 Updating line {line_id} with params: {params}")
-                        print(f"🔍 Query will search for: measure_sheet_id={numeric_measure_id}, line_id={line_id}, measure_type='Final'")
                         
                         result = connection.execute(query, params)
                         rows_affected = result.rowcount
                         
                         if rows_affected > 0:
                             success_count += 1
-                            print(f"✅ Successfully updated line {line_id} (rows affected: {rows_affected})")
+                            print(f"✅ Successfully updated line {line_id}")
                         else:
                             error_count += 1
                             errors.append(f"No rows updated for line {line_id}")
                             print(f"⚠️ No rows updated for line {line_id}")
-                            # Debug: Check if the line exists
-                            check_query = text("""
-                                SELECT line_id, measure_type, line_item_number 
-                                FROM measure_lines 
-                                WHERE measure_sheet_id = :measure_id AND line_id = :line_id
-                            """)
-                            check_result = connection.execute(check_query, {
-                                "measure_id": numeric_measure_id,
-                                "line_id": line_id
-                            }).fetchone()
-                            if check_result:
-                                print(f"🔍 Line exists but measure_type is '{check_result[1]}' (expected 'Final')")
-                            else:
-                                print(f"🔍 Line {line_id} does not exist for measure_sheet_id {numeric_measure_id}")
                             
                     except Exception as e:
                         error_count += 1
@@ -490,9 +534,9 @@ class MeasureSheetDB:
                         notes_query = text("""
                         UPDATE measure_sheets 
                         SET final_notes = :final_notes
-                        WHERE measure_sheet_id = :measure_id
+                        WHERE measure_sheet_id = :measure_sheet_id
                         """)
-                        connection.execute(notes_query, {"final_notes": final_notes, "measure_id": measure_id})
+                        connection.execute(notes_query, {"final_notes": final_notes, "measure_sheet_id": numeric_measure_sheet_id})
                         print(f"✅ Updated measure sheet {measure_id} final notes")
                     except Exception as e:
                         print(f"⚠️ Error updating measure sheet final notes: {str(e)}")
@@ -503,9 +547,9 @@ class MeasureSheetDB:
                         final_status_query = text("""
                         UPDATE measure_sheets 
                         SET final_measure_status = 'Completed'
-                        WHERE measure_sheet_id = :measure_id
+                        WHERE measure_sheet_id = :measure_sheet_id
                         """)
-                        connection.execute(final_status_query, {"measure_id": measure_id})
+                        connection.execute(final_status_query, {"measure_sheet_id": numeric_measure_sheet_id})
                         print(f"✅ Updated measure sheet {measure_id} final status to Completed")
                     except Exception as e:
                         print(f"⚠️ Error updating final measure status: {str(e)}")
@@ -950,7 +994,7 @@ class MeasureSheetDB:
                 """), {
                     "project_number": sheet_metadata.get('project_number', ''),
                     "version": sheet_metadata.get('version', ''),
-                    "general_notes": sheet_metadata.get('general_notes', ''),
+                    "general_notes": sheet_metadata.get('notes') or sheet_metadata.get('general_notes', ''),
                     "manufacturers": manufacturers_json,
                     "measure_status": measure_status,
                     "created_by": sheet_metadata.get('created_by', ''),
@@ -960,6 +1004,10 @@ class MeasureSheetDB:
                 
                 # Debug: Log what we're about to save
                 print(f"💾 DEBUG: About to save toggle values:")
+                print(f"   lift_scaffold: {payload.get('lift_scaffold')} -> {1 if payload.get('lift_scaffold') else 0}")
+                print(f"   pool_screen: {payload.get('pool_screen')} -> {1 if payload.get('pool_screen') else 0}")
+                print(f"   roof_access: {payload.get('roof_access')} -> {1 if payload.get('roof_access') else 0}")
+                print(f"   finance: {payload.get('finance')} -> {1 if payload.get('finance') else 0}")
                 print(f"   includes_windows: {payload.get('includes_windows')} -> {1 if payload.get('includes_windows') else 0}")
                 print(f"   includes_sgd: {payload.get('includes_sgd')} -> {1 if payload.get('includes_sgd') else 0}")
                 print(f"   includes_swing_door: {payload.get('includes_swing_door')} -> {1 if payload.get('includes_swing_door') else 0}")
@@ -980,6 +1028,12 @@ class MeasureSheetDB:
                         includes_swing_door = :includes_swing_door,
                         includes_spec_door = :includes_spec_door,
                         
+                        -- Service options
+                        lift_scaffold = :lift_scaffold,
+                        pool_screen = :pool_screen,
+                        roof_access = :roof_access,
+                        finance = :finance,
+                        
                         -- Window defaults
                         window_same_material = :window_same_material,
                         default_window_same_material = :default_window_same_material,
@@ -989,6 +1043,14 @@ class MeasureSheetDB:
                         default_window_same_frame_color = :default_window_same_frame_color,
                         window_same_install_method = :window_same_install_method,
                         default_window_same_install_method = :default_window_same_install_method,
+                        window_same_glass_makeup = :window_same_glass_makeup,
+                        default_window_same_glass_makeup = :default_window_same_glass_makeup,
+                        window_same_glass_color = :window_same_glass_color,
+                        default_window_same_glass_color = :default_window_same_glass_color,
+                        window_same_privacy_glass = :window_same_privacy_glass,
+                        default_window_same_privacy_glass = :default_window_same_privacy_glass,
+                        window_same_tempered_glass = :window_same_tempered_glass,
+                        default_window_same_tempered_glass = :default_window_same_tempered_glass,
                         
                         -- Sliding Glass Door defaults
                         sgd_same_material = :sgd_same_material,
@@ -999,6 +1061,12 @@ class MeasureSheetDB:
                         default_sgd_same_hardware_finish = :default_sgd_same_hardware_finish,
                         sgd_same_frame_color = :sgd_same_frame_color,
                         default_sgd_same_frame_color = :default_sgd_same_frame_color,
+                        sgd_same_glass_makeup = :sgd_same_glass_makeup,
+                        default_sgd_same_glass_makeup = :default_sgd_same_glass_makeup,
+                        sgd_same_glass_color = :sgd_same_glass_color,
+                        default_sgd_same_glass_color = :default_sgd_same_glass_color,
+                        sgd_same_tempered_glass = :sgd_same_tempered_glass,
+                        default_sgd_same_tempered_glass = :default_sgd_same_tempered_glass,
                         
                         -- Swing Door defaults
                         swing_door_same_material = :swing_door_same_material,
@@ -1019,6 +1087,8 @@ class MeasureSheetDB:
                         default_swing_door_same_bore_prep = :default_swing_door_same_bore_prep,
                         swing_door_same_prefinish = :swing_door_same_prefinish,
                         default_swing_door_same_prefinish = :default_swing_door_same_prefinish,
+                        swing_door_same_tempered_glass = :swing_door_same_tempered_glass,
+                        default_swing_door_same_tempered_glass = :default_swing_door_same_tempered_glass,
                         
                         -- Specialty Door defaults
                         spec_door_same_material = :spec_door_same_material,
@@ -1038,7 +1108,9 @@ class MeasureSheetDB:
                         spec_door_same_bore_prep = :spec_door_same_bore_prep,
                         default_spec_door_same_bore_prep = :default_spec_door_same_bore_prep,
                         spec_door_same_prefinish = :spec_door_same_prefinish,
-                        default_spec_door_same_prefinish = :default_spec_door_same_prefinish
+                        default_spec_door_same_prefinish = :default_spec_door_same_prefinish,
+                        spec_door_same_tempered_glass = :spec_door_same_tempered_glass,
+                        default_spec_door_same_tempered_glass = :default_spec_door_same_tempered_glass
                     WHERE measure_sheet_id = :measure_id
                 """), {
                     # Product group toggles
@@ -1046,6 +1118,10 @@ class MeasureSheetDB:
                     "includes_sgd": 1 if payload.get('includes_sgd') else 0,
                     "includes_swing_door": 1 if payload.get('includes_swing_door') else 0,
                     "includes_spec_door": 1 if payload.get('includes_spec_door') else 0,
+                    "lift_scaffold": 1 if payload.get('lift_scaffold') else 0,
+                    "pool_screen": 1 if payload.get('pool_screen') else 0,
+                    "roof_access": 1 if payload.get('roof_access') else 0,
+                    "finance": 1 if payload.get('finance') else 0,
                     
                     # Window defaults
                     "window_same_material": 1 if payload.get('window_same_material') else 0,
@@ -1056,6 +1132,14 @@ class MeasureSheetDB:
                     "default_window_same_frame_color": payload.get('default_window_same_frame_color', ''),
                     "window_same_install_method": 1 if payload.get('window_same_install_method') else 0,
                     "default_window_same_install_method": payload.get('default_window_same_install_method', ''),
+                    "window_same_glass_makeup": 1 if payload.get('window_same_glass_makeup') else 0,
+                    "default_window_same_glass_makeup": payload.get('default_window_same_glass_makeup', ''),
+                    "window_same_glass_color": 1 if payload.get('window_same_glass_color') else 0,
+                    "default_window_same_glass_color": payload.get('default_window_same_glass_color', ''),
+                    "window_same_privacy_glass": 1 if payload.get('window_same_privacy_glass') else 0,
+                    "default_window_same_privacy_glass": payload.get('default_window_same_privacy_glass', ''),
+                    "window_same_tempered_glass": 1 if payload.get('window_same_tempered_glass') else 0,
+                    "default_window_same_tempered_glass": payload.get('default_window_same_tempered_glass', ''),
                     
                     # Sliding Glass Door defaults
                     "sgd_same_material": 1 if payload.get('sgd_same_material') else 0,
@@ -1066,6 +1150,12 @@ class MeasureSheetDB:
                     "default_sgd_same_hardware_finish": payload.get('default_sgd_same_hardware_finish', ''),
                     "sgd_same_frame_color": 1 if payload.get('sgd_same_frame_color') else 0,
                     "default_sgd_same_frame_color": payload.get('default_sgd_same_frame_color', ''),
+                    "sgd_same_glass_makeup": 1 if payload.get('sgd_same_glass_makeup') else 0,
+                    "default_sgd_same_glass_makeup": payload.get('default_sgd_same_glass_makeup', ''),
+                    "sgd_same_glass_color": 1 if payload.get('sgd_same_glass_color') else 0,
+                    "default_sgd_same_glass_color": payload.get('default_sgd_same_glass_color', ''),
+                    "sgd_same_tempered_glass": 1 if payload.get('sgd_same_tempered_glass') else 0,
+                    "default_sgd_same_tempered_glass": payload.get('default_sgd_same_tempered_glass', ''),
                     
                     # Swing Door defaults
                     "swing_door_same_material": 1 if payload.get('swing_door_same_material') else 0,
@@ -1086,6 +1176,8 @@ class MeasureSheetDB:
                     "default_swing_door_same_bore_prep": payload.get('default_swing_door_same_bore_prep', ''),
                     "swing_door_same_prefinish": 1 if payload.get('swing_door_same_prefinish') else 0,
                     "default_swing_door_same_prefinish": payload.get('default_swing_door_same_prefinish', ''),
+                    "swing_door_same_tempered_glass": 1 if payload.get('swing_door_same_tempered_glass') else 0,
+                    "default_swing_door_same_tempered_glass": payload.get('default_swing_door_same_tempered_glass', ''),
                     
                     # Specialty Door defaults
                     "spec_door_same_material": 1 if payload.get('spec_door_same_material') else 0,
@@ -1106,6 +1198,8 @@ class MeasureSheetDB:
                     "default_spec_door_same_bore_prep": payload.get('default_spec_door_same_bore_prep', ''),
                     "spec_door_same_prefinish": 1 if payload.get('spec_door_same_prefinish') else 0,
                     "default_spec_door_same_prefinish": payload.get('default_spec_door_same_prefinish', ''),
+                    "spec_door_same_tempered_glass": 1 if payload.get('spec_door_same_tempered_glass') else 0,
+                    "default_spec_door_same_tempered_glass": payload.get('default_spec_door_same_tempered_glass', ''),
                     
                     "measure_id": measure_id
                 })
@@ -1676,8 +1770,12 @@ class MeasureSheetDB:
             "track_depth": safe_float(line_item.get('track_depth')),
             "swing_handing": line_item.get('swing_handing', ''),
             "spec_door_decorative_glass": line_item.get('decorative_glass', ''),
-            "wocd": 1 if line_item.get('wocd', False) else 0,
-            "mulled": 1 if line_item.get('mulled', False) else 0,
+            # Convert wocd to integer: handle '1', 1, True as 1, everything else as 0
+            "wocd": 1 if line_item.get('wocd') in ['1', 1, True, 'true', 'True'] else 0,
+            # Convert mulled to integer: handle '1', 1, True as 1, everything else as 0
+            "mulled": 1 if line_item.get('mulled') in ['1', 1, True, 'true', 'True'] else 0,
+            # Convert oriel_sash to integer: handle '1', 1, True as 1, everything else as 0
+            "oriel_sash": 1 if line_item.get('oriel_sash') in ['1', 1, True, 'true', 'True'] else 0,
             "fin_flange": line_item.get('fin_flange', ''),
             "int_trim": line_item.get('int_trim', ''),
             "int_casing_pattern": line_item.get('int_casing_pattern', ''),
@@ -1705,7 +1803,7 @@ class MeasureSheetDB:
                 measure_sheet_id, line_item_number, room, product_type, width_initial, height_initial,
                 quantity, notes, measure_type, floor, size_code, rough_width, rough_height, leg_height_initial, cutdown_height, cutdown_required,
                 unit_type, material_type, frame_color, glass_make_up, glass_rating, glass_color, privacy_glass,
-                grid_type, grid_vertical_qty, grid_horizontal_qty, hardware_finish, door_finish, bore_prep, frame_depth, track_depth, swing_handing, spec_door_decorative_glass, wocd, mulled,
+                grid_type, grid_vertical_qty, grid_horizontal_qty, hardware_finish, door_finish, bore_prep, frame_depth, track_depth, swing_handing, spec_door_decorative_glass, wocd, mulled, oriel_sash,
                 fin_flange, int_trim, int_casing_pattern, ext_trim, ext_casing_pattern, drywall, stucco, lift_scaffold, pool_screen,
                 roof_access, product_mfg
             )
@@ -1713,7 +1811,7 @@ class MeasureSheetDB:
                 :measure_sheet_id, :line_item_number, :room, :product_type, :width_initial, :height_initial, :quantity, :notes, 'Initial',
                 :floor, :size_code, :rough_width, :rough_height, :leg_height_initial, :cutdown_height, :cutdown_required, :unit_type, :material_type, :frame_color,
                 :glass_make_up, :glass_rating, :glass_color, :privacy_glass, :grid_type, :grid_vertical_qty, :grid_horizontal_qty,
-                :hardware_finish, :door_finish, :bore_prep, :frame_depth, :track_depth, :swing_handing, :spec_door_decorative_glass, :wocd, :mulled, :fin_flange, :int_trim, :int_casing_pattern, :ext_trim, :ext_casing_pattern,
+                :hardware_finish, :door_finish, :bore_prep, :frame_depth, :track_depth, :swing_handing, :spec_door_decorative_glass, :wocd, :mulled, :oriel_sash, :fin_flange, :int_trim, :int_casing_pattern, :ext_trim, :ext_casing_pattern,
                 :drywall, :stucco, :lift_scaffold, :pool_screen, :roof_access, :product_mfg
             )
         """), line_data)
@@ -1732,7 +1830,7 @@ class MeasureSheetDB:
                 measure_sheet_id, line_item_number, room, product_type, width_initial, height_initial,
                 quantity, notes, measure_type, floor, size_code, rough_width, rough_height, leg_height_initial, cutdown_height, cutdown_required,
                 unit_type, material_type, frame_color, glass_make_up, glass_rating, glass_color, privacy_glass,
-                grid_type, grid_vertical_qty, grid_horizontal_qty, hardware_finish, door_finish, bore_prep, frame_depth, track_depth, swing_handing, spec_door_decorative_glass, wocd, mulled,
+                grid_type, grid_vertical_qty, grid_horizontal_qty, hardware_finish, door_finish, bore_prep, frame_depth, track_depth, swing_handing, spec_door_decorative_glass, wocd, mulled, oriel_sash,
                 fin_flange, int_trim, int_casing_pattern, ext_trim, ext_casing_pattern, drywall, stucco, lift_scaffold, pool_screen,
                 roof_access, product_mfg
             )
@@ -1740,7 +1838,7 @@ class MeasureSheetDB:
                 :measure_sheet_id, :line_item_number, :room, :product_type, :width_initial, :height_initial, :quantity, :notes, 'Final',
                 :floor, :size_code, :rough_width, :rough_height, :leg_height_initial, :cutdown_height, :cutdown_required, :unit_type, :material_type, :frame_color,
                 :glass_make_up, :glass_rating, :glass_color, :privacy_glass, :grid_type, :grid_vertical_qty, :grid_horizontal_qty,
-                :hardware_finish, :door_finish, :bore_prep, :frame_depth, :track_depth, :swing_handing, :spec_door_decorative_glass, :wocd, :mulled, :fin_flange, :int_trim, :int_casing_pattern, :ext_trim, :ext_casing_pattern,
+                :hardware_finish, :door_finish, :bore_prep, :frame_depth, :track_depth, :swing_handing, :spec_door_decorative_glass, :wocd, :mulled, :oriel_sash, :fin_flange, :int_trim, :int_casing_pattern, :ext_trim, :ext_casing_pattern,
                 :drywall, :stucco, :lift_scaffold, :pool_screen, :roof_access, :product_mfg
             )
         """), final_line_data)

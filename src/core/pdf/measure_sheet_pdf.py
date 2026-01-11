@@ -959,6 +959,9 @@ class MeasureSheetPDF:
         Returns:
             Path to the generated PDF file
         """
+        import sys
+        print(f"🔍 PDF Debug - generate_initial_measure_sheet_pdf STARTED: measure_sheet_id={measure_sheet_id}, output_dir={output_dir}", flush=True)
+        sys.stdout.flush()
         try:
             # Clean up old PDFs for this measure sheet
             self._cleanup_old_pdfs(measure_sheet_id, "initial")
@@ -982,12 +985,15 @@ class MeasureSheetPDF:
 
             
             # Get line items
+            print(f"🔍 PDF Debug - generate_initial_measure_sheet_pdf: measure_sheet_id={measure_sheet_id}", flush=True)
             line_items_result = search_service.get_initial_line_items(measure_sheet_id)
+            print(f"🔍 PDF Debug - get_initial_line_items result: success={line_items_result.get('success')}, items_count={len(line_items_result.get('data', []))}", flush=True)
             if line_items_result.get('success'):
                 line_items = line_items_result.get('data', [])
                 measure_sheet_data['line_items'] = line_items
+                print(f"🔍 PDF Debug - Line items added to measure_sheet_data: {len(line_items)} items", flush=True)
             else:
-                pass  # Silently handle line item retrieval errors
+                print(f"❌ PDF Debug - Failed to get line items: {line_items_result.get('error')}", flush=True)
                 measure_sheet_data['line_items'] = []
             
             # Create output directory if it doesn't exist
@@ -1155,18 +1161,30 @@ class MeasureSheetPDF:
         # Get line item counts
         # Try both 'line_items' (used by initial PDF) and 'lines' (used by other contexts)
         lines = data.get('line_items', data.get('lines', []))
-        # Initial PDFs already filter for Initial type, so we count all lines
-        # But check if measure_type exists and filter if needed
+        # Filter by measure_type based on PDF type
         if lines and len(lines) > 0 and isinstance(lines[0], dict) and 'measure_type' in lines[0]:
-            initial_lines = [line for line in lines if line.get('measure_type') == 'Initial']
+            if pdf_type == 'final':
+                # For Final PDF, use Final measure lines
+                filtered_lines = [line for line in lines if line.get('measure_type') == 'Final']
+            else:
+                # For Initial PDF, use Initial measure lines
+                filtered_lines = [line for line in lines if line.get('measure_type') == 'Initial']
         else:
-            initial_lines = lines  # Already filtered or empty
+            # If no measure_type field, assume all lines are for the current PDF type
+            # For Initial PDF, get_initial_line_items already filters, so use all lines
+            # For Final PDF, this shouldn't happen, but if it does, use all lines
+            filtered_lines = lines  # Already filtered or empty
         
-        windows_count = sum(1 for line in initial_lines if line.get('product_type') == 'Windows')
-        sgd_count = sum(1 for line in initial_lines if line.get('product_type') == 'Sliding Glass Door')
-        swing_count = sum(1 for line in initial_lines if line.get('product_type') == 'Swing Door')
-        spec_count = sum(1 for line in initial_lines if line.get('product_type') == 'Specialty Door')
-        total_count = len(initial_lines)
+        # Product Types should sum quantities, not count lines
+        windows_count = sum(int(line.get('quantity') or 1) for line in filtered_lines if line.get('product_type') == 'Windows')
+        sgd_count = sum(int(line.get('quantity') or 1) for line in filtered_lines if line.get('product_type') == 'Sliding Glass Door')
+        swing_count = sum(int(line.get('quantity') or 1) for line in filtered_lines if line.get('product_type') == 'Swing Door')
+        spec_count = sum(int(line.get('quantity') or 1) for line in filtered_lines if line.get('product_type') == 'Specialty Door')
+        # Total Line Items should sum all quantities for the respective measure type, not count lines
+        # Convert quantity to int, defaulting to 1 if None or 0
+        total_count = sum(int(line.get('quantity') or 1) for line in filtered_lines)
+        print(f"🔍 DEBUG PDF Total Line Items: pdf_type={pdf_type}, filtered_lines_count={len(filtered_lines)}, total_count={total_count}")
+        print(f"🔍 DEBUG Quantities: {[line.get('quantity') for line in filtered_lines]}")
         # Use final_measure_status for Final PDFs, measure_status for Initial PDFs
         if pdf_type == 'final':
             status = data.get('final_measure_status', 'Not Started')
@@ -1258,7 +1276,8 @@ class MeasureSheetPDF:
         elements.append(Paragraph("Initial Notes:", notes_header_style))
         elements.append(Spacer(1, 8))
 
-        notes = data.get('notes', '')
+        # Check both 'general_notes' (from database) and 'notes' (legacy/alternative)
+        notes = data.get('general_notes') or data.get('notes', '')
         if not notes or notes.strip() == '':
             # Create a softer placeholder with gray italic styling
             notes_placeholder = '<i><font color="gray">No additional notes at this time.</font></i>'
@@ -1353,12 +1372,15 @@ class MeasureSheetPDF:
         Generate summary statistics for a product group.
 
         Returns a dictionary with:
-        - count: Total number of items
-        - value_distribution: Dict of field_name -> {value: count}
+        - count: Total quantity (sum of quantities, not count of lines)
+        - value_distribution: Dict of field_name -> {value: quantity_sum}
         """
+        # Sum quantities instead of counting lines
+        total_quantity = sum(int(item.get('quantity', 1)) for item in items)
+        
         summary = {
-            'count': len(items),
-            'value_distribution': {}  # All fields with their value counts
+            'count': total_quantity,  # Now represents total quantity, not line count
+            'value_distribution': {}  # All fields with their quantity sums
         }
 
         if not items:
@@ -1367,18 +1389,19 @@ class MeasureSheetPDF:
         # Get all field names from first item (excluding metadata fields)
         sample_item = items[0]
         field_names = [key for key in sample_item.keys()
-                      if key not in ['id', 'line_item_number', 'product_type']]
+                      if key not in ['id', 'line_item_number', 'product_type', 'quantity']]
 
-        # Build value distribution for each field
+        # Build value distribution for each field - sum quantities instead of counting
         for field_name in field_names:
             value_counts = {}
 
             for item in items:
                 value = item.get(field_name)
+                quantity = int(item.get('quantity', 1))
                 # Convert to string for consistent comparison, keep empty values for missing field detection
                 if value is not None:
                     str_value = str(value)
-                    value_counts[str_value] = value_counts.get(str_value, 0) + 1
+                    value_counts[str_value] = value_counts.get(str_value, 0) + quantity
 
             # Only store if we found any values
             if value_counts:
@@ -1398,7 +1421,8 @@ class MeasureSheetPDF:
             
             if manufacturers:
                 manufacturer_text = ', '.join(manufacturers)
-                summary['value_distribution']['product_mfg'] = {manufacturer_text: len(items)}
+                # Sum quantities for manufacturer count
+                summary['value_distribution']['product_mfg'] = {manufacturer_text: total_quantity}
 
         return summary
 
@@ -1502,10 +1526,10 @@ class MeasureSheetPDF:
         
         # KEY SPECIFICATIONS BREAKDOWN - Show counts for important fields
         key_fields_by_type = {
-            'Windows': ['unit_type', 'frame_color', 'glass_make_up', 'grid_type', 'material_type', 'mulled', 'int_trim', 'ext_trim', 'fin_flange', 'stucco', 'product_mfg'],
-            'Sliding Glass Door': ['unit_type', 'frame_color', 'track_depth', 'glass_make_up', 'glass_rating', 'grid_type', 'material_type', 'hardware_finish', 'int_trim', 'ext_trim', 'product_mfg'],
-            'Swing Door': ['unit_type', 'frame_color', 'frame_depth', 'material_type', 'hardware_finish', 'door_finish', 'bore_prep', 'int_trim', 'ext_trim', 'ext_casing_pattern', 'product_mfg'],
-            'Specialty Door': ['unit_type', 'frame_color', 'frame_depth', 'material_type', 'hardware_finish', 'door_finish', 'int_trim', 'ext_trim', 'product_mfg']
+            'Windows': ['unit_type', 'frame_color', 'glass_make_up', 'grid_type', 'material_type', 'mulled', 'trim', 'fin_flange', 'stucco', 'product_mfg'],
+            'Sliding Glass Door': ['unit_type', 'frame_color', 'track_depth', 'glass_make_up', 'glass_rating', 'grid_type', 'material_type', 'hardware_finish', 'trim', 'product_mfg'],
+            'Swing Door': ['unit_type', 'frame_color', 'frame_depth', 'material_type', 'hardware_finish', 'door_finish', 'bore_prep', 'trim', 'ext_casing_pattern', 'product_mfg'],
+            'Specialty Door': ['unit_type', 'frame_color', 'frame_depth', 'material_type', 'hardware_finish', 'door_finish', 'trim', 'product_mfg']
         }
         
         key_fields = key_fields_by_type.get(product_type, [])
@@ -1686,29 +1710,40 @@ class MeasureSheetPDF:
             notes_field = 'notes'
         
         # Define field configurations based on validation.js
+        # For Final measure sheets, remove Grid V and Grid H, add Buck
+        windows_fields = [
+            {'name': 'line_item_number', 'header': 'L #', 'width': 0.48},
+            {'name': 'room', 'header': 'Rm', 'width': 0.75},
+            {'name': 'floor', 'header': 'Fl', 'width': 0.38},
+            {'name': 'quantity', 'header': 'Q', 'width': 0.33},
+            {'name': 'unit_type', 'header': 'Unit', 'width': 0.65},
+            {'name': width_field, 'header': 'W', 'format': 'decimal', 'width': 0.52},
+            {'name': height_field, 'header': 'H', 'format': 'decimal', 'width': 0.52},
+            {'name': leg_height_field, 'header': 'Leg H', 'format': 'decimal', 'width': 0.52},
+            # {'name': 'glass_rating', 'header': 'Glass Rating'},  # Hidden from UI - kept for logic
+            {'name': 'glass', 'header': 'Glass', 'width': 0.7},  # Combined Priv/TMP
+            {'name': 'grid_type', 'header': 'Grid', 'width': 1.0},  # Expanded width - Grid V/H now concatenated
+        ]
+        
+        # Oriel Sash is now concatenated into unit_type for Windows (Initial only)
+        # No separate column needed
+        
+        windows_fields.extend([
+            {'name': 'wocd', 'header': 'WOCD', 'format': 'boolean', 'width': 0.48},
+            {'name': 'mulled', 'header': 'Mull', 'format': 'boolean', 'width': 0.38},
+            {'name': 'fin_flange', 'header': 'F/F', 'width': 0.65},
+            {'name': 'trim', 'header': 'Trim', 'width': 0.8},  # Combined Int/Ext Trim
+            {'name': 'stucco', 'header': 'Stu', 'width': 0.48},
+        ])
+        
+        # Add Buck only for Final measure sheets
+        if measure_type == 'Final':
+            windows_fields.append({'name': 'buck', 'header': 'Buck', 'width': 0.48})
+        
+        windows_fields.append({'name': notes_field, 'header': 'Notes', 'width': 1.3, 'align': 'LEFT'})
+        
         field_configs = {
-            'Windows': [
-                {'name': 'line_item_number', 'header': 'L #', 'width': 0.48},
-                {'name': 'room', 'header': 'Rm', 'width': 0.75},
-                {'name': 'floor', 'header': 'Fl', 'width': 0.38},
-                {'name': 'quantity', 'header': 'Q', 'width': 0.33},
-                {'name': 'unit_type', 'header': 'Unit', 'width': 0.65},
-                {'name': width_field, 'header': 'W', 'format': 'decimal', 'width': 0.52},
-                {'name': height_field, 'header': 'H', 'format': 'decimal', 'width': 0.52},
-                {'name': leg_height_field, 'header': 'Leg H', 'format': 'decimal', 'width': 0.52},
-                # {'name': 'glass_rating', 'header': 'Glass Rating'},  # Hidden from UI - kept for logic
-                {'name': 'privacy_glass', 'header': 'Priv', 'width': 0.5},
-                {'name': 'tempered_glass', 'header': 'TMP', 'width': 0.5},
-                {'name': 'grid_type', 'header': 'Grid', 'width': 0.65},
-                {'name': 'grid_vertical_qty', 'header': 'Grid V', 'width': 0.6},
-                {'name': 'grid_horizontal_qty', 'header': 'Grid H', 'width': 0.6},
-                {'name': 'wocd', 'header': 'WOCD', 'format': 'boolean', 'width': 0.48},
-                {'name': 'mulled', 'header': 'Mull', 'format': 'boolean', 'width': 0.38},
-                {'name': 'fin_flange', 'header': 'F/F', 'width': 0.65},
-                {'name': 'ext_trim', 'header': 'E. Trim', 'width': 0.65},
-                {'name': 'stucco', 'header': 'Stu', 'width': 0.48},
-                {'name': notes_field, 'header': 'Notes', 'width': 1.6, 'align': 'LEFT'},  # Good space for Notes
-            ],
+            'Windows': windows_fields,
             'Sliding Glass Door': [
                 {'name': 'line_item_number', 'header': 'L #', 'width': 0.4},
                 {'name': 'room', 'header': 'Rm', 'width': 0.63},
@@ -1720,16 +1755,16 @@ class MeasureSheetPDF:
                 {'name': 'track_depth', 'header': 'Track Depth', 'format': 'decimal', 'width': 0.6},
                 {'name': 'size_code', 'header': 'Size', 'width': 0.5},
                 {'name': 'cutdown_height', 'header': 'Cut H', 'format': 'decimal', 'width': 0.5},
-                {'name': 'privacy_glass', 'header': 'Priv', 'width': 0.5},
-                {'name': 'tempered_glass', 'header': 'TMP', 'width': 0.5},
-                {'name': 'grid_type', 'header': 'Grid', 'width': 0.55},
-                {'name': 'grid_vertical_qty', 'header': 'Grid V', 'width': 0.5},
-                {'name': 'grid_horizontal_qty', 'header': 'Grid H', 'width': 0.5},
+                {'name': 'glass', 'header': 'Glass', 'width': 0.7},  # Combined Priv/TMP (TMP only for SGD)
+                {'name': 'grid_type', 'header': 'Grid', 'width': 1.0},  # Expanded width - Grid V/H now concatenated
+            ] + [
                 {'name': 'wocd', 'header': 'WOCD', 'format': 'boolean', 'width': 0.4},
                 {'name': 'fin_flange', 'header': 'F/F', 'width': 0.55},
-                {'name': 'int_trim', 'header': 'I. Trm', 'width': 0.55},
-                {'name': 'ext_trim', 'header': 'E. Trim', 'width': 0.55},
+                {'name': 'trim', 'header': 'Trim', 'width': 0.8},  # Combined Int/Ext Trim
                 {'name': 'stucco', 'header': 'Stu', 'width': 0.4},
+            ] + ([
+                {'name': 'buck', 'header': 'Buck', 'width': 0.48},
+            ] if measure_type == 'Final' else []) + [
                 {'name': notes_field, 'header': 'Notes', 'width': 1.3, 'align': 'LEFT'},
             ],
             'Swing Door': [
@@ -1740,20 +1775,21 @@ class MeasureSheetPDF:
                 {'name': width_field, 'header': 'W', 'format': 'decimal', 'width': 0.55},
                 {'name': height_field, 'header': 'H', 'format': 'decimal', 'width': 0.55},
                 {'name': 'frame_depth', 'header': 'Frame Depth', 'format': 'decimal', 'width': 0.6},
+                {'name': 'grid_type', 'header': 'Grid', 'width': 1.0},  # Expanded width - Grid V/H now concatenated
+            ] + ([
                 {'name': 'decorative_glass', 'header': 'Dec Glass', 'width': 0.55},
-                {'name': 'grid_type', 'header': 'Grid', 'width': 0.55},
-                {'name': 'grid_vertical_qty', 'header': 'Grid V', 'width': 0.45},
-                {'name': 'grid_horizontal_qty', 'header': 'Grid H', 'width': 0.45},
-                {'name': 'privacy_glass', 'header': 'Priv', 'width': 0.5},
-                {'name': 'tempered_glass', 'header': 'TMP', 'width': 0.5},
+                {'name': 'glass', 'header': 'Glass', 'width': 0.7},  # Combined Priv/TMP
+            ] if measure_type == 'Initial' else []) + [
                 {'name': 'hardware_finish', 'header': 'Hardware', 'width': 0.65},
                 {'name': 'door_finish', 'header': 'Door Fin', 'width': 0.65},
                 {'name': 'bore_prep', 'header': 'Bore Prep', 'width': 0.65},
-                {'name': 'int_trim', 'header': 'I. Trm', 'width': 0.55},
                 {'name': 'int_casing_pattern', 'header': 'I. Ca', 'width': 0.55},
-                {'name': 'ext_trim', 'header': 'E. Trim', 'width': 0.55},
+                {'name': 'trim', 'header': 'Trim', 'width': 0.8},  # Combined Int/Ext Trim
                 {'name': 'stucco', 'header': 'Stu', 'width': 0.5},
-                {'name': notes_field, 'header': 'Notes', 'width': 1.0, 'align': 'LEFT'},
+            ] + ([
+                {'name': 'buck', 'header': 'Buck', 'width': 0.5},
+            ] if measure_type == 'Final' else []) + [
+                {'name': notes_field, 'header': 'Notes', 'width': 1.0 if measure_type == 'Initial' else 1.75, 'align': 'LEFT'},
             ],
             'Specialty Door': [
                 {'name': 'line_item_number', 'header': 'L #', 'width': 0.35},
@@ -1769,18 +1805,19 @@ class MeasureSheetPDF:
                 # {'name': 'glass_make_up', 'header': 'Glass Make-Up'},  # Hidden from UI
                 # {'name': 'glass_rating', 'header': 'Glass Rating'},  # Hidden from UI
                 # {'name': 'glass_color', 'header': 'Glass Color'},  # Hidden from UI
-                {'name': 'privacy_glass', 'header': 'Priv', 'width': 0.55},
-                {'name': 'tempered_glass', 'header': 'TMP', 'width': 0.5},
-                {'name': 'grid_type', 'header': 'Grid', 'width': 0.55},
-                {'name': 'grid_vertical_qty', 'header': 'Grid V', 'width': 0.45},
-                {'name': 'grid_horizontal_qty', 'header': 'Grid H', 'width': 0.45},
+                {'name': 'grid_type', 'header': 'Grid', 'width': 1.0},  # Expanded width - Grid V/H now concatenated
+            ] + ([
+                {'name': 'glass', 'header': 'Glass', 'width': 0.7},  # Combined Priv/TMP
+            ] if measure_type == 'Initial' else []) + [
                 {'name': 'hardware_finish', 'header': 'Hardware', 'width': 0.65},
                 {'name': 'door_finish', 'header': 'Door Fin', 'width': 0.65},
-                {'name': 'int_trim', 'header': 'I. Trm', 'width': 0.55},
                 {'name': 'int_casing_pattern', 'header': 'I. Ca', 'width': 0.55},
-                {'name': 'ext_trim', 'header': 'E. Trim', 'width': 0.55},
+                {'name': 'trim', 'header': 'Trim', 'width': 0.8},  # Combined Int/Ext Trim
                 {'name': 'stucco', 'header': 'Stu', 'width': 0.5},
-                {'name': notes_field, 'header': 'Notes', 'width': 1.0, 'align': 'LEFT'},
+            ] + ([
+                {'name': 'buck', 'header': 'Buck', 'width': 0.5},
+            ] if measure_type == 'Final' else []) + [
+                {'name': notes_field, 'header': 'Notes', 'width': 1.75, 'align': 'LEFT'},
             ]
         }
 
@@ -1788,6 +1825,7 @@ class MeasureSheetPDF:
 
     def _create_product_type_table(self, product_type: str, items: List) -> List:
         """Create a table for a specific product type with only relevant fields"""
+        print(f"🔍 PDF Debug - _create_product_type_table called: product_type='{product_type}', items_count={len(items)}", flush=True)
         elements = []
 
         # Get field configuration for this product type
@@ -1796,16 +1834,94 @@ class MeasureSheetPDF:
         if not field_configs:
             return elements
 
-        # Build headers
-        headers = [config['header'] for config in field_configs]
+        # Build headers (exclude oriel_sash for Windows and Grid V/H for all as they're concatenated)
+        headers = []
+        filtered_field_configs = []
+        for config in field_configs:
+            if config['name'] == 'oriel_sash' and product_type == 'Windows':
+                continue  # Skip oriel_sash header for Windows (concatenated into unit_type)
+            if config['name'] in ['grid_vertical_qty', 'grid_horizontal_qty']:
+                continue  # Skip Grid V and Grid H headers (concatenated into grid_type)
+            headers.append(config['header'])
+            filtered_field_configs.append(config)
 
         # Build data rows
         data_rows = []
         for item in items:
             row = []
-            for config in field_configs:
+            for config in filtered_field_configs:
                 field_name = config['name']
-                value = item.get(field_name)
+                
+                # Special handling: Concatenate Oriel Sash into Unit Type for Windows (Initial only)
+                if field_name == 'unit_type' and product_type == 'Windows':
+                    unit_type_value = item.get('unit_type', '')
+                    oriel_sash_value = item.get('oriel_sash')
+                    # Debug logging
+                    print(f"🔍 PDF Debug - Windows unit_type: '{unit_type_value}', oriel_sash: {oriel_sash_value} (type: {type(oriel_sash_value)})", flush=True)
+                    # Only concatenate if unit_type is SH (Single Hung) or Combination and oriel_sash is True
+                    # unit_type is stored as abbreviation (SH) not full name (Single Hung)
+                    # Check for truthy values: any non-zero, non-empty, non-false value
+                    is_oriel_sash = bool(oriel_sash_value) and oriel_sash_value not in [0, '0', False, '', 'False', 'false', None]
+                    
+                    if unit_type_value in ['SH', 'Combination'] and is_oriel_sash:
+                        value = f"{unit_type_value} (Oriel Sash)"
+                        print(f"✅ PDF Debug - CONCATENATED: '{value}'", flush=True)
+                    else:
+                        value = unit_type_value
+                        if unit_type_value in ['SH', 'Combination']:
+                            print(f"❌ PDF Debug - NOT concatenated, unit_type='{unit_type_value}', oriel_sash={oriel_sash_value}, is_oriel_sash={is_oriel_sash}", flush=True)
+                # Special handling: Concatenate Grid V and Grid H into Grid Type for all product types
+                elif field_name == 'grid_type':
+                    grid_type_value = item.get('grid_type', '')
+                    grid_v_value = item.get('grid_vertical_qty')
+                    grid_h_value = item.get('grid_horizontal_qty')
+                    
+                    # Convert to integers, defaulting to 0 if None/empty
+                    grid_v = int(grid_v_value) if grid_v_value not in [None, '', '0', 0] else 0
+                    grid_h = int(grid_h_value) if grid_h_value not in [None, '', '0', 0] else 0
+                    
+                    # Build the concatenated value
+                    if grid_type_value and grid_type_value.strip() and grid_type_value.lower() != 'none':
+                        # Grid type exists, add V/H values if they exist
+                        if grid_v > 0 or grid_h > 0:
+                            value = f"{grid_type_value} {grid_v}V/{grid_h}H"
+                        else:
+                            value = grid_type_value
+                    else:
+                        # No grid type - show None
+                        value = 'None'
+                # Special handling: Combine Interior and Exterior Trim into single Trim column
+                elif field_name == 'trim':
+                    int_trim_value = item.get('int_trim', '')
+                    ext_trim_value = item.get('ext_trim', '')
+                    # Format empty/None values
+                    int_trim = str(int_trim_value) if int_trim_value and int_trim_value not in [None, '', 'None'] else 'None'
+                    ext_trim = str(ext_trim_value) if ext_trim_value and ext_trim_value not in [None, '', 'None'] else 'None'
+                    # Combine with line breaks for PDF cell
+                    value = f"Int: {int_trim}<br/>Ext: {ext_trim}"
+                # Special handling: Combine Privacy Glass and Tempered Glass into single Glass column
+                elif field_name == 'glass':
+                    privacy_glass_value = item.get('privacy_glass', '')
+                    tempered_glass_value = item.get('tempered_glass', '')
+                    # Format empty/None values - handle boolean values (Yes/No, 1/0, True/False)
+                    if privacy_glass_value in [1, '1', True, 'Yes', 'yes']:
+                        privacy_glass = 'Yes'
+                    elif privacy_glass_value in [0, '0', False, 'No', 'no', None, '']:
+                        privacy_glass = 'None'
+                    else:
+                        privacy_glass = str(privacy_glass_value) if privacy_glass_value and privacy_glass_value not in [None, '', 'None'] else 'None'
+                    
+                    if tempered_glass_value in [1, '1', True, 'Yes', 'yes']:
+                        tempered_glass = 'Yes'
+                    elif tempered_glass_value in [0, '0', False, 'No', 'no', None, '']:
+                        tempered_glass = 'None'
+                    else:
+                        tempered_glass = str(tempered_glass_value) if tempered_glass_value and tempered_glass_value not in [None, '', 'None'] else 'None'
+                    
+                    # Combine with line breaks for PDF cell
+                    value = f"Priv: {privacy_glass}<br/>TMP: {tempered_glass}"
+                else:
+                    value = item.get(field_name)
 
                 # Format value based on field type
                 if config.get('format') == 'decimal':
@@ -1813,6 +1929,7 @@ class MeasureSheetPDF:
                 elif config.get('format') == 'boolean':
                     formatted_value = 'Yes' if value in [1, '1', True] else 'No' if value in [0, '0', False] else '-'
                 else:
+                    # For text fields, preserve HTML line breaks for PDF rendering
                     formatted_value = str(value) if value is not None and value != '' else '-'
 
                 row.append(formatted_value)
@@ -1823,8 +1940,9 @@ class MeasureSheetPDF:
         custom_widths = []
         if product_type in ['Windows', 'Sliding Glass Door', 'Swing Door', 'Specialty Door']:
             # Use custom widths for Windows, SGD, Swing Door, and Specialty Door tables
+            # Use filtered_field_configs to match the headers and data rows
             try:
-                custom_widths = [config.get('width', 0.3) for config in field_configs]
+                custom_widths = [config.get('width', 0.3) for config in filtered_field_configs]
             except Exception as e:
                 pass  # Silently handle custom width retrieval errors
                 custom_widths = []
@@ -1842,10 +1960,16 @@ class MeasureSheetPDF:
 
     def _create_initial_measurements_table(self, data: Dict) -> List:
         """Create initial measurements table organized by product type with summaries"""
+        line_items = data.get('line_items', [])
+        print(f"🔍 PDF Debug - _create_initial_measurements_table: total_line_items={len(line_items)}", flush=True)
+        windows_items = [item for item in line_items if item.get('product_type') == 'Windows']
+        print(f"🔍 PDF Debug - Windows items count: {len(windows_items)}", flush=True)
+        if windows_items:
+            print(f"🔍 PDF Debug - First Windows item: unit_type='{windows_items[0].get('unit_type')}', oriel_sash={windows_items[0].get('oriel_sash')}", flush=True)
         elements = []
 
         # Group line items by product type
-        product_groups = self._group_line_items_by_product_type(data.get('line_items', []))
+        product_groups = self._group_line_items_by_product_type(line_items)
 
         # Define product types in display order
         product_types = ['Windows', 'Sliding Glass Door', 'Swing Door', 'Specialty Door']
@@ -1914,8 +2038,8 @@ class MeasureSheetPDF:
                 format_value(line.get('material_type')),  # Material Type
                 format_value(line.get('frame_color')),  # Frame Color
                 format_value(line.get('fin_flange')),  # Fin/Flange
-                format_value(line.get('int_trim')),  # Int. Trim
-                format_value(line.get('ext_trim')),  # Ext. Trim
+                # Combined Trim (Int/Ext)
+                (f"Int: {format_value(line.get('int_trim')) or 'None'}<br/>Ext: {format_value(line.get('ext_trim')) or 'None'}"),
                 format_value(line.get('ext_casing_pattern')),  # Ext. Casing Pattern
                 format_value(line.get('stucco')),  # Stucco
                 format_value(line.get('glass_make_up')),  # Glass Make-Up
@@ -2174,6 +2298,95 @@ class MeasureSheetPDF:
             field_name = field['name']
             final_value = final_line.get(field_name, '')
             
+            # Special handling: Concatenate Oriel Sash into Unit Type for Windows (Final PDFs too)
+            if field_name == 'unit_type' and product_type == 'Windows':
+                unit_type_value = final_value or initial_line.get('unit_type', '')
+                # Get oriel_sash from initial line (it's an initial measurement detail)
+                oriel_sash_value = initial_line.get('oriel_sash')
+                # Check for truthy values: 1, '1', True, or any non-zero/non-empty value that's not explicitly False/0/'0'
+                is_oriel_sash = (
+                    oriel_sash_value in [1, '1', True] or
+                    (oriel_sash_value is not None and 
+                     oriel_sash_value not in [0, '0', False, '', 'False', 'false'] and
+                     str(oriel_sash_value).strip() != '')
+                )
+                # Only concatenate if unit_type is SH (Single Hung) or Combination and oriel_sash is True
+                if unit_type_value in ['SH', 'Combination'] and is_oriel_sash:
+                    final_value = f"{unit_type_value} (Oriel Sash)"
+                else:
+                    final_value = unit_type_value
+            
+            # Special handling: Concatenate Grid V and Grid H into Grid Type for all product types (Final PDFs)
+            elif field_name == 'grid_type':
+                grid_type_value = final_value or initial_line.get('grid_type', '')
+                # Get Grid V and Grid H from initial line (they're initial measurement details)
+                grid_v_value = initial_line.get('grid_vertical_qty')
+                grid_h_value = initial_line.get('grid_horizontal_qty')
+                
+                # Convert to integers, defaulting to 0 if None/empty
+                grid_v = int(grid_v_value) if grid_v_value not in [None, '', '0', 0] else 0
+                grid_h = int(grid_h_value) if grid_h_value not in [None, '', '0', 0] else 0
+                
+                # Build the concatenated value
+                if grid_type_value and grid_type_value.strip() and grid_type_value.lower() != 'none':
+                    # Grid type exists, add V/H values if they exist
+                    if grid_v > 0 or grid_h > 0:
+                        final_value = f"{grid_type_value} {grid_v}V/{grid_h}H"
+                    else:
+                        final_value = grid_type_value
+                else:
+                    # No grid type - show None
+                    final_value = 'None'
+            
+            # Special handling: Combine Interior and Exterior Trim into single Trim column (Final PDFs)
+            elif field_name == 'trim':
+                # Get trim values from both final and initial lines (prefer final if exists)
+                int_trim_final = final_line.get('int_trim', '')
+                ext_trim_final = final_line.get('ext_trim', '')
+                int_trim_initial = initial_line.get('int_trim', '')
+                ext_trim_initial = initial_line.get('ext_trim', '')
+                
+                # Use final values if they exist, otherwise use initial values
+                int_trim_value = int_trim_final if int_trim_final and int_trim_final not in [None, '', 'None'] else int_trim_initial
+                ext_trim_value = ext_trim_final if ext_trim_final and ext_trim_final not in [None, '', 'None'] else ext_trim_initial
+                
+                # Format empty/None values
+                int_trim = str(int_trim_value) if int_trim_value and int_trim_value not in [None, '', 'None'] else 'None'
+                ext_trim = str(ext_trim_value) if ext_trim_value and ext_trim_value not in [None, '', 'None'] else 'None'
+                
+                # Combine with line breaks for PDF cell
+                final_value = f"Int: {int_trim}<br/>Ext: {ext_trim}"
+            
+            # Special handling: Combine Privacy Glass and Tempered Glass into single Glass column (Final PDFs)
+            elif field_name == 'glass':
+                # Get glass values from both final and initial lines (prefer final if exists)
+                privacy_glass_final = final_line.get('privacy_glass', '')
+                tempered_glass_final = final_line.get('tempered_glass', '')
+                privacy_glass_initial = initial_line.get('privacy_glass', '')
+                tempered_glass_initial = initial_line.get('tempered_glass', '')
+                
+                # Use final values if they exist, otherwise use initial values
+                privacy_glass_value = privacy_glass_final if privacy_glass_final not in [None, '', 'None', 0, '0', False] else privacy_glass_initial
+                tempered_glass_value = tempered_glass_final if tempered_glass_final not in [None, '', 'None', 0, '0', False] else tempered_glass_initial
+                
+                # Format empty/None values - handle boolean values (Yes/No, 1/0, True/False)
+                if privacy_glass_value in [1, '1', True, 'Yes', 'yes']:
+                    privacy_glass = 'Yes'
+                elif privacy_glass_value in [0, '0', False, 'No', 'no', None, '']:
+                    privacy_glass = 'None'
+                else:
+                    privacy_glass = str(privacy_glass_value) if privacy_glass_value and privacy_glass_value not in [None, '', 'None'] else 'None'
+                
+                if tempered_glass_value in [1, '1', True, 'Yes', 'yes']:
+                    tempered_glass = 'Yes'
+                elif tempered_glass_value in [0, '0', False, 'No', 'no', None, '']:
+                    tempered_glass = 'None'
+                else:
+                    tempered_glass = str(tempered_glass_value) if tempered_glass_value and tempered_glass_value not in [None, '', 'None'] else 'None'
+                
+                # Combine with line breaks for PDF cell
+                final_value = f"Priv: {privacy_glass}<br/>TMP: {tempered_glass}"
+            
             # Map final field names to initial field names
             # Handle inconsistent naming: final_width -> width_initial, leg_height_final -> leg_height_initial
             if field_name == 'final_width':
@@ -2329,9 +2542,15 @@ class MeasureSheetPDF:
         # Initial PDFs already filter for Initial type, so we count all lines
         # But check if measure_type exists and filter if needed
         if lines and len(lines) > 0 and isinstance(lines[0], dict) and 'measure_type' in lines[0]:
-            initial_count = sum(1 for line in lines if line.get('measure_type') == 'Initial')
+            initial_lines = [line for line in lines if line.get('measure_type') == 'Initial']
         else:
-            initial_count = len(lines)  # Already filtered or empty
+            initial_lines = lines  # Already filtered or empty
+        
+        # Total Line Items should sum all quantities, not count lines
+        # Convert quantity to int, defaulting to 1 if None or 0
+        initial_count = sum(int(line.get('quantity') or 1) for line in initial_lines)
+        print(f"🔍 DEBUG Summary Total Line Items: initial_lines_count={len(initial_lines)}, initial_count={initial_count}")
+        print(f"🔍 DEBUG Summary Quantities: {[line.get('quantity') for line in initial_lines]}")
         
         # Get the actual status value we'll display (use measure_status for Initial PDF)
         status_to_display = data.get('measure_status', 'Draft')

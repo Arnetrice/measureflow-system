@@ -775,6 +775,10 @@ async def update_measure_sheet(measure_id: str, payload: dict):
         
         # Debug: Log the payload being received
         print(f"DEBUG: Payload received for measure sheet {measure_id}:")
+        print(f"   lift_scaffold: {payload.get('lift_scaffold')} (type: {type(payload.get('lift_scaffold'))})")
+        print(f"   pool_screen: {payload.get('pool_screen')} (type: {type(payload.get('pool_screen'))})")
+        print(f"   roof_access: {payload.get('roof_access')} (type: {type(payload.get('roof_access'))})")
+        print(f"   finance: {payload.get('finance')} (type: {type(payload.get('finance'))})")
         print(f"   includes_windows: {payload.get('includes_windows')} (type: {type(payload.get('includes_windows'))})")
         print(f"   includes_sgd: {payload.get('includes_sgd')} (type: {type(payload.get('includes_sgd'))})")
         print(f"   includes_swing_door: {payload.get('includes_swing_door')} (type: {type(payload.get('includes_swing_door'))})")
@@ -915,36 +919,15 @@ async def save_final_measurements(measure_id: str, payload: dict):
         
         # Validate measure sheet exists and is finalized
         print(f"DEBUG: Looking for measure sheet: {measure_id}")
-        print(f"DEBUG: Normalized measure_id (after normalize_measure_id): {measure_id}")
-        print(f"DEBUG: measure_id type: {type(measure_id)}")
-        print(f"DEBUG: is_draft flag: {is_draft}")
         measure_sheet = db.get_measure_sheet_by_id(measure_id)
         print(f"DEBUG: Measure sheet result: {measure_sheet}")
-        if measure_sheet:
-            print(f"DEBUG: Found measure sheet - ID: {measure_sheet.get('measure_sheet_id')}, Project: {measure_sheet.get('project_number')}, Status: {measure_sheet.get('measure_status')}")
         
         if not measure_sheet:
-            # Try to find what IDs exist in the database for debugging
-            print(f"ERROR: Measure sheet {measure_id} not found. Attempting to find similar IDs...")
-            try:
-                # Try searching by project_number if measure_id looks like a project number
-                if measure_id.startswith('P-') or measure_id.isdigit():
-                    # Try without normalization
-                    alt_result = db.get_measure_sheet_by_id(measure_id.replace('P-', ''))
-                    if alt_result:
-                        print(f"DEBUG: Found measure sheet using alternative ID format")
-                        measure_sheet = alt_result
-                    else:
-                        print(f"ERROR: Could not find measure sheet with any ID format")
-            except Exception as debug_e:
-                print(f"DEBUG: Error during alternative lookup: {debug_e}")
-            
-            if not measure_sheet:
-                return {
-                    "success": False,
-                    "error": "Measure sheet not found",
-                    "message": f"Measure sheet {measure_id} does not exist. Please verify the measure sheet ID and try again."
-                }
+            return {
+                "success": False,
+                "error": "Measure sheet not found",
+                "message": f"Measure sheet {measure_id} does not exist"
+            }
         
         # Check if initial measure sheet is finalized
         if measure_sheet.get('measure_status') != 'Finalized':
@@ -1067,9 +1050,11 @@ async def generate_pdf(measure_id: str, pdf_type: str = "final"):
         measure_id: The measure sheet ID (accepts P-11111, M-11111, or 11111)
         pdf_type: 'final' or 'initial' - which type of PDF to generate
     """
-    print("=" * 80)
-    print(f"GENERATE_PDF FUNCTION CALLED - measure_id: {measure_id}, pdf_type: {pdf_type}")
-    print("=" * 80)
+    import sys
+    print("=" * 80, flush=True)
+    print(f"GENERATE_PDF FUNCTION CALLED - measure_id: {measure_id}, pdf_type: {pdf_type}", flush=True)
+    print("=" * 80, flush=True)
+    sys.stdout.flush()
     try:
         # Normalize M-XXXXX to P-XXXXX for database lookup
         measure_id = normalize_measure_id(measure_id)
@@ -1113,7 +1098,12 @@ async def generate_pdf(measure_id: str, pdf_type: str = "final"):
 
         if pdf_type == "initial":
             # Generate Initial Measure Sheet PDF in temp directory
+            import sys
+            print(f"🔍 MAIN.PY DEBUG - About to call generate_initial_measure_sheet_pdf with measure_id={measure_id}", flush=True)
+            sys.stdout.flush()
             pdf_path = pdf_service.generate_initial_measure_sheet_pdf(measure_id, "temp")
+            print(f"🔍 MAIN.PY DEBUG - generate_initial_measure_sheet_pdf returned: pdf_path={pdf_path}", flush=True)
+            sys.stdout.flush()
             if pdf_path:
                 # Extract filename from path
                 filename = os.path.basename(pdf_path)
@@ -1154,6 +1144,7 @@ async def generate_pdf(measure_id: str, pdf_type: str = "final"):
                 'customer_phone': measure_sheet.get('customer_phone', 'N/A'),  # Use customer_phone directly
                 'created_by': measure_sheet.get('created_by', 'N/A'),
                 'manufacturers': measure_sheet.get('manufacturers', []),
+                'general_notes': measure_sheet.get('general_notes', ''),  # Add initial notes for Initial Notes section
                 'final_notes': measure_sheet.get('final_notes', ''),  # Add final notes
                 'lines': line_items_result.get('line_items', [])
             }

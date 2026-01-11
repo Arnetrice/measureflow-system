@@ -271,7 +271,7 @@ async function confirmDefaultOverride(fieldName, newValue, lineItemId, product_t
     if (!lineItem) return;
 
     // Skip default value check for fields that don't have defaults
-    const fieldsWithoutDefaults = ['size_code', 'room', 'floor', 'quantity', 'width_initial', 'height_initial', 'swing_handing'];
+    const fieldsWithoutDefaults = ['size_code', 'room', 'floor', 'quantity', 'width_initial', 'height_initial', 'swing_handing', 'unit_type', 'oriel_sash'];
     if (fieldsWithoutDefaults.includes(fieldName)) {
         return true;
     }
@@ -547,6 +547,22 @@ async function updateLineItem(id, field, value) {
                         item.leg_height_initial = null; // Also clear the data
                     }
                 }
+                
+                // Show/hide Oriel Sash row based on unit type
+                const orielSashRow = accordionDiv.querySelector(`#oriel-sash-row-${id}`);
+                if (orielSashRow) {
+                    if (value === 'SH' || value === 'Combination') {
+                        orielSashRow.style.display = 'flex';
+                    } else {
+                        orielSashRow.style.display = 'none';
+                        // Clear the value when hidden
+                        const orielSashCheckbox = accordionDiv.querySelector(`#oriel-sash-checkbox-${id}`);
+                        if (orielSashCheckbox) {
+                            orielSashCheckbox.checked = false;
+                            updateLineItem(id, 'oriel_sash', 0);
+                        }
+                    }
+                }
             }
         }
         
@@ -747,6 +763,19 @@ function renderAccordionPanels() {
         if (isMulled) {
             updateNotesFieldForMulled(lineItem.id, true);
         }
+        
+        // Show/hide Oriel Sash row if unit_type is already set to SH or Combination
+        if (panel.product_type === 'Windows') {
+            const orielSashRow = accordionDiv.querySelector(`#oriel-sash-row-${lineItem.id}`);
+            if (orielSashRow) {
+                const unitType = lineItem.unit_type;
+                if (unitType === 'SH' || unitType === 'Combination') {
+                    orielSashRow.style.display = 'flex';
+                } else {
+                    orielSashRow.style.display = 'none';
+                }
+            }
+        }
 
         // DEBUG: Check structure after adding
         setTimeout(() => {
@@ -835,7 +864,37 @@ function renderLineItemFields(lineItem, product_type, defaults) {
                     </optgroup>
                 </select>
             </div>
+                ${isFieldVisible('width_initial', product_type) ? `
+                <div class="form-group">
+                    <label>Width (Initial) *</label>
+                    <input type="number" step="0.01" value="${lineItem.width_initial || ''}" onchange="updateLineItem(${lineItem.id}, 'width_initial', this.value)" placeholder="" required data-field-id="line-item-${lineItem.id}-width_initial">
+                </div>
+                ` : ''}
+                ${isFieldVisible('height_initial', product_type) ? `
+                <div class="form-group">
+                    <label>Height (Initial) *</label>
+                    <input type="number" step="0.01" value="${lineItem.height_initial || ''}" onchange="updateLineItem(${lineItem.id}, 'height_initial', this.value)" placeholder="" required data-field-id="line-item-${lineItem.id}-height_initial">
+                </div>
+                ` : ''}
+            </div>
         `;
+        
+            // Row 2: Oriel Sash checkbox (only for Windows with SH or Combination unit type) - placed in its own row
+            // Always render for Windows, but show/hide based on unit type
+            const showOrielSash = (lineItem.unit_type === 'SH' || lineItem.unit_type === 'Combination');
+            // Check if oriel_sash should be checked - handle string '1', integer 1, boolean true
+            const orielSashValue = lineItem.oriel_sash;
+            const isOrielSashChecked = orielSashValue === '1' || orielSashValue === 1 || orielSashValue === true;
+            html += `
+            <div class="form-row" id="oriel-sash-row-${lineItem.id}" style="display: ${showOrielSash ? 'flex' : 'none'};">
+                <div class="form-group" id="oriel-sash-${lineItem.id}">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <input type="checkbox" id="oriel-sash-checkbox-${lineItem.id}" onchange="updateLineItem(${lineItem.id}, 'oriel_sash', this.checked ? 1 : 0)" ${isOrielSashChecked ? 'checked' : ''} style="margin: 0;" data-field-id="line-item-${lineItem.id}-oriel_sash">
+                        <label for="oriel-sash-checkbox-${lineItem.id}" style="margin: 0; font-weight: normal;">Oriel Sash</label>
+                    </div>
+                </div>
+            </div>
+            `;
         } else if (product_type === 'Sliding Glass Door') {
             html += `
                 <div class="form-group">
@@ -849,11 +908,13 @@ function renderLineItemFields(lineItem, product_type, defaults) {
                         <optgroup label="2-Panel" class="standard-options">
                             <option value="XO" ${lineItem.unit_type === 'XO' ? 'selected' : ''}>XO</option>
                             <option value="OX" ${lineItem.unit_type === 'OX' ? 'selected' : ''}>OX</option>
+                            <option value="XX" ${lineItem.unit_type === 'XX' ? 'selected' : ''}>XX</option>
                         </optgroup>
                         <optgroup label="3-Panel" class="standard-options">
                             <option value="XOX" ${lineItem.unit_type === 'XOX' ? 'selected' : ''}>XOX</option>
                             <option value="OXX" ${lineItem.unit_type === 'OXX' ? 'selected' : ''}>OXX</option>
                             <option value="XXO" ${lineItem.unit_type === 'XXO' ? 'selected' : ''}>XXO</option>
+                            <option value="XXX" ${lineItem.unit_type === 'XXX' ? 'selected' : ''}>XXX</option>
                         </optgroup>
                         <optgroup label="4-Panel" class="standard-options">
                             <option value="OXXO" ${lineItem.unit_type === 'OXXO' ? 'selected' : ''}>OXXO</option>
@@ -861,6 +922,7 @@ function renderLineItemFields(lineItem, product_type, defaults) {
                             <option value="OOXX" ${lineItem.unit_type === 'OOXX' ? 'selected' : ''}>OOXX</option>
                             <option value="XOOX" ${lineItem.unit_type === 'XOOX' ? 'selected' : ''}>XOOX</option>
                             <option value="OXOX" ${lineItem.unit_type === 'OXOX' ? 'selected' : ''}>OXOX</option>
+                            <option value="XXXX" ${lineItem.unit_type === 'XXXX' ? 'selected' : ''}>XXXX</option>
                         </optgroup>
                         <optgroup label="2-Panel Pocket" class="pocket-options" style="display: none;">
                             <option value="2-Panel-P" ${lineItem.unit_type === '2-Panel-P' ? 'selected' : ''}>2-Panel-P</option>
@@ -921,7 +983,9 @@ function renderLineItemFields(lineItem, product_type, defaults) {
         `;
     }
 
-    html += `
+    // Width and Height are now moved up to the Unit Type row for Windows, so skip them here for Windows
+    if (product_type !== 'Windows') {
+        html += `
                 ${isFieldVisible('width_initial', product_type) ? `
                 <div class="form-group">
                     <label>Width (Initial) *</label>
@@ -935,6 +999,10 @@ function renderLineItemFields(lineItem, product_type, defaults) {
                 </div>
                 ` : ''}
             </div>
+        `;
+    }
+    
+    html += `
             ${isFieldVisible('rough_width', product_type) || isFieldVisible('rough_height', product_type) ? `
             <div class="form-row">
                 ${isFieldVisible('rough_width', product_type) ? `
@@ -951,11 +1019,12 @@ function renderLineItemFields(lineItem, product_type, defaults) {
                 ` : ''}
             </div>
             ` : ''}
+            <!-- Row 3: Leg Height | Privacy Glass | Tempered Glass -->
             <div class="form-row">
                 ${isFieldVisible('leg_height_initial', product_type) ? `
                 <div class="form-group">
                     <label>Leg Height</label>
-                    <input type="number" step="0.01" value="${lineItem.leg_height_initial || ''}" onchange="updateLineItem(${lineItem.id}, 'leg_height_initial', this.value)" placeholder="" ${(lineItem.unit_type === 'Shape' || lineItem.unit_type === 'SH-Radius') ? '' : 'disabled'} data-field-id="line-item-${lineItem.id}-leg_height_initial">
+                    <input type="number" step="0.01" value="${lineItem.leg_height_initial || ''}" onchange="updateLineItem(${lineItem.id}, 'leg_height_initial', this.value)" placeholder="" ${(lineItem.unit_type === 'Shape' || lineItem.unit_type === 'SH-Radius' || lineItem.unit_type === 'Combination') ? '' : 'disabled'} data-field-id="line-item-${lineItem.id}-leg_height_initial">
                 </div>
                 ` : ''}
                 
@@ -966,13 +1035,13 @@ function renderLineItemFields(lineItem, product_type, defaults) {
                     <input type="text" value="${lineItem.decorative_glass || ''}" onchange="updateLineItem(${lineItem.id}, 'decorative_glass', this.value)" placeholder="Enter decorative glass details" data-field-id="line-item-${lineItem.id}-decorative_glass">
                 </div>
                 ` : `
-                <!-- Privacy Glass Checkbox and Dropdown for Other Product Types -->
+                <!-- Privacy Glass Checkbox and Dropdown -->
                 <div class="form-group">
                     <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
                         <input type="checkbox" id="privacy-glass-${lineItem.id}" onchange="togglePrivacyGlassOptions(${lineItem.id})" ${lineItem.privacy_glass ? 'checked' : ''} style="margin: 0;">
                         <label for="privacy-glass-${lineItem.id}" style="margin: 0; font-weight: normal;">Privacy Glass</label>
                     </div>
-                    <select onchange="updateLineItem(${lineItem.id}, 'privacy_glass', this.value)" data-field-id="line-item-${lineItem.id}-privacy_glass" id="privacy-glass-select-${lineItem.id}" style="display: ${lineItem.privacy_glass ? 'block' : 'none'};">
+                    <select onchange="updateLineItem(${lineItem.id}, 'privacy_glass', this.value)" data-field-id="line-item-${lineItem.id}-privacy_glass" id="privacy-glass-select-${lineItem.id}" style="display: ${lineItem.privacy_glass ? 'block' : 'none'}; width: 100%;">
                         <option value="">Select Privacy Glass</option>
                         <option value="Obscure" ${lineItem.privacy_glass === 'Obscure' ? 'selected' : ''}>Obscure</option>
                         <option value="Interlayer" ${lineItem.privacy_glass === 'Interlayer' ? 'selected' : ''}>Interlayer</option>
@@ -982,14 +1051,14 @@ function renderLineItemFields(lineItem, product_type, defaults) {
                 </div>
                 `}
 
-                ${isFieldVisible('tempered_glass', product_type) ? `
+                ${isFieldVisible('tempered_glass', product_type) && product_type !== 'Swing Door' ? `
                 <!-- Tempered Glass Checkbox and Dropdown -->
                 <div class="form-group">
                     <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
                         <input type="checkbox" id="tempered-glass-${lineItem.id}" onchange="toggleTemperedGlassOptions(${lineItem.id})" ${lineItem.tempered_glass ? 'checked' : ''} style="margin: 0;">
                         <label for="tempered-glass-${lineItem.id}" style="margin: 0; font-weight: normal;">Tempered Glass</label>
                     </div>
-                    <select onchange="updateLineItem(${lineItem.id}, 'tempered_glass', this.value)" data-field-id="line-item-${lineItem.id}-tempered_glass" id="tempered-glass-select-${lineItem.id}" style="display: ${lineItem.tempered_glass ? 'block' : 'none'};">
+                    <select onchange="updateLineItem(${lineItem.id}, 'tempered_glass', this.value)" data-field-id="line-item-${lineItem.id}-tempered_glass" id="tempered-glass-select-${lineItem.id}" style="display: ${lineItem.tempered_glass ? 'block' : 'none'}; width: 100%;">
                         <option value="">Select Tempered Glass</option>
                         <option value="Tempered" ${lineItem.tempered_glass === 'Tempered' ? 'selected' : ''}>Tempered</option>
                         <option value="Tempered Sash" ${lineItem.tempered_glass === 'Tempered Sash' ? 'selected' : ''}>Tempered Sash</option>
@@ -998,7 +1067,10 @@ function renderLineItemFields(lineItem, product_type, defaults) {
                     </select>
                 </div>
                 ` : ''}
-
+            </div>
+            
+            ${isFieldVisible('frame_depth', product_type) || isFieldVisible('track_depth', product_type) || product_type === 'Swing Door' ? `
+            <div class="form-row">
                 ${isFieldVisible('frame_depth', product_type) ? `
                 <div class="form-group">
                     <label>Frame Depth *</label>
@@ -1025,11 +1097,14 @@ function renderLineItemFields(lineItem, product_type, defaults) {
                     </select>
                 </div>
                 ` : ''}
+            </div>
+            ` : ''}
     `;
     
-    // Cutdown fields (for doors)
+    // Cutdown fields (for doors) - inside Dimensions section
     if (isFieldVisible('cutdown_required', product_type)) {
         html += `
+            <div class="form-row">
                 <div class="form-group">
                     <label>Cut Down Required? *</label>
                     <select onchange="updateLineItem(${lineItem.id}, 'cutdown_required', this.value)" data-field-id="line-item-${lineItem.id}-cutdown_required">
@@ -1052,11 +1127,12 @@ function renderLineItemFields(lineItem, product_type, defaults) {
                         <option value="2\"" ${lineItem.cutdown_height === '2"' ? 'selected' : ''}>2"</option>
                     </select>
                 </div>
+            </div>
         `;
     }
     
+    // Close Dimensions section
     html += `
-            </div>
         </div>
     `;
     
@@ -1449,10 +1525,14 @@ function renderLineItemFields(lineItem, product_type, defaults) {
     
     // WOCD field (checkbox for all product types)
         if (isFieldVisible('wocd', product_type)) {
+            // Check if wocd should be checked - handle string '1', integer 1, boolean true
+            // Explicitly check for false/0/'0'/'', null, undefined to avoid auto-checking
+            const wocdValue = lineItem.wocd;
+            const isWocdChecked = wocdValue === '1' || wocdValue === 1 || wocdValue === true;
             html += `
                 <div class="form-group">
                     <div style="display: flex; align-items: center; gap: 8px;">
-                        <input type="checkbox" id="wocd-${lineItem.id}" onchange="updateLineItem(${lineItem.id}, 'wocd', this.checked ? '1' : '0')" ${lineItem.wocd === '1' ? 'checked' : ''} style="margin: 0;">
+                        <input type="checkbox" id="wocd-${lineItem.id}" onchange="updateLineItem(${lineItem.id}, 'wocd', this.checked ? '1' : '0')" ${isWocdChecked ? 'checked' : ''} style="margin: 0;">
                         <label for="wocd-${lineItem.id}" style="margin: 0; font-weight: normal;">WOCD</label>
                     </div>
                 </div>
@@ -1460,10 +1540,14 @@ function renderLineItemFields(lineItem, product_type, defaults) {
         }
     
         if (isFieldVisible('mulled', product_type)) {
+            // Check if mulled should be checked - handle string '1', integer 1, boolean true
+            // Explicitly check for false/0/'0'/'', null, undefined to avoid auto-checking
+            const mulledValue = lineItem.mulled;
+            const isMulledChecked = mulledValue === '1' || mulledValue === 1 || mulledValue === true;
             html += `
                 <div class="form-group">
                     <div style="display: flex; align-items: center; gap: 8px;">
-                        <input type="checkbox" id="mulled-${lineItem.id}" onchange="updateLineItem(${lineItem.id}, 'mulled', this.checked ? '1' : '0')" ${lineItem.mulled === '1' ? 'checked' : ''} style="margin: 0;">
+                        <input type="checkbox" id="mulled-${lineItem.id}" onchange="updateLineItem(${lineItem.id}, 'mulled', this.checked ? '1' : '0')" ${isMulledChecked ? 'checked' : ''} style="margin: 0;">
                         <label for="mulled-${lineItem.id}" style="margin: 0; font-weight: normal;">Mulled</label>
                     </div>
                 </div>
@@ -1637,6 +1721,7 @@ function addLineItemWithData(lineItemData) {
         bore_prep: safeValue(lineItemData.bore_prep),
         wocd: convertBooleanValue(lineItemData.wocd),
         mulled: convertBooleanValue(lineItemData.mulled),
+        oriel_sash: convertBooleanValue(lineItemData.oriel_sash),
         fin_flange: safeValue(lineItemData.fin_flange),
         int_trim: safeValue(lineItemData.int_trim),
         int_casing_pattern: safeValue(lineItemData.int_casing_pattern),
@@ -1688,6 +1773,11 @@ function applyDefaultsToLineItem(lineItem, product_type) {
             console.log(`Skipped default for ${field} - current value: ${lineItem[field]}, default value: ${defaults[field]}`);
         }
     });
+    
+    // Ensure quantity is always set to 1 if not already set
+    if (!lineItem.quantity || lineItem.quantity === '' || lineItem.quantity === null || lineItem.quantity === undefined) {
+        lineItem.quantity = 1;
+    }
 
     console.log('Line item after applying defaults:', lineItem);
     return lineItem;
@@ -1712,7 +1802,7 @@ function addProductPanel(productType) {
         product_type: productType,
         room: '',
         floor: '',
-        quantity: '',
+        quantity: 1,
         width_initial: '',
         height_initial: '',
         rough_width: '',
@@ -1738,6 +1828,7 @@ function addProductPanel(productType) {
         bore_prep: '',
         wocd: '',
         mulled: '',
+        oriel_sash: 0,
         fin_flange: '',
         int_trim: '',
         int_casing_pattern: '',
@@ -1855,7 +1946,7 @@ function duplicateAccordionPanel(panelId) {
                 product_type: originalLineItem.product_type,
                 room: originalLineItem.room,
                 floor: originalLineItem.floor,
-                quantity: originalLineItem.quantity,
+                quantity: originalLineItem.quantity || 1,
                 width_initial: originalLineItem.width_initial,
                 height_initial: originalLineItem.height_initial,
                 rough_width: originalLineItem.rough_width,
