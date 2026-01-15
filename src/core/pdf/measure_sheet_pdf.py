@@ -1386,10 +1386,12 @@ class MeasureSheetPDF:
         if not items:
             return summary
 
-        # Get all field names from first item (excluding metadata fields)
+        # Get all field names from first item (excluding metadata fields and service options)
         sample_item = items[0]
-        field_names = [key for key in sample_item.keys()
-                      if key not in ['id', 'line_item_number', 'product_type', 'quantity']]
+        # Service options are measure sheet-level, not line item attributes, so exclude them
+        excluded_fields = ['id', 'line_item_number', 'product_type', 'quantity', 
+                          'lift_scaffold', 'pool_screen', 'roof_access', 'finance']
+        field_names = [key for key in sample_item.keys() if key not in excluded_fields]
 
         # Build value distribution for each field - sum quantities instead of counting
         for field_name in field_names:
