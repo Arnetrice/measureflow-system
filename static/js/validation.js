@@ -109,10 +109,8 @@ function isSlidingDoorFieldRequired(fieldName, lineItem) {
     // Conditional requirements for sliding doors
     switch (fieldName) {
         case 'cutdown_required':
-            return true; // Always required for sliding doors
         case 'cutdown_height':
-            // Only required if cutdown_required is 'Yes'
-            return lineItem.cutdown_required === 'Yes';
+            return false; // Not applicable for sliding glass doors
         case 'grid_type':
             return false; // Optional checkbox - not required
         case 'grid_vertical_qty':
@@ -356,27 +354,48 @@ function validateDefaultQuestions(formData) {
 function validateSupportingQuestions(productGroupKey, formData) {
     const errors = [];
 
-    // Define supporting questions for each product group
+    // Define supporting questions for each product group (all default questions)
     const supportingQuestions = {
         'includes_windows': [
             { key: 'window_same_material', label: 'Will all windows have the same material?' },
             { key: 'window_same_glass_rating', label: 'Will all windows use the same glass rating?' },
             { key: 'window_same_frame_color', label: 'Will all windows have the same frame color?' },
-            { key: 'window_same_install_method', label: 'Will all windows use the same frame type?' }
+            { key: 'window_same_install_method', label: 'Will all windows use the same frame type?' },
+            { key: 'window_same_glass_makeup', label: 'Will all windows have the same glass makeup?' },
+            { key: 'window_same_glass_color', label: 'Will all windows have the same glass color?' },
+            { key: 'window_same_privacy_glass', label: 'Will all windows have the same privacy glass?' },
+            { key: 'window_same_tempered_glass', label: 'Will all windows have the same tempered glass?' }
         ],
         'includes_sgd': [
             { key: 'sgd_same_material', label: 'Will all sliding doors have the same material?' },
             { key: 'sgd_same_glass_rating', label: 'Will all sliding doors use the same glass rating?' },
             { key: 'sgd_same_frame_color', label: 'Will all sliding door frames have the same color?' },
-            { key: 'sgd_same_hardware_finish', label: 'Will all sliding doors have the same hardware finish?' }
+            { key: 'sgd_same_hardware_finish', label: 'Will all sliding doors have the same hardware finish?' },
+            { key: 'sgd_same_glass_makeup', label: 'Will all sliding doors have the same glass makeup?' },
+            { key: 'sgd_same_glass_color', label: 'Will all sliding doors have the same glass color?' },
+            { key: 'sgd_same_tempered_glass', label: 'Will all sliding doors have the same tempered glass?' }
         ],
         'includes_swing_door': [
-            { key: 'swing_door_same_prefinish', label: 'Will all doors have the same prefinish?' },
-            { key: 'swing_door_same_hardware_finish', label: 'Will all doors have the same hardware finish?' },
-            { key: 'swing_door_same_bore_prep', label: 'Will all doors have the same bore prep?' }
+            { key: 'swing_door_same_material', label: 'Will all swing doors have the same material?' },
+            { key: 'swing_door_same_frame_color', label: 'Will all swing doors have the same frame color?' },
+            { key: 'swing_door_same_glass_rating', label: 'Will all swing doors use the same glass rating?' },
+            { key: 'swing_door_same_glass_makeup', label: 'Will all swing doors have the same glass makeup?' },
+            { key: 'swing_door_same_glass_color', label: 'Will all swing doors have the same glass color?' },
+            { key: 'swing_door_same_privacy_glass', label: 'Will all swing doors have the same privacy glass?' },
+            { key: 'swing_door_same_hardware_finish', label: 'Will all swing doors have the same hardware finish?' },
+            { key: 'swing_door_same_bore_prep', label: 'Will all swing doors have the same bore prep?' },
+            { key: 'swing_door_same_prefinish', label: 'Will all swing doors have the same prefinish?' },
+            { key: 'swing_door_same_tempered_glass', label: 'Will all swing doors have the same tempered glass?' }
         ],
         'includes_spec_door': [
-            { key: 'spec_door_same_hardware_finish', label: 'Will all specialty doors have the same hardware finish?' }
+            { key: 'spec_door_same_material', label: 'Will all specialty doors have the same material?' },
+            { key: 'spec_door_same_frame_color', label: 'Will all specialty doors have the same frame color?' },
+            { key: 'spec_door_same_glass_rating', label: 'Will all specialty doors use the same glass rating?' },
+            { key: 'spec_door_same_glass_makeup', label: 'Will all specialty doors have the same glass makeup?' },
+            { key: 'spec_door_same_glass_color', label: 'Will all specialty doors have the same glass color?' },
+            { key: 'spec_door_same_privacy_glass', label: 'Will all specialty doors have the same privacy glass?' },
+            { key: 'spec_door_same_hardware_finish', label: 'Will all specialty doors have the same hardware finish?' },
+            { key: 'spec_door_same_tempered_glass', label: 'Will all specialty doors have the same tempered glass?' }
         ]
     };
 
@@ -386,6 +405,56 @@ function validateSupportingQuestions(productGroupKey, formData) {
         const value = formData[question.key]; // Defaults are at top level
         if (value === null || value === undefined || value === '') {
             errors.push(`Please answer: "${question.label}"`);
+        }
+        
+        // If answered "Yes", require the corresponding default value field
+        if (value === 'yes' || value === true || value === 1 || value === '1') {
+            // Map toggle keys to their corresponding default value keys
+            const defaultValueMap = {
+                'window_same_material': 'default_window_same_material',
+                'window_same_glass_rating': 'default_window_same_glass_rating',
+                'window_same_frame_color': 'default_window_same_frame_color',
+                'window_same_install_method': 'default_window_same_install_method',
+                'window_same_glass_makeup': 'default_window_same_glass_makeup',
+                'window_same_glass_color': 'default_window_same_glass_color',
+                'window_same_privacy_glass': 'default_window_same_privacy_glass',
+                'window_same_tempered_glass': 'default_window_same_tempered_glass',
+                'sgd_same_material': 'default_sgd_same_material',
+                'sgd_same_glass_rating': 'default_sgd_same_glass_rating',
+                'sgd_same_frame_color': 'default_sgd_same_frame_color',
+                'sgd_same_hardware_finish': 'default_sgd_same_hardware_finish',
+                'sgd_same_glass_makeup': 'default_sgd_same_glass_makeup',
+                'sgd_same_glass_color': 'default_sgd_same_glass_color',
+                'sgd_same_tempered_glass': 'default_sgd_same_tempered_glass',
+                'swing_door_same_material': 'default_swing_door_same_material',
+                'swing_door_same_frame_color': 'default_swing_door_same_frame_color',
+                'swing_door_same_glass_rating': 'default_swing_door_same_glass_rating',
+                'swing_door_same_glass_makeup': 'default_swing_door_same_glass_makeup',
+                'swing_door_same_glass_color': 'default_swing_door_same_glass_color',
+                'swing_door_same_privacy_glass': 'default_swing_door_same_privacy_glass',
+                'swing_door_same_hardware_finish': 'default_swing_door_same_hardware_finish',
+                'swing_door_same_bore_prep': 'default_swing_door_same_bore_prep',
+                'swing_door_same_prefinish': 'default_swing_door_same_prefinish',
+                'swing_door_same_tempered_glass': 'default_swing_door_same_tempered_glass',
+                'spec_door_same_material': 'default_spec_door_same_material',
+                'spec_door_same_frame_color': 'default_spec_door_same_frame_color',
+                'spec_door_same_glass_rating': 'default_spec_door_same_glass_rating',
+                'spec_door_same_glass_makeup': 'default_spec_door_same_glass_makeup',
+                'spec_door_same_glass_color': 'default_spec_door_same_glass_color',
+                'spec_door_same_privacy_glass': 'default_spec_door_same_privacy_glass',
+                'spec_door_same_hardware_finish': 'default_spec_door_same_hardware_finish',
+                'spec_door_same_tempered_glass': 'default_spec_door_same_tempered_glass'
+            };
+            
+            const defaultValueKey = defaultValueMap[question.key];
+            if (defaultValueKey) {
+                const defaultValue = formData[defaultValueKey];
+                if (!defaultValue || defaultValue === '' || defaultValue === null || defaultValue === undefined) {
+                    // Extract the field name from the label for a better error message
+                    const fieldName = question.label.replace('Will all ', '').replace('?', '').toLowerCase();
+                    errors.push(`Default value is required when "${question.label}" is answered "Yes". Please set a default ${fieldName}.`);
+                }
+            }
         }
     });
 

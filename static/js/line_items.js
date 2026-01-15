@@ -10,8 +10,8 @@ const FIELD_VISIBILITY = {
         hidden: ['rough_width', 'rough_height', 'manufacturer', 'int_trim', 'drywall', 'lift_scaffold', 'pool_screen', 'roof_access']
     },
     'Sliding Glass Door': {
-        visible: ['room', 'floor', 'quantity', 'size_code', 'width_initial', 'height_initial',  'cutdown_required', 'cutdown_height', 'material_type', 'frame_color', 'track_depth', 'glass_make_up', 'glass_rating', 'glass_color', 'privacy_glass', 'tempered_glass', 'grid_type', 'grid_vertical_qty', 'grid_horizontal_qty',  'unit_type', 'fin_flange', 'int_trim', 'ext_trim', 'stucco', 'notes'],
-        hidden: ['mulled', 'rough_width', 'rough_height', 'manufacturer', 'lift_scaffold', 'pool_screen', 'roof_access', 'hardware_finish', 'door_finish', 'drywall', 'frame_depth', 'wocd']
+        visible: ['room', 'floor', 'quantity', 'size_code', 'width_initial', 'height_initial', 'material_type', 'frame_color', 'track_depth', 'glass_make_up', 'glass_rating', 'glass_color', 'privacy_glass', 'tempered_glass', 'grid_type', 'grid_vertical_qty', 'grid_horizontal_qty',  'unit_type', 'fin_flange', 'int_trim', 'ext_trim', 'stucco', 'notes'],
+        hidden: ['mulled', 'rough_width', 'rough_height', 'manufacturer', 'lift_scaffold', 'pool_screen', 'roof_access', 'hardware_finish', 'door_finish', 'drywall', 'frame_depth', 'wocd', 'cutdown_required', 'cutdown_height']
     },
     'Swing Door': {
         visible: ['room', 'floor', 'quantity', 'width_initial', 'height_initial', 'material_type', 'frame_color', 'frame_depth', 'glass_make_up', 'glass_rating', 'glass_color', 'decorative_glass', 'privacy_glass', 'tempered_glass', 'grid_type', 'grid_vertical_qty', 'grid_horizontal_qty', 'hardware_finish', 'door_finish', 'bore_prep', 'swing_handing', 'unit_type', 'int_trim', 'int_casing_pattern', 'ext_trim', 'stucco', 'notes'],
@@ -104,6 +104,42 @@ function getDefaultValues(product_type) {
                     defaults.fin_flange = installDropdown.value;
                 }
             }
+            
+            // Window glass make-up
+            const windowGlassMakeUpToggle = document.querySelector('[data-target="windowGlassMakeUp"].active');
+            if (windowGlassMakeUpToggle && windowGlassMakeUpToggle.getAttribute('data-value') === 'yes') {
+                const glassMakeUpDropdown = document.getElementById('defaultWindowGlassMakeUp');
+                if (glassMakeUpDropdown && glassMakeUpDropdown.value) {
+                    defaults.glass_make_up = glassMakeUpDropdown.value;
+                }
+            }
+            
+            // Window glass color
+            const windowGlassColorToggle = document.querySelector('[data-target="windowGlassColor"].active');
+            if (windowGlassColorToggle && windowGlassColorToggle.getAttribute('data-value') === 'yes') {
+                const glassColorDropdown = document.getElementById('defaultWindowGlassColor');
+                if (glassColorDropdown && glassColorDropdown.value) {
+                    defaults.glass_color = glassColorDropdown.value;
+                }
+            }
+            
+            // Window privacy glass
+            const windowPrivacyGlassToggle = document.querySelector('[data-target="windowPrivacyGlass"].active');
+            if (windowPrivacyGlassToggle && windowPrivacyGlassToggle.getAttribute('data-value') === 'yes') {
+                const privacyGlassDropdown = document.getElementById('defaultWindowPrivacyGlass');
+                if (privacyGlassDropdown && privacyGlassDropdown.value) {
+                    defaults.privacy_glass = privacyGlassDropdown.value;
+                }
+            }
+            
+            // Window tempered glass
+            const windowTemperedGlassToggle = document.querySelector('[data-target="windowTemperedGlass"].active');
+            if (windowTemperedGlassToggle && windowTemperedGlassToggle.getAttribute('data-value') === 'yes') {
+                const temperedGlassDropdown = document.getElementById('defaultWindowTemperedGlass');
+                if (temperedGlassDropdown && temperedGlassDropdown.value) {
+                    defaults.tempered_glass = temperedGlassDropdown.value;
+                }
+            }
         }
     } else if (product_type === 'Sliding Glass Door') {
         // Check if sliding door defaults are enabled
@@ -144,6 +180,33 @@ function getDefaultValues(product_type) {
                     defaults.frame_color = colorDropdown.value;
                 }
             }
+            
+            // Sliding Glass Door glass make-up
+            const doorGlassMakeUpToggle = document.querySelector('[data-target="doorGlassMakeUp"].active');
+            if (doorGlassMakeUpToggle && doorGlassMakeUpToggle.getAttribute('data-value') === 'yes') {
+                const glassMakeUpDropdown = document.getElementById('defaultDoorGlassMakeUp');
+                if (glassMakeUpDropdown && glassMakeUpDropdown.value) {
+                    defaults.glass_make_up = glassMakeUpDropdown.value;
+                }
+            }
+            
+            // Sliding Glass Door glass color
+            const doorGlassColorToggle = document.querySelector('[data-target="doorGlassColor"].active');
+            if (doorGlassColorToggle && doorGlassColorToggle.getAttribute('data-value') === 'yes') {
+                const glassColorDropdown = document.getElementById('defaultDoorGlassColor');
+                if (glassColorDropdown && glassColorDropdown.value) {
+                    defaults.glass_color = glassColorDropdown.value;
+                }
+            }
+            
+            // Sliding Glass Door tempered glass
+            const doorTemperedGlassToggle = document.querySelector('[data-target="doorTemperedGlass"].active');
+            if (doorTemperedGlassToggle && doorTemperedGlassToggle.getAttribute('data-value') === 'yes') {
+                const temperedGlassDropdown = document.getElementById('defaultDoorTemperedGlass');
+                if (temperedGlassDropdown && temperedGlassDropdown.value) {
+                    defaults.tempered_glass = temperedGlassDropdown.value;
+                }
+            }
         }
     } else if (product_type === 'Swing Door') {
         // Check if swing door defaults are enabled
@@ -167,6 +230,69 @@ function getDefaultValues(product_type) {
                 }
             }
 
+            // Swing door material
+            const swingDoorMaterialToggle = document.querySelector('[data-target="swingDoorMaterial"].active');
+            if (swingDoorMaterialToggle && swingDoorMaterialToggle.getAttribute('data-value') === 'yes') {
+                const materialDropdown = document.getElementById('defaultSwingDoorMaterial');
+                if (materialDropdown && materialDropdown.value) {
+                    defaults.material_type = materialDropdown.value;
+                }
+            }
+            
+            // Swing door frame color
+            const swingDoorFrameColorToggle = document.querySelector('[data-target="swingDoorFrameColor"].active');
+            if (swingDoorFrameColorToggle && swingDoorFrameColorToggle.getAttribute('data-value') === 'yes') {
+                const frameColorDropdown = document.getElementById('defaultSwingDoorFrameColor');
+                if (frameColorDropdown && frameColorDropdown.value) {
+                    defaults.frame_color = frameColorDropdown.value;
+                }
+            }
+            
+            // Swing door glass rating
+            const swingDoorGlassRatingToggle = document.querySelector('[data-target="swingDoorGlassRating"].active');
+            if (swingDoorGlassRatingToggle && swingDoorGlassRatingToggle.getAttribute('data-value') === 'yes') {
+                const glassRatingDropdown = document.getElementById('defaultSwingDoorGlassRating');
+                if (glassRatingDropdown && glassRatingDropdown.value) {
+                    defaults.glass_rating = glassRatingDropdown.value;
+                }
+            }
+            
+            // Swing door glass make-up
+            const swingDoorGlassMakeUpToggle = document.querySelector('[data-target="swingDoorGlassMakeUp"].active');
+            if (swingDoorGlassMakeUpToggle && swingDoorGlassMakeUpToggle.getAttribute('data-value') === 'yes') {
+                const glassMakeUpDropdown = document.getElementById('defaultSwingDoorGlassMakeUp');
+                if (glassMakeUpDropdown && glassMakeUpDropdown.value) {
+                    defaults.glass_make_up = glassMakeUpDropdown.value;
+                }
+            }
+            
+            // Swing door glass color
+            const swingDoorGlassColorToggle = document.querySelector('[data-target="swingDoorGlassColor"].active');
+            if (swingDoorGlassColorToggle && swingDoorGlassColorToggle.getAttribute('data-value') === 'yes') {
+                const glassColorDropdown = document.getElementById('defaultSwingDoorGlassColor');
+                if (glassColorDropdown && glassColorDropdown.value) {
+                    defaults.glass_color = glassColorDropdown.value;
+                }
+            }
+            
+            // Swing door privacy glass
+            const swingDoorPrivacyGlassToggle = document.querySelector('[data-target="swingDoorPrivacyGlass"].active');
+            if (swingDoorPrivacyGlassToggle && swingDoorPrivacyGlassToggle.getAttribute('data-value') === 'yes') {
+                const privacyGlassDropdown = document.getElementById('defaultSwingDoorPrivacyGlass');
+                if (privacyGlassDropdown && privacyGlassDropdown.value) {
+                    defaults.privacy_glass = privacyGlassDropdown.value;
+                }
+            }
+            
+            // Swing door tempered glass
+            const swingDoorTemperedGlassToggle = document.querySelector('[data-target="swingDoorTemperedGlass"].active');
+            if (swingDoorTemperedGlassToggle && swingDoorTemperedGlassToggle.getAttribute('data-value') === 'yes') {
+                const temperedGlassDropdown = document.getElementById('defaultSwingDoorTemperedGlass');
+                if (temperedGlassDropdown && temperedGlassDropdown.value) {
+                    defaults.tempered_glass = temperedGlassDropdown.value;
+                }
+            }
+            
             // Swing door bore prep
             const swingDoorBorePrepToggle = document.querySelector('[data-target="swingDoorBorePrep"].active');
             if (swingDoorBorePrepToggle && swingDoorBorePrepToggle.getAttribute('data-value') === 'yes') {
@@ -195,6 +321,69 @@ function getDefaultValues(product_type) {
                 const hardwareDropdown = document.getElementById('defaultSpecialtyDoorHardware');
                 if (hardwareDropdown && hardwareDropdown.value) {
                     defaults.hardware_finish = hardwareDropdown.value;
+                }
+            }
+            
+            // Specialty door material
+            const specialtyDoorMaterialToggle = document.querySelector('[data-target="specialtyDoorMaterial"].active');
+            if (specialtyDoorMaterialToggle && specialtyDoorMaterialToggle.getAttribute('data-value') === 'yes') {
+                const materialDropdown = document.getElementById('defaultSpecialtyDoorMaterial');
+                if (materialDropdown && materialDropdown.value) {
+                    defaults.material_type = materialDropdown.value;
+                }
+            }
+            
+            // Specialty door frame color
+            const specialtyDoorFrameColorToggle = document.querySelector('[data-target="specialtyDoorFrameColor"].active');
+            if (specialtyDoorFrameColorToggle && specialtyDoorFrameColorToggle.getAttribute('data-value') === 'yes') {
+                const frameColorDropdown = document.getElementById('defaultSpecialtyDoorFrameColor');
+                if (frameColorDropdown && frameColorDropdown.value) {
+                    defaults.frame_color = frameColorDropdown.value;
+                }
+            }
+            
+            // Specialty door glass rating
+            const specialtyDoorGlassRatingToggle = document.querySelector('[data-target="specialtyDoorGlassRating"].active');
+            if (specialtyDoorGlassRatingToggle && specialtyDoorGlassRatingToggle.getAttribute('data-value') === 'yes') {
+                const glassRatingDropdown = document.getElementById('defaultSpecialtyDoorGlassRating');
+                if (glassRatingDropdown && glassRatingDropdown.value) {
+                    defaults.glass_rating = glassRatingDropdown.value;
+                }
+            }
+            
+            // Specialty door glass make-up
+            const specialtyDoorGlassMakeUpToggle = document.querySelector('[data-target="specialtyDoorGlassMakeUp"].active');
+            if (specialtyDoorGlassMakeUpToggle && specialtyDoorGlassMakeUpToggle.getAttribute('data-value') === 'yes') {
+                const glassMakeUpDropdown = document.getElementById('defaultSpecialtyDoorGlassMakeUp');
+                if (glassMakeUpDropdown && glassMakeUpDropdown.value) {
+                    defaults.glass_make_up = glassMakeUpDropdown.value;
+                }
+            }
+            
+            // Specialty door glass color
+            const specialtyDoorGlassColorToggle = document.querySelector('[data-target="specialtyDoorGlassColor"].active');
+            if (specialtyDoorGlassColorToggle && specialtyDoorGlassColorToggle.getAttribute('data-value') === 'yes') {
+                const glassColorDropdown = document.getElementById('defaultSpecialtyDoorGlassColor');
+                if (glassColorDropdown && glassColorDropdown.value) {
+                    defaults.glass_color = glassColorDropdown.value;
+                }
+            }
+            
+            // Specialty door privacy glass
+            const specialtyDoorPrivacyGlassToggle = document.querySelector('[data-target="specialtyDoorPrivacyGlass"].active');
+            if (specialtyDoorPrivacyGlassToggle && specialtyDoorPrivacyGlassToggle.getAttribute('data-value') === 'yes') {
+                const privacyGlassDropdown = document.getElementById('defaultSpecialtyDoorPrivacyGlass');
+                if (privacyGlassDropdown && privacyGlassDropdown.value) {
+                    defaults.privacy_glass = privacyGlassDropdown.value;
+                }
+            }
+            
+            // Specialty door tempered glass
+            const specialtyDoorTemperedGlassToggle = document.querySelector('[data-target="specialtyDoorTemperedGlass"].active');
+            if (specialtyDoorTemperedGlassToggle && specialtyDoorTemperedGlassToggle.getAttribute('data-value') === 'yes') {
+                const temperedGlassDropdown = document.getElementById('defaultSpecialtyDoorTemperedGlass');
+                if (temperedGlassDropdown && temperedGlassDropdown.value) {
+                    defaults.tempered_glass = temperedGlassDropdown.value;
                 }
             }
             
@@ -1102,7 +1291,8 @@ function renderLineItemFields(lineItem, product_type, defaults) {
     `;
     
     // Cutdown fields (for doors) - inside Dimensions section
-    if (isFieldVisible('cutdown_required', product_type)) {
+    // Explicitly exclude Sliding Glass Door - cutdown was removed from SGD
+    if (isFieldVisible('cutdown_required', product_type) && product_type !== 'Sliding Glass Door') {
         html += `
             <div class="form-row">
                 <div class="form-group">
@@ -1711,6 +1901,7 @@ function addLineItemWithData(lineItemData) {
         glass_rating: safeValue(lineItemData.glass_rating),
         glass_color: safeValue(lineItemData.glass_color),
         privacy_glass: safeValue(lineItemData.privacy_glass),
+        tempered_glass: safeValue(lineItemData.tempered_glass),
         decorative_glass: safeValue(lineItemData.decorative_glass),
         grid_type: safeValue(lineItemData.grid_type),
         grid_vertical_qty: safeValue(lineItemData.grid_vertical_qty),
@@ -1790,6 +1981,73 @@ function addProductPanel(productType) {
     if (!window.accordionPanels) window.accordionPanels = [];
     if (!window.lineItemCounter) window.lineItemCounter = 0;
     
+    // CRITICAL: Save all current form field values to lineItems array BEFORE adding new panel
+    // This ensures any unsaved changes in form fields are captured for ALL existing panels
+    // because re-rendering will rebuild all panels from window.lineItems
+    window.accordionPanels.forEach(p => {
+        const lineItem = window.lineItems.find(item => item.id === p.lineItemId);
+        if (!lineItem) return;
+        
+        const panelElement = document.getElementById(p.id);
+        if (!panelElement) return;
+        
+        // Get all form fields - query from the entire panel (works for both expanded and collapsed)
+        const formFields = panelElement.querySelectorAll('input, select, textarea');
+        
+        formFields.forEach(field => {
+            let fieldName = null;
+            
+            // Method 1: Extract from data-field-id attribute (most reliable)
+            const dataFieldId = field.getAttribute('data-field-id');
+            if (dataFieldId) {
+                // Pattern: "line-item-{id}-{fieldName}"
+                const match = dataFieldId.match(/^line-item-\d+-(.+)$/);
+                if (match) {
+                    fieldName = match[1];
+                }
+            }
+            
+            // Method 2: Fall back to extracting from onchange attribute
+            if (!fieldName) {
+                const onchangeAttr = field.getAttribute('onchange');
+                if (onchangeAttr) {
+                    const fieldMatch = onchangeAttr.match(/updateLineItem\(\d+,\s*'([^']+)'/);
+                    if (fieldMatch) {
+                        fieldName = fieldMatch[1];
+                    }
+                }
+            }
+            
+            // If we found a field name, save the value
+            if (fieldName) {
+                // Handle different field types
+                if (field.type === 'checkbox') {
+                    // For checkboxes, check what value the onchange sets
+                    const onchangeAttr = field.getAttribute('onchange') || '';
+                    if (onchangeAttr.includes("this.checked ? '1' : '0'")) {
+                        lineItem[fieldName] = field.checked ? '1' : '0';
+                    } else if (onchangeAttr.includes("this.checked ? 'Yes' : 'No'")) {
+                        lineItem[fieldName] = field.checked ? 'Yes' : 'No';
+                    } else {
+                        lineItem[fieldName] = field.checked ? '1' : '0'; // Default to '1'/'0' format
+                    }
+                } else if (field.type === 'number') {
+                    // For number fields, preserve empty string or convert to number/null
+                    const value = field.value.trim();
+                    if (value === '') {
+                        lineItem[fieldName] = null;
+                    } else {
+                        const parsed = parseFloat(value.replace(/,/g, ''));
+                        lineItem[fieldName] = isNaN(parsed) ? null : parsed;
+                    }
+                } else {
+                    // For text, select, textarea fields - save the value as-is
+                    lineItem[fieldName] = field.value || '';
+                }
+            }
+        });
+    });
+    
     // Collapse all existing panels before adding a new one (if auto-collapse is enabled)
     if (window.collapseAllPanels) {
         window.collapseAllPanels();
@@ -1797,8 +2055,13 @@ function addProductPanel(productType) {
     
     // Create a new line item with unique ID
     window.lineItemCounter++;
+    
+    // Calculate the next line_item_number (should be the next sequential number)
+    const nextLineNumber = window.lineItems.length + 1;
+    
     const newLineItem = {
         id: window.lineItemCounter,
+        line_item_number: nextLineNumber,
         product_type: productType,
         room: '',
         floor: '',
@@ -1819,6 +2082,7 @@ function addProductPanel(productType) {
         glass_rating: '',
         glass_color: '',
         privacy_glass: '',
+        tempered_glass: '',
         decorative_glass: '',
         grid_type: '',
         grid_vertical_qty: '',
@@ -1882,8 +2146,101 @@ function addProductPanel(productType) {
 function removeAccordionPanel(panelId) {
     const panel = window.accordionPanels.find(p => p.id === panelId);
     if (panel) {
+        // CRITICAL: Save all current form field values to lineItems array BEFORE deletion
+        // This ensures any unsaved changes in form fields are captured for ALL panels
+        // because re-rendering will rebuild all panels from window.lineItems
+        window.accordionPanels.forEach(p => {
+            const lineItem = window.lineItems.find(item => item.id === p.lineItemId);
+            if (!lineItem) {
+                console.warn(`[removeAccordionPanel] Line item not found for panel ${p.id}, lineItemId: ${p.lineItemId}`);
+                return;
+            }
+            
+            const panelElement = document.getElementById(p.id);
+            if (!panelElement) {
+                console.warn(`[removeAccordionPanel] Panel element not found: ${p.id}`);
+                return;
+            }
+            
+            // Get all form fields - query from the entire panel (works for both expanded and collapsed)
+            const formFields = panelElement.querySelectorAll('input, select, textarea');
+            let fieldsSaved = 0;
+            
+            formFields.forEach(field => {
+                let fieldName = null;
+                
+                // Method 1: Extract from data-field-id attribute (most reliable)
+                const dataFieldId = field.getAttribute('data-field-id');
+                if (dataFieldId) {
+                    // Pattern: "line-item-{id}-{fieldName}"
+                    const match = dataFieldId.match(/^line-item-\d+-(.+)$/);
+                    if (match) {
+                        fieldName = match[1];
+                    }
+                }
+                
+                // Method 2: Fall back to extracting from onchange attribute
+                if (!fieldName) {
+                    const onchangeAttr = field.getAttribute('onchange');
+                    if (onchangeAttr) {
+                        const fieldMatch = onchangeAttr.match(/updateLineItem\(\d+,\s*'([^']+)'/);
+                        if (fieldMatch) {
+                            fieldName = fieldMatch[1];
+                        }
+                    }
+                }
+                
+                // If we found a field name, save the value
+                if (fieldName) {
+                    fieldsSaved++;
+                    // Handle different field types
+                    if (field.type === 'checkbox') {
+                        // For checkboxes, check what value the onchange sets
+                        const onchangeAttr = field.getAttribute('onchange') || '';
+                        if (onchangeAttr.includes("this.checked ? '1' : '0'")) {
+                            lineItem[fieldName] = field.checked ? '1' : '0';
+                        } else if (onchangeAttr.includes("this.checked ? 'Yes' : 'No'")) {
+                            lineItem[fieldName] = field.checked ? 'Yes' : 'No';
+                        } else {
+                            lineItem[fieldName] = field.checked ? '1' : '0'; // Default to '1'/'0' format
+                        }
+                    } else if (field.type === 'number') {
+                        // For number fields, preserve empty string or convert to number/null
+                        const value = field.value.trim();
+                        if (value === '') {
+                            lineItem[fieldName] = null;
+                        } else {
+                            const parsed = parseFloat(value.replace(/,/g, ''));
+                            lineItem[fieldName] = isNaN(parsed) ? null : parsed;
+                        }
+                    } else {
+                        // For text, select, textarea fields - save the value as-is
+                        lineItem[fieldName] = field.value || '';
+                    }
+                }
+            });
+            
+            console.log(`[removeAccordionPanel] Saved ${fieldsSaved} fields for line item ${lineItem.id} (${p.product_type})`);
+        });
+        
+        // Debug: Log all line items before deletion
+        console.log('[removeAccordionPanel] Line items before deletion:', window.lineItems.map(item => ({
+            id: item.id,
+            line_item_number: item.line_item_number,
+            product_type: window.accordionPanels.find(p => p.lineItemId === item.id)?.product_type,
+            room: item.room,
+            floor: item.floor,
+            unit_type: item.unit_type
+        })));
+        
+        // Remove the line item and panel
         window.lineItems = window.lineItems.filter(item => item.id !== panel.lineItemId);
         window.accordionPanels = window.accordionPanels.filter(p => p.id !== panelId);
+        
+        // Renumber remaining line items sequentially (backend will renumber on save, but this keeps UI consistent)
+        window.lineItems.forEach((item, index) => {
+            item.line_item_number = index + 1;
+        });
         
         if (window.renderAccordionPanels) {
             window.renderAccordionPanels();

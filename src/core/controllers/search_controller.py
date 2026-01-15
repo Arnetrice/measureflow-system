@@ -102,7 +102,7 @@ class SearchController:
                         "created_at": measure_sheet["created_at"],
                         "created_by": measure_sheet["created_by"],
                         "general_notes": measure_sheet["general_notes"],
-                        "manufacturers": measure_sheet["manufacturers"],
+                        "manufacturers": measure_sheet.get("manufacturers", []),
                         "lift_scaffold": measure_sheet.get("lift_scaffold", False),
                         "pool_screen": measure_sheet.get("pool_screen", False),
                         "roof_access": measure_sheet.get("roof_access", False),

@@ -31,6 +31,30 @@
 
     <link rel="stylesheet" href="/static/css/initial_measure_sheet_styles.css?v=8">
     <style>
+        /* Checkbox checkmark color - make checkmarks black for better visibility */
+        input[type="checkbox"] {
+            accent-color: #000000 !important; /* Black checkmark color for modern browsers */
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        input[type="checkbox"]:checked {
+            accent-color: #000000 !important;
+        }
+        
+        /* For WebKit browsers (Chrome, Safari, Edge) - ensure black checkmark */
+        input[type="checkbox"]:checked {
+            background-color: #000000 !important;
+            border-color: #000000 !important;
+        }
+        
+        /* For Firefox and other browsers */
+        input[type="checkbox"]::-moz-checked {
+            background-color: #000000 !important;
+            border-color: #000000 !important;
+        }
+        
         /* Review table styles for comprehensive view */
         .review-table {
             width: 100%;
@@ -2034,6 +2058,48 @@
             const measureStatus = data.sheet_data?.measure_status || 'Draft';
             setEditMode(measureStatus);
             
+            // Re-populate checkboxes after setEditMode to ensure they're set correctly
+            // This fixes an issue where checkboxes get cleared by setEditMode
+            if (data.sheet_data) {
+                setTimeout(() => {
+                    // Re-populate manufacturers
+                    const manufacturers = data.sheet_data.manufacturers || [];
+                    const manufacturerCheckboxes = document.querySelectorAll('input[name="manufacturers"]');
+                    manufacturerCheckboxes.forEach(checkbox => {
+                        checkbox.checked = manufacturers.includes(checkbox.value);
+                    });
+                    
+                    // Re-populate service options
+                    const liftScaffoldEl = document.getElementById('lift_scaffold');
+                    const poolScreenEl = document.getElementById('pool_screen');
+                    const roofAccessEl = document.getElementById('roof_access');
+                    const financeEl = document.getElementById('finance');
+                    
+                    const isTruthy = (value) => {
+                        if (value === true || value === 1 || value === '1' || value === 'true' || value === 'True') {
+                            return true;
+                        }
+                        if (typeof value === 'string' && value.toLowerCase() === 'true') {
+                            return true;
+                        }
+                        return false;
+                    };
+                    
+                    if (liftScaffoldEl) {
+                        liftScaffoldEl.checked = isTruthy(data.sheet_data.lift_scaffold);
+                    }
+                    if (poolScreenEl) {
+                        poolScreenEl.checked = isTruthy(data.sheet_data.pool_screen);
+                    }
+                    if (roofAccessEl) {
+                        roofAccessEl.checked = isTruthy(data.sheet_data.roof_access);
+                    }
+                    if (financeEl) {
+                        financeEl.checked = isTruthy(data.sheet_data.finance);
+                    }
+                }, 100);
+            }
+            
             // Force update review table after a short delay to ensure everything is loaded
             setTimeout(() => {
                 if (window.updateReviewTable) {
@@ -2238,12 +2304,25 @@
                 document.getElementById('createdDate').value = formattedDate;
             }
             
-            // Populate manufacturers
+            // Populate manufacturers - use a small delay to ensure DOM is ready
             const manufacturers = sheetData.manufacturers || [];
-            const manufacturerCheckboxes = document.querySelectorAll('input[name="manufacturers"]');
-            manufacturerCheckboxes.forEach(checkbox => {
-                checkbox.checked = manufacturers.includes(checkbox.value);
-            });
+            console.log('🔍 Populating manufacturers:', manufacturers);
+            
+            const populateManufacturers = () => {
+                const manufacturerCheckboxes = document.querySelectorAll('input[name="manufacturers"]');
+                console.log(`   Found ${manufacturerCheckboxes.length} manufacturer checkboxes`);
+                manufacturerCheckboxes.forEach(checkbox => {
+                    const wasChecked = checkbox.checked;
+                    checkbox.checked = manufacturers.includes(checkbox.value);
+                    if (wasChecked !== checkbox.checked) {
+                        console.log(`   ${checkbox.value}: ${wasChecked} -> ${checkbox.checked}`);
+                    }
+                });
+            };
+            
+            // Try immediately, then retry after a short delay if needed
+            populateManufacturers();
+            setTimeout(populateManufacturers, 50);
             
             // Populate service options
             console.log('🔍 Populating service options:', {
@@ -2257,22 +2336,63 @@
             const roofAccessEl = document.getElementById('roof_access');
             const financeEl = document.getElementById('finance');
             
-            if (liftScaffoldEl && sheetData.lift_scaffold !== undefined) {
-                liftScaffoldEl.checked = Boolean(sheetData.lift_scaffold);
-                console.log('   lift_scaffold set to:', liftScaffoldEl.checked);
-            }
-            if (poolScreenEl && sheetData.pool_screen !== undefined) {
-                poolScreenEl.checked = Boolean(sheetData.pool_screen);
-                console.log('   pool_screen set to:', poolScreenEl.checked);
-            }
-            if (roofAccessEl && sheetData.roof_access !== undefined) {
-                roofAccessEl.checked = Boolean(sheetData.roof_access);
-                console.log('   roof_access set to:', roofAccessEl.checked);
-            }
-            if (financeEl && sheetData.finance !== undefined) {
-                financeEl.checked = Boolean(sheetData.finance);
-                console.log('   finance set to:', financeEl.checked);
-            }
+            // Helper function to check if value is truthy
+            const isTruthy = (value) => {
+                if (value === true || value === 1 || value === '1' || value === 'true' || value === 'True') {
+                    return true;
+                }
+                // Also check for string 'true' (case-insensitive)
+                if (typeof value === 'string' && value.toLowerCase() === 'true') {
+                    return true;
+                }
+                return false;
+            };
+            
+            // Helper function to populate service options
+            const populateServiceOptions = () => {
+                const liftScaffoldEl = document.getElementById('lift_scaffold');
+                const poolScreenEl = document.getElementById('pool_screen');
+                const roofAccessEl = document.getElementById('roof_access');
+                const financeEl = document.getElementById('finance');
+                
+                // Handle service options - check for truthy values (1, true, '1', 'true', 'True')
+                if (liftScaffoldEl) {
+                    const value = sheetData.lift_scaffold;
+                    const shouldBeChecked = isTruthy(value);
+                    liftScaffoldEl.checked = shouldBeChecked;
+                    console.log(`   lift_scaffold: value=${value} (type=${typeof value}) -> checked=${shouldBeChecked}`);
+                } else {
+                    console.error('   lift_scaffold element not found!');
+                }
+                if (poolScreenEl) {
+                    const value = sheetData.pool_screen;
+                    const shouldBeChecked = isTruthy(value);
+                    poolScreenEl.checked = shouldBeChecked;
+                    console.log(`   pool_screen: value=${value} (type=${typeof value}) -> checked=${shouldBeChecked}`);
+                } else {
+                    console.error('   pool_screen element not found!');
+                }
+                if (roofAccessEl) {
+                    const value = sheetData.roof_access;
+                    const shouldBeChecked = isTruthy(value);
+                    roofAccessEl.checked = shouldBeChecked;
+                    console.log(`   roof_access: value=${value} (type=${typeof value}) -> checked=${shouldBeChecked}`);
+                } else {
+                    console.error('   roof_access element not found!');
+                }
+                if (financeEl) {
+                    const value = sheetData.finance;
+                    const shouldBeChecked = isTruthy(value);
+                    financeEl.checked = shouldBeChecked;
+                    console.log(`   finance: value=${value} (type=${typeof value}) -> checked=${shouldBeChecked}`);
+                } else {
+                    console.error('   finance element not found!');
+                }
+            };
+            
+            // Try immediately, then retry after a short delay if needed
+            populateServiceOptions();
+            setTimeout(populateServiceOptions, 50);
             
             // Populate defaults if available
             if (sheetData.defaults) {
@@ -2354,9 +2474,7 @@
                 'spec_door_same_glass_color': 'specialtyDoorGlassColor',
                 'spec_door_same_privacy_glass': 'specialtyDoorPrivacyGlass',
                 'spec_door_same_tempered_glass': 'specialtyDoorTemperedGlass',
-                'spec_door_same_hardware_finish': 'specialtyDoorHardware',
-                'spec_door_same_bore_prep': 'specialtyDoorBorePrep',
-                'spec_door_same_prefinish': 'specialtyDoorPrefinished'
+                'spec_door_same_hardware_finish': 'specialtyDoorHardware'
             };
             
             Object.entries(supportingToggles).forEach(([dbField, toggleId]) => {
@@ -2432,9 +2550,7 @@
                 'default_spec_door_same_glass_color': 'defaultSpecialtyDoorGlassColor',
                 'default_spec_door_same_privacy_glass': 'defaultSpecialtyDoorPrivacyGlass',
                 'default_spec_door_same_tempered_glass': 'defaultSpecialtyDoorTemperedGlass',
-                'default_spec_door_same_hardware_finish': 'defaultSpecialtyDoorHardware',
-                'default_spec_door_same_bore_prep': 'defaultSpecialtyDoorBorePrep',
-                'default_spec_door_same_prefinish': 'defaultSpecialtyDoorPrefinished'
+                'default_spec_door_same_hardware_finish': 'defaultSpecialtyDoorHardware'
             };
             
             Object.entries(dropdownMappings).forEach(([dbField, dropdownId]) => {
@@ -3462,6 +3578,11 @@
                 return false;
             }
             
+            // Validate required fields first (including Created By)
+            if (!validateRequiredFields()) {
+                return false;
+            }
+            
             // Collect form data first
             const formData = collectFormData();
             
@@ -3665,10 +3786,6 @@
                 default_spec_door_same_tempered_glass: document.getElementById('defaultSpecialtyDoorTemperedGlass')?.value || '',
                 spec_door_same_hardware_finish: getToggleValue('specialtyDoorHardware'),
                 default_spec_door_same_hardware_finish: document.getElementById('defaultSpecialtyDoorHardware')?.value || '',
-                spec_door_same_bore_prep: getToggleValue('specialtyDoorBorePrep'),
-                default_spec_door_same_bore_prep: document.getElementById('defaultSpecialtyDoorBorePrep')?.value || '',
-                spec_door_same_prefinish: getToggleValue('specialtyDoorPrefinished'),
-                default_spec_door_same_prefinish: document.getElementById('defaultSpecialtyDoorPrefinished')?.value || '',
                 
                 
                 // Line items
@@ -3723,26 +3840,31 @@
 
                     // If finalized, update the UI to reflect the new status
                     if (formData.sheet_metadata.measure_status === 'Finalized') {
-                        // Update status banner
-                        const statusBanner = document.querySelector('.status-banner');
-                        if (statusBanner) {
-                            statusBanner.className = 'status-banner status-finalized';
-                            statusBanner.innerHTML = '<strong>View Mode - Finalized Status</strong> | This measure sheet has been finalized and cannot be edited.';
-                        }
-
-                        // Disable all form fields to prevent editing
-                        const formElements = document.querySelectorAll('input, select, textarea, button');
-                        formElements.forEach(element => {
-                            // Don't disable navigation or modal close buttons
-                            if (!element.closest('.modal-buttons') && !element.closest('.navbar')) {
-                                element.disabled = true;
+                        // Get the measure sheet ID (either from form or response)
+                        const finalizedMeasureSheetId = document.getElementById('measureSheetId')?.value || data.measure_sheet_id;
+                        
+                        if (finalizedMeasureSheetId) {
+                            // Reload the measure sheet data to show finalized status (read-only)
+                            setTimeout(() => {
+                                loadMeasureSheetReadOnly(finalizedMeasureSheetId);
+                            }, 1000);
+                        } else {
+                            // Fallback: Update status banner and disable fields
+                            const statusBanner = document.querySelector('.status-banner');
+                            if (statusBanner) {
+                                statusBanner.className = 'status-banner status-finalized';
+                                statusBanner.innerHTML = '<strong>View Mode - Finalized Status</strong> | This measure sheet has been finalized and cannot be edited.';
                             }
-                        });
 
-                        // Reload the page after a short delay to refresh data table and dashboard
-                        setTimeout(() => {
-                            window.location.reload();
-                        }, 2000);
+                            // Disable all form fields to prevent editing
+                            const formElements = document.querySelectorAll('input, select, textarea, button');
+                            formElements.forEach(element => {
+                                // Don't disable navigation or modal close buttons
+                                if (!element.closest('.modal-buttons') && !element.closest('.navbar')) {
+                                    element.disabled = true;
+                                }
+                            });
+                        }
                     }
                 } else {
                     showMessage('Error saving measure sheet: ' + (data.message || 'Unknown error'), 'error');

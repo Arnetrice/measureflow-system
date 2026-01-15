@@ -1489,7 +1489,7 @@ class MeasureSheetPDF:
             'privacy_glass': 'Privacy Glass',
             'tempered_glass': 'Tempered Glass',
             'decorative_glass': 'Decorative Glass',
-            'fin_flange': 'Fin/Flange',
+            'fin_flange': 'Frame Type',
             'hardware_finish': 'Hardware Finish',
             'door_finish': 'Door Finish',
             'bore_prep': 'Bore Prep',
@@ -1526,8 +1526,8 @@ class MeasureSheetPDF:
         
         # KEY SPECIFICATIONS BREAKDOWN - Show counts for important fields
         key_fields_by_type = {
-            'Windows': ['unit_type', 'frame_color', 'glass_make_up', 'grid_type', 'material_type', 'mulled', 'trim', 'fin_flange', 'stucco', 'product_mfg'],
-            'Sliding Glass Door': ['unit_type', 'frame_color', 'track_depth', 'glass_make_up', 'glass_rating', 'grid_type', 'material_type', 'hardware_finish', 'trim', 'product_mfg'],
+            'Windows': ['unit_type', 'frame_color', 'glass_make_up', 'glass_color', 'grid_type', 'material_type', 'mulled', 'trim', 'fin_flange', 'stucco', 'product_mfg'],
+            'Sliding Glass Door': ['unit_type', 'frame_color', 'track_depth', 'glass_make_up', 'glass_color', 'glass_rating', 'grid_type', 'material_type', 'hardware_finish', 'trim', 'product_mfg'],
             'Swing Door': ['unit_type', 'frame_color', 'frame_depth', 'material_type', 'hardware_finish', 'door_finish', 'bore_prep', 'trim', 'ext_casing_pattern', 'product_mfg'],
             'Specialty Door': ['unit_type', 'frame_color', 'frame_depth', 'material_type', 'hardware_finish', 'door_finish', 'trim', 'product_mfg']
         }
@@ -1583,6 +1583,9 @@ class MeasureSheetPDF:
         # RULE 2: CONSISTENCY COMMENTARY
         # Report fields where ALL items have the same value
         consistency_parts = []
+        # Boolean fields that should display as Yes/No
+        boolean_fields = ['wocd', 'mulled', 'lift_scaffold', 'pool_screen', 'roof_access', 'cutdown_required']
+        
         for field_name, values_dict in summary['value_distribution'].items():
             # Field is consistent if only one unique value across all items
             if len(values_dict) == 1 and summary['count'] > 0:
@@ -1593,7 +1596,16 @@ class MeasureSheetPDF:
                 # Only report if all items have this value (not just some)
                 if value_count == summary['count'] and single_value not in ['', '-', 'N/A']:
                     field_label = field_labels.get(field_name, field_name.replace('_', ' '))
-                    consistency_parts.append(f"All items use {single_value} for {field_label}.")
+                    
+                    # Format boolean values as Yes/No
+                    display_value = single_value
+                    if field_name in boolean_fields:
+                        if str(single_value) in ['1', 'True', 'true', 1, True]:
+                            display_value = 'Yes'
+                        elif str(single_value) in ['0', 'False', 'false', 0, False]:
+                            display_value = 'No'
+                    
+                    consistency_parts.append(f"All items use {display_value} for {field_label}.")
 
         if consistency_parts:
             consistency_text = "<b>Consistency:</b> " + " ".join(consistency_parts)
@@ -1602,13 +1614,25 @@ class MeasureSheetPDF:
         # RULE 3: DIFFERENCE COMMENTARY
         # Report fields where values vary across line items
         variation_parts = []
+        # Boolean fields that should display as Yes/No
+        boolean_fields = ['wocd', 'mulled', 'lift_scaffold', 'pool_screen', 'roof_access', 'cutdown_required']
+        
         for field_name, values_dict in summary['value_distribution'].items():
             # Field varies if more than one unique value
             if len(values_dict) > 1:
                 field_label = field_labels.get(field_name, field_name.replace('_', ' '))
-                # Format: "Fin/Flange varies: Fin (3), None (2)"
-                value_parts = [f"{val} ({count})" for val, count in sorted(values_dict.items(), key=lambda x: -x[1])]
-                variation_parts.append(f"{field_label} varies across line items: {', '.join(value_parts)}.")
+                # Format values, converting booleans to Yes/No
+                formatted_values = []
+                for val, count in sorted(values_dict.items(), key=lambda x: -x[1]):
+                    display_val = val
+                    if field_name in boolean_fields:
+                        if str(val) in ['1', 'True', 'true', 1, True]:
+                            display_val = 'Yes'
+                        elif str(val) in ['0', 'False', 'false', 0, False]:
+                            display_val = 'No'
+                    formatted_values.append(f"{display_val} ({count})")
+                # Format: "Frame Type varies: Fin (3), None (2)"
+                variation_parts.append(f"{field_label} varies across line items: {', '.join(formatted_values)}.")
 
         if variation_parts:
             variation_text = "<b>Variations:</b> " + " ".join(variation_parts)
@@ -1650,19 +1674,8 @@ class MeasureSheetPDF:
                     elements.append(Paragraph(stucco_text, summary_style))
 
         elif product_type == 'Sliding Glass Door':
-            # CUTDOWN COMMENTARY - Mention cutdown requirements if present
-            cutdown_values = summary['value_distribution'].get('cutdown_required', {})
-            if cutdown_values:
-                meaningful_cutdown = {k: v for k, v in cutdown_values.items() if k not in ['', '-', 'N/A']}
-
-                if meaningful_cutdown:
-                    # Check if any items require cutdown
-                    has_cutdown = any(val.lower() in ['yes', '1', 'true'] for val in meaningful_cutdown.keys())
-                    if has_cutdown:
-                        cutdown_count = sum(count for val, count in meaningful_cutdown.items()
-                                          if val.lower() in ['yes', '1', 'true'])
-                        cutdown_text = f"<b>Cutdown:</b> {cutdown_count} item(s) require cutdown. Verify cutdown heights are specified."
-                        elements.append(Paragraph(cutdown_text, summary_style))
+            # Cutdown removed from Sliding Glass Door - no commentary needed
+            pass
 
         elif product_type == 'Swing Door':
             # BORE PREP COMMENTARY - Mention bore prep if present
@@ -1754,7 +1767,6 @@ class MeasureSheetPDF:
                 {'name': height_field, 'header': 'H', 'format': 'decimal', 'width': 0.5},
                 {'name': 'track_depth', 'header': 'Track Depth', 'format': 'decimal', 'width': 0.6},
                 {'name': 'size_code', 'header': 'Size', 'width': 0.5},
-                {'name': 'cutdown_height', 'header': 'Cut H', 'format': 'decimal', 'width': 0.5},
                 {'name': 'glass', 'header': 'Glass', 'width': 0.7},  # Combined Priv/TMP (TMP only for SGD)
                 {'name': 'grid_type', 'header': 'Grid', 'width': 1.0},  # Expanded width - Grid V/H now concatenated
             ] + [
