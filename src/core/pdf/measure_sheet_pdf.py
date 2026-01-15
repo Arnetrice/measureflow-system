@@ -1216,9 +1216,13 @@ class MeasureSheetPDF:
         
         manufacturer_text = ', '.join(manufacturers) if manufacturers else 'None selected'
 
+        # Get version number
+        version = data.get('version', '1')
+        
         project_info = [
             ["Total Line Items:", str(total_count)],
             ["Product Types:", f"Windows: {windows_count} | SGD: {sgd_count} | Swing: {swing_count} | Spec: {spec_count}"],
+            ["Version:", str(version)],
             ["Status:", status],
             ["Lift/Scaffold:", lift_value],
             ["Pool Screen:", pool_value],

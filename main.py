@@ -1139,11 +1139,16 @@ async def generate_pdf(measure_id: str, pdf_type: str = "final"):
                 'measure_sheet_id': measure_sheet.get('measure_sheet_id'),
                 'customer_name': measure_sheet.get('customer_name', 'N/A'),
                 'project_number': measure_sheet.get('project_number', 'N/A'),
+                'version': measure_sheet.get('version', '1'),  # Add version number
                 'full_address': measure_sheet.get('full_address', 'N/A'),  # Use full_address directly
                 'customer_email': measure_sheet.get('customer_email', 'N/A'),  # Use customer_email directly
                 'customer_phone': measure_sheet.get('customer_phone', 'N/A'),  # Use customer_phone directly
                 'created_by': measure_sheet.get('created_by', 'N/A'),
                 'manufacturers': measure_sheet.get('manufacturers', []),
+                'lift_scaffold': measure_sheet.get('lift_scaffold', False),  # Add service options
+                'pool_screen': measure_sheet.get('pool_screen', False),
+                'roof_access': measure_sheet.get('roof_access', False),
+                'finance': measure_sheet.get('finance', False),
                 'general_notes': measure_sheet.get('general_notes', ''),  # Add initial notes for Initial Notes section
                 'final_notes': measure_sheet.get('final_notes', ''),  # Add final notes
                 'lines': line_items_result.get('line_items', [])
