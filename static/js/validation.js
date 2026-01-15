@@ -284,6 +284,28 @@ function validateLineItem(lineItem, index) {
                     validationState.invalidFields.add(fieldId);
                     console.log(`Added field to invalid fields: ${fieldId}`);
                 }
+            } else if (fieldName === 'leg_height_initial') {
+                // Special handling for leg_height_initial: allow 0 when unit_type is 'Combination'
+                // For other unit types (Shape, SH-Radius), 0 is not allowed
+                if (lineItem.unit_type === 'Combination') {
+                    // When Combination, 0 is a valid value, so only check for null/undefined/empty string
+                    if (value === null || value === undefined || value.toString().trim() === '') {
+                        console.log(`Validation error: ${fieldName} is empty for ${product_type} line item ${index + 1}`);
+                        errors.push(`${fieldName} is required for ${product_type} line item ${index + 1}`);
+                        const fieldId = `line-item-${lineItem.id}-${fieldName}`;
+                        validationState.invalidFields.add(fieldId);
+                        console.log(`Added field to invalid fields: ${fieldId}`);
+                    }
+                } else {
+                    // For Shape and SH-Radius, 0 is not allowed (must be > 0)
+                    if (!value || value.toString().trim() === '' || parseFloat(value) === 0) {
+                        console.log(`Validation error: ${fieldName} must be greater than 0 for ${product_type} line item ${index + 1}`);
+                        errors.push(`${fieldName} must be greater than 0 for ${product_type} line item ${index + 1}`);
+                        const fieldId = `line-item-${lineItem.id}-${fieldName}`;
+                        validationState.invalidFields.add(fieldId);
+                        console.log(`Added field to invalid fields: ${fieldId}`);
+                    }
+                }
             } else {
                 // Handle regular fields
                 if (!value || value.toString().trim() === '') {

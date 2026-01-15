@@ -1584,7 +1584,7 @@ class MeasureSheetPDF:
         # Report fields where ALL items have the same value
         consistency_parts = []
         # Boolean fields that should display as Yes/No
-        boolean_fields = ['wocd', 'mulled', 'lift_scaffold', 'pool_screen', 'roof_access', 'cutdown_required']
+        boolean_fields = ['wocd', 'mulled', 'lift_scaffold', 'pool_screen', 'roof_access', 'cutdown_required', 'oriel_sash']
         
         for field_name, values_dict in summary['value_distribution'].items():
             # Field is consistent if only one unique value across all items
@@ -1615,7 +1615,7 @@ class MeasureSheetPDF:
         # Report fields where values vary across line items
         variation_parts = []
         # Boolean fields that should display as Yes/No
-        boolean_fields = ['wocd', 'mulled', 'lift_scaffold', 'pool_screen', 'roof_access', 'cutdown_required']
+        boolean_fields = ['wocd', 'mulled', 'lift_scaffold', 'pool_screen', 'roof_access', 'cutdown_required', 'oriel_sash']
         
         for field_name, values_dict in summary['value_distribution'].items():
             # Field varies if more than one unique value
