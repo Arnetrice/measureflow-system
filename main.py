@@ -775,10 +775,6 @@ async def update_measure_sheet(measure_id: str, payload: dict):
         
         # Debug: Log the payload being received
         print(f"DEBUG: Payload received for measure sheet {measure_id}:")
-        print(f"   lift_scaffold: {payload.get('lift_scaffold')} (type: {type(payload.get('lift_scaffold'))})")
-        print(f"   pool_screen: {payload.get('pool_screen')} (type: {type(payload.get('pool_screen'))})")
-        print(f"   roof_access: {payload.get('roof_access')} (type: {type(payload.get('roof_access'))})")
-        print(f"   finance: {payload.get('finance')} (type: {type(payload.get('finance'))})")
         print(f"   includes_windows: {payload.get('includes_windows')} (type: {type(payload.get('includes_windows'))})")
         print(f"   includes_sgd: {payload.get('includes_sgd')} (type: {type(payload.get('includes_sgd'))})")
         print(f"   includes_swing_door: {payload.get('includes_swing_door')} (type: {type(payload.get('includes_swing_door'))})")
@@ -1050,11 +1046,9 @@ async def generate_pdf(measure_id: str, pdf_type: str = "final"):
         measure_id: The measure sheet ID (accepts P-11111, M-11111, or 11111)
         pdf_type: 'final' or 'initial' - which type of PDF to generate
     """
-    import sys
-    print("=" * 80, flush=True)
-    print(f"GENERATE_PDF FUNCTION CALLED - measure_id: {measure_id}, pdf_type: {pdf_type}", flush=True)
-    print("=" * 80, flush=True)
-    sys.stdout.flush()
+    print("=" * 80)
+    print(f"GENERATE_PDF FUNCTION CALLED - measure_id: {measure_id}, pdf_type: {pdf_type}")
+    print("=" * 80)
     try:
         # Normalize M-XXXXX to P-XXXXX for database lookup
         measure_id = normalize_measure_id(measure_id)
@@ -1098,12 +1092,7 @@ async def generate_pdf(measure_id: str, pdf_type: str = "final"):
 
         if pdf_type == "initial":
             # Generate Initial Measure Sheet PDF in temp directory
-            import sys
-            print(f"🔍 MAIN.PY DEBUG - About to call generate_initial_measure_sheet_pdf with measure_id={measure_id}", flush=True)
-            sys.stdout.flush()
             pdf_path = pdf_service.generate_initial_measure_sheet_pdf(measure_id, "temp")
-            print(f"🔍 MAIN.PY DEBUG - generate_initial_measure_sheet_pdf returned: pdf_path={pdf_path}", flush=True)
-            sys.stdout.flush()
             if pdf_path:
                 # Extract filename from path
                 filename = os.path.basename(pdf_path)
@@ -1139,18 +1128,20 @@ async def generate_pdf(measure_id: str, pdf_type: str = "final"):
                 'measure_sheet_id': measure_sheet.get('measure_sheet_id'),
                 'customer_name': measure_sheet.get('customer_name', 'N/A'),
                 'project_number': measure_sheet.get('project_number', 'N/A'),
-                'version': measure_sheet.get('version', '1'),  # Add version number
+                'version': measure_sheet.get('version', '1'),  # Add version
                 'full_address': measure_sheet.get('full_address', 'N/A'),  # Use full_address directly
                 'customer_email': measure_sheet.get('customer_email', 'N/A'),  # Use customer_email directly
                 'customer_phone': measure_sheet.get('customer_phone', 'N/A'),  # Use customer_phone directly
                 'created_by': measure_sheet.get('created_by', 'N/A'),
                 'manufacturers': measure_sheet.get('manufacturers', []),
-                'lift_scaffold': measure_sheet.get('lift_scaffold', False),  # Add service options
+                'general_notes': measure_sheet.get('general_notes', ''),  # Add initial notes
+                'final_notes': measure_sheet.get('final_notes', ''),  # Add final notes
+                'final_measure_status': measure_sheet.get('final_measure_status', 'Not Started'),  # Add final status
+                'branch': measure_sheet.get('branch', 'Tampa'),  # Add branch
+                'lift_scaffold': measure_sheet.get('lift_scaffold', False),
                 'pool_screen': measure_sheet.get('pool_screen', False),
                 'roof_access': measure_sheet.get('roof_access', False),
                 'finance': measure_sheet.get('finance', False),
-                'general_notes': measure_sheet.get('general_notes', ''),  # Add initial notes for Initial Notes section
-                'final_notes': measure_sheet.get('final_notes', ''),  # Add final notes
                 'lines': line_items_result.get('line_items', [])
             }
             
@@ -1227,8 +1218,23 @@ ENVIRONMENT = os.getenv("ENVIRONMENT", "development")
 if __name__ == "__main__":
     import uvicorn
     import datetime
+    import sys
+    
+    # Clear any cached modules to prevent stale code
+    # This helps ensure the latest code is loaded on restart
+    modules_to_clear = [mod for mod in sys.modules.keys() if mod.startswith('src.core')]
+    for mod in modules_to_clear:
+        if mod in sys.modules:
+            del sys.modules[mod]
+    
     print("Starting STH ERP FastAPI server...")
     print(f"STARTUP TIMESTAMP: {datetime.datetime.now()}")
+    print(f"Python executable: {sys.executable}")
+    print(f"Python version: {sys.version}")
     print("Server will be available at: http://localhost:8000")
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+    print("=" * 60)
+    
+    # Use reload=True for development - automatically restarts on file changes
+    # Note: For production, set reload=False and use a process manager
+    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True, reload_includes=["*.py"])
 
