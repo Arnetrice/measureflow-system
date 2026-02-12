@@ -177,35 +177,54 @@ class DatabaseManager:
             logger.error(f"❌ Failed to get database info: {e}")
             return {"connection_status": "error", "error": str(e)}
 
-# Global database manager instance
-db_manager = DatabaseManager()
+# Global database manager instance (lazy initialization)
+_db_manager_instance = None
+
+def _get_db_manager():
+    """Lazy initialization of database manager"""
+    global _db_manager_instance
+    if _db_manager_instance is None:
+        _db_manager_instance = DatabaseManager()
+    return _db_manager_instance
+
+def initialize_db():
+    """Explicit initialization function for FastAPI startup.
+    Call this during FastAPI startup to initialize database connection."""
+    _get_db_manager()
+    logger.info("✅ Database manager initialized")
+
+def __getattr__(name):
+    """Module-level __getattr__ for lazy access to db_manager"""
+    if name == 'db_manager':
+        return _get_db_manager()
+    raise AttributeError(f"module '{__name__}' has no attribute '{name}'")
 
 # Convenience functions
 def get_db_session():
     """Get database session"""
-    return db_manager.get_session()
+    return _get_db_manager().get_session()
 
 async def get_async_db_session():
     """Get async database session"""
-    return db_manager.get_async_session()
+    return _get_db_manager().get_async_session()
 
 def get_db_engine():
     """Get database engine"""
-    return db_manager.get_engine()
+    return _get_db_manager().get_engine()
 
 def test_db_connection():
     """Test database connection"""
-    return db_manager.test_connection()
+    return _get_db_manager().test_connection()
 
 def get_database_info():
     """Get database information"""
-    return db_manager.get_database_info()
+    return _get_db_manager().get_database_info()
 
 # Initialize database tables (for future use)
 def create_tables():
     """Create all database tables"""
     try:
-        Base.metadata.create_all(bind=db_manager.engine)
+        Base.metadata.create_all(bind=_get_db_manager().engine)
         logger.info("✅ Database tables created successfully")
     except Exception as e:
         logger.error(f"❌ Failed to create database tables: {e}")

@@ -54,6 +54,20 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Initialize database connection during FastAPI startup
+@app.on_event("startup")
+async def startup_event():
+    """Initialize database connection during FastAPI startup"""
+    from core.database.db import initialize_db
+    import logging
+    logger = logging.getLogger(__name__)
+    try:
+        initialize_db()
+        logger.info("✅ Database initialized during FastAPI startup")
+    except Exception as e:
+        logger.error(f"❌ Failed to initialize database during startup: {e}")
+        raise
+
 # Global submission lock to prevent rapid duplicate submissions
 submission_locks = {}
 
