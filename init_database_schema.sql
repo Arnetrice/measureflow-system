@@ -100,14 +100,6 @@ CREATE TABLE measure_sheets (
     default_window_same_material VARCHAR(50),
     window_same_glass_rating TINYINT(1) DEFAULT 0,
     default_window_same_glass_rating VARCHAR(10),
-    window_same_glass_makeup TINYINT(1) DEFAULT 0,
-    default_window_same_glass_makeup VARCHAR(50),
-    window_same_glass_color TINYINT(1) DEFAULT 0,
-    default_window_same_glass_color VARCHAR(50),
-    window_same_privacy_glass TINYINT(1) DEFAULT 0,
-    default_window_same_privacy_glass VARCHAR(50),
-    window_same_tempered_glass TINYINT(1) DEFAULT 0,
-    default_window_same_tempered_glass VARCHAR(50),
     window_same_frame_color TINYINT(1) DEFAULT 0,
     default_window_same_frame_color VARCHAR(50),
     window_same_install_method TINYINT(1) DEFAULT 0,
@@ -118,12 +110,6 @@ CREATE TABLE measure_sheets (
     default_sgd_same_material VARCHAR(50),
     sgd_same_glass_rating TINYINT(1) DEFAULT 0,
     default_sgd_same_glass_rating VARCHAR(10),
-    sgd_same_glass_makeup TINYINT(1) DEFAULT 0,
-    default_sgd_same_glass_makeup VARCHAR(50),
-    sgd_same_glass_color TINYINT(1) DEFAULT 0,
-    default_sgd_same_glass_color VARCHAR(50),
-    sgd_same_tempered_glass TINYINT(1) DEFAULT 0,
-    default_sgd_same_tempered_glass VARCHAR(50),
     sgd_same_hardware_finish TINYINT(1) DEFAULT 0,
     default_sgd_same_hardware_finish VARCHAR(50),
     sgd_same_frame_color TINYINT(1) DEFAULT 0,
@@ -168,6 +154,8 @@ CREATE TABLE measure_sheets (
     default_spec_door_same_glass_color VARCHAR(255),
     spec_door_same_privacy_glass TINYINT(1) DEFAULT 0,
     default_spec_door_same_privacy_glass VARCHAR(255),
+    spec_door_same_tempered_glass TINYINT(1) DEFAULT 0,
+    default_spec_door_same_tempered_glass VARCHAR(255),
 
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 
@@ -260,8 +248,6 @@ CREATE TABLE measure_lines (
     ext_casing_pattern VARCHAR(100),
     drywall VARCHAR(50),
     stucco VARCHAR(50),
-    buck VARCHAR(10),
-    oriel_sash TINYINT(1) DEFAULT 0,
 
     -- Site conditions
     lift_scaffold TINYINT(1) DEFAULT 0,
@@ -271,33 +257,7 @@ CREATE TABLE measure_lines (
     -- Product manufacturer
     product_mfg VARCHAR(100),
 
-    -- SGD specifications
-    sgd_material VARCHAR(50),
-    sgd_glass_rating VARCHAR(50),
-    sgd_hardware_finish VARCHAR(50),
-    sgd_frame_color VARCHAR(50),
-
-    -- Swing door specifications
-    swing_door_material VARCHAR(255),
-    swing_door_prefinish VARCHAR(50),
-    swing_door_hardware_finish VARCHAR(50),
-    swing_door_bore_prep VARCHAR(20),
-    swing_door_frame_color VARCHAR(255),
-    swing_door_glass_rating VARCHAR(255),
-    swing_door_glass_makeup VARCHAR(255),
-    swing_door_glass_color VARCHAR(255),
-    swing_door_privacy_glass VARCHAR(255),
-
     -- Specialty door specifications
-    spec_door_material VARCHAR(255),
-    spec_door_prefinish VARCHAR(50),
-    spec_door_hardware_finish VARCHAR(50),
-    spec_door_bore_prep VARCHAR(20),
-    spec_door_frame_color VARCHAR(255),
-    spec_door_glass_rating VARCHAR(255),
-    spec_door_glass_makeup VARCHAR(255),
-    spec_door_glass_color VARCHAR(255),
-    spec_door_privacy_glass VARCHAR(255),
     spec_door_decorative_glass VARCHAR(255),
 
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -326,6 +286,56 @@ CREATE TABLE measure_sheet_status_history (
     INDEX idx_status_history_sheet (measure_sheet_id),
     INDEX idx_status_history_type (status_type),
     INDEX idx_status_history_date (changed_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================================
+-- CHANGE ORDERS TABLES
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS change_orders (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    measure_sheet_id INT NOT NULL,
+
+    -- Lifecycle: Draft -> Submitted
+    co_status VARCHAR(20) NOT NULL,
+
+    -- When the CO was raised
+    phase VARCHAR(50) NOT NULL,
+
+    -- Core of the CO
+    notes TEXT NOT NULL,
+
+    created_by VARCHAR(100) NOT NULL,
+    submitted_by VARCHAR(100),
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    submitted_at TIMESTAMP NULL,
+
+    -- Email idempotency guard (set only after confirmed send)
+    email_sent_at TIMESTAMP NULL,
+
+    FOREIGN KEY (measure_sheet_id) REFERENCES measure_sheets(measure_sheet_id) ON DELETE CASCADE,
+    INDEX idx_change_orders_measure_sheet_id (measure_sheet_id),
+    INDEX idx_change_orders_status (co_status),
+    INDEX idx_change_orders_phase (phase),
+    INDEX idx_change_orders_email_sent_at (email_sent_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS change_order_fields (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    change_order_id INT NOT NULL,
+
+    -- Canonical DB column name (never positional index)
+    field_name VARCHAR(255) NOT NULL,
+
+    -- Observed old value and proposed new value
+    old_value TEXT,
+    new_value TEXT,
+
+    captured_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (change_order_id) REFERENCES change_orders(id) ON DELETE CASCADE,
+    INDEX idx_change_order_fields_change_order_id (change_order_id),
+    INDEX idx_change_order_fields_field_name (field_name)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================

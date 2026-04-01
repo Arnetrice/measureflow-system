@@ -31,30 +31,6 @@
 
     <link rel="stylesheet" href="/static/css/initial_measure_sheet_styles.css?v=8">
     <style>
-        /* Checkbox checkmark color - make checkmarks black for better visibility */
-        input[type="checkbox"] {
-            accent-color: #000000 !important; /* Black checkmark color for modern browsers */
-            width: 18px;
-            height: 18px;
-            cursor: pointer;
-        }
-        
-        input[type="checkbox"]:checked {
-            accent-color: #000000 !important;
-        }
-        
-        /* For WebKit browsers (Chrome, Safari, Edge) - ensure black checkmark */
-        input[type="checkbox"]:checked {
-            background-color: #000000 !important;
-            border-color: #000000 !important;
-        }
-        
-        /* For Firefox and other browsers */
-        input[type="checkbox"]::-moz-checked {
-            background-color: #000000 !important;
-            border-color: #000000 !important;
-        }
-        
         /* Review table styles for comprehensive view */
         .review-table {
             width: 100%;
@@ -1089,7 +1065,6 @@
                                             <option value="Fin">Fin</option>
                                             <option value="Flange">Flange</option>
                                             <option value="Fin/Flange">Fin/Flange</option>
-                                            <option value="Box">Box</option>
                                             <option value="None">None</option>
                                         </select>
                                     </div>
@@ -1222,6 +1197,27 @@
 
                             <div class="toggle-dropdown-group">
                                 <div class="question-section">
+                                    <label for="sameDoorPrivacyGlass">Will all doors have the same privacy glass?</label>
+                                </div>
+                                <div class="action-section">
+                                    <div class="yes-no-toggle">
+                                        <button type="button" class="toggle-btn" data-target="doorPrivacyGlass" data-value="yes">Yes</button>
+                                        <button type="button" class="toggle-btn active" data-target="doorPrivacyGlass" data-value="no">No</button>
+                                    </div>
+                                    <div class="dropdown-group" id="doorPrivacyGlassDropdown" style="display: none;">
+                                        <select id="defaultDoorPrivacyGlass" name="defaultDoorPrivacyGlass">
+                                            <option value="" disabled selected>Privacy Glass</option>
+                                            <option value="Obscure">Obscure</option>
+                                            <option value="Interlayer">Interlayer</option>
+                                            <option value="Both">Both</option>
+                                            <option value="None">None</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="toggle-dropdown-group">
+                                <div class="question-section">
                                     <label for="sameDoorTemperedGlass">Will all doors have the same tempered glass?</label>
                                 </div>
                                 <div class="action-section">
@@ -1276,7 +1272,7 @@
                                     </div>
                                     <div class="dropdown-group" id="doorFinishDropdown" style="display: none;">
                                         <select id="defaultDoorFinish" name="defaultDoorFinish">
-                                            <option value="">Door Finish</option>
+                                            <option value="" disabled selected>Door Finish</option>
                                             <option value="Smooth">Smooth</option>
                                             <option value="Woodgrain">Woodgrain</option>
                                         </select>
@@ -1712,6 +1708,46 @@
                                     </div>
                                 </div>
 
+                                <div class="toggle-dropdown-group">
+                                    <div class="question-section">
+                                        <label for="sameSpecialtyDoorBorePrep">Will all doors have the same bore preparation?</label>
+                                    </div>
+                                    <div class="action-section">
+                                        <div class="yes-no-toggle">
+                                            <button type="button" class="toggle-btn" data-target="specialtyDoorBorePrep" data-value="yes">Yes</button>
+                                            <button type="button" class="toggle-btn active" data-target="specialtyDoorBorePrep" data-value="no">No</button>
+                                        </div>
+                                        <div class="dropdown-group" id="specialtyDoorBorePrepDropdown" style="display: none;">
+                                            <select id="defaultSpecialtyDoorBorePrep" name="defaultSpecialtyDoorBorePrep">
+                                                <option value="" disabled selected>Bore Preparation</option>
+                                                <option value="Bore Prep">Bore Prep</option>
+                                                <option value="Double Bore">Double Bore</option>
+                                                <option value="Multi-Point">Multi-Point</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="toggle-dropdown-group">
+                                    <div class="question-section">
+                                        <label for="sameSpecialtyDoorPrefinished">Will all doors come prefinished from the factory?</label>
+                                    </div>
+                                    <div class="action-section">
+                                        <div class="yes-no-toggle">
+                                            <button type="button" class="toggle-btn" data-target="specialtyDoorPrefinished" data-value="yes">Yes</button>
+                                            <button type="button" class="toggle-btn active" data-target="specialtyDoorPrefinished" data-value="no">No</button>
+                                        </div>
+                                        <div class="dropdown-group" id="specialtyDoorPrefinishedDropdown" style="display: none;">
+                                            <select id="defaultSpecialtyDoorPrefinished" name="defaultSpecialtyDoorPrefinished">
+                                                <option value="" disabled selected>Door Finish</option>
+                                                <option value="Woodgrain">Woodgrain</option>
+                                                <option value="Smooth">Smooth</option>
+                                                <option value="Primed">Primed</option>
+                                                <option value="Prefinished">Prefinished</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
 
                             </div>
                         </div>
@@ -1897,15 +1933,34 @@
                 </section>
 
 
+                <!-- Change Orders Section -->
+                <section id="changeOrdersSection" class="co-section">
+                    <div class="co-header">
+                        <h3>
+                            <i class="fas fa-clipboard-list" style="color:#3498db;"></i>
+                            Change Orders
+                        </h3>
+                        <div style="display:flex; gap:10px; align-items:center;">
+                            <button type="button" id="toggleChangeOrdersSectionBtn" class="co-btn">Hide</button>
+                            <button type="button" id="addChangeOrderBtn" class="co-btn">
+                                <i class="fas fa-plus"></i>
+                                Add Change Order
+                            </button>
+                        </div>
+                    </div>
+                    <div id="changeOrdersBadge" class="co-badge" style="margin-bottom: 12px;">Change Orders: -</div>
+                    <div id="changeOrdersList" class="co-list"></div>
+                </section>
+
                 <!-- Action Buttons -->
                 <div class="action-buttons">
-                    <button type="button" class="btn btn-secondary" onclick="validateAndSaveDraftWrapper()" style="background: #f8f9fa; color: #495057; border: 1px solid #dee2e6; padding: 8px 16px; border-radius: 4px; font-size: 14px; cursor: pointer; font-weight: 600; transition: all 0.2s ease; display: flex; align-items: center; gap: 8px;" onmouseover="this.style.borderColor='#2c3e50'" onmouseout="this.style.borderColor='#dee2e6'" tabindex="300">
+                    <button type="button" id="saveDraftBtn" class="btn btn-secondary" onclick="validateAndSaveDraftWrapper()" style="background: #f8f9fa; color: #495057; border: 1px solid #dee2e6; padding: 8px 16px; border-radius: 4px; font-size: 14px; cursor: pointer; font-weight: 600; transition: all 0.2s ease; display: flex; align-items: center; gap: 8px;" onmouseover="this.style.borderColor='#2c3e50'" onmouseout="this.style.borderColor='#dee2e6'" tabindex="300">
                         <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path>
                         </svg>
                         Save Draft
                     </button>
-                    <button type="button" class="btn btn-primary" onclick="validateAndSubmitWrapper()" style="background: #f8f9fa; color: #495057; border: 1px solid #dee2e6; padding: 8px 16px; border-radius: 4px; font-size: 14px; cursor: pointer; font-weight: 600; transition: all 0.2s ease; display: flex; align-items: center; gap: 8px;" onmouseover="this.style.borderColor='#2c3e50'" onmouseout="this.style.borderColor='#dee2e6'" tabindex="301">
+                    <button type="button" id="submitMeasureBtn" class="btn btn-primary" onclick="validateAndSubmitWrapper()" style="background: #f8f9fa; color: #495057; border: 1px solid #dee2e6; padding: 8px 16px; border-radius: 4px; font-size: 14px; cursor: not-allowed; font-weight: 600; transition: all 0.2s ease; display: flex; align-items: center; gap: 8px; opacity: 0.5;" disabled tabindex="301">
                         <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                         </svg>
@@ -1925,6 +1980,58 @@
 
         <!-- Message Container -->
         <div id="messageContainer" style="display: none;"></div>
+
+        <!-- Change Order Modal -->
+        <div id="coModalOverlay" class="co-modal-overlay" style="display:none;">
+            <div class="co-modal" role="dialog" aria-modal="true">
+                <div class="co-modal-header">
+                    <div>
+                        <h3 class="co-modal-title">Add Change Order</h3>
+                        <div style="color:#6c757d; font-size:13px; margin-top:4px;" id="coMeasureMeta">
+                            <!-- auto-filled -->
+                        </div>
+                    </div>
+                    <button type="button" id="coCloseBtn" class="co-row-remove" style="border:none; font-size:20px;">&times;</button>
+                </div>
+
+                <div class="co-modal-body">
+                    <div class="co-form-grid">
+                        <div class="co-field">
+                            <label for="coPhase">When</label>
+                            <select id="coPhase">
+                                <!-- options injected by JS -->
+                            </select>
+                        </div>
+
+                        <div class="co-field">
+                            <label for="coNotes">Notes</label>
+                            <textarea id="coNotes" placeholder="Describe the observation / change needed..."></textarea>
+                        </div>
+
+                        <div class="co-field">
+                            <label>Field changes (optional)</label>
+                            <div style="color:#6c757d; font-size:13px; margin-bottom:8px;">
+                                Select a field and enter details (location / qty / notes).
+                            </div>
+                            <div id="coFieldChangesContainer"></div>
+                            <div style="margin-top: 10px;">
+                                <button type="button" id="addFieldChangeBtn" class="co-btn">
+                                    <i class="fas fa-plus"></i>
+                                    Add Field Change
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="coFormMessage" style="margin-top: 12px;"></div>
+                </div>
+
+                <div class="co-modal-footer">
+                    <button type="button" class="co-btn" onclick="closeChangeOrderModal()">Cancel</button>
+                    <button type="button" id="coSubmitBtn" class="co-btn co-btn-primary">Submit</button>
+                </div>
+            </div>
+        </div>
         
         <!-- Review Table Modal -->
         <div id="reviewTableModal" class="modal" style="display: none;">
@@ -1957,6 +2064,7 @@
     <script src="/static/js/line_items.js?v=20251028"></script>
     <script src="/static/js/review_table.js?v=20251028"></script>
     <script src="/static/js/validation.js?v=20251028"></script>
+    <script src="/static/js/change_orders.js?v=20260332"></script>
     
     <!-- Search functionality -->
     <script>
@@ -1970,7 +2078,10 @@
         if (typeof window.lineItemCounter === 'undefined') {
             window.lineItemCounter = 0;
         }
-        
+
+        // Track if measure sheet has been saved
+        let isMeasureSheetSaved = false;
+
         // Search functionality - ENABLED
         let searchHistory = [];
         let lastSearchId = null;
@@ -2057,47 +2168,16 @@
             // Set edit mode based on measure status
             const measureStatus = data.sheet_data?.measure_status || 'Draft';
             setEditMode(measureStatus);
-            
-            // Re-populate checkboxes after setEditMode to ensure they're set correctly
-            // This fixes an issue where checkboxes get cleared by setEditMode
-            if (data.sheet_data) {
-                setTimeout(() => {
-                    // Re-populate manufacturers
-                    const manufacturers = data.sheet_data.manufacturers || [];
-                    const manufacturerCheckboxes = document.querySelectorAll('input[name="manufacturers"]');
-                    manufacturerCheckboxes.forEach(checkbox => {
-                        checkbox.checked = manufacturers.includes(checkbox.value);
-                    });
-                    
-                    // Re-populate service options
-                    const liftScaffoldEl = document.getElementById('lift_scaffold');
-                    const poolScreenEl = document.getElementById('pool_screen');
-                    const roofAccessEl = document.getElementById('roof_access');
-                    const financeEl = document.getElementById('finance');
-                    
-                    const isTruthy = (value) => {
-                        if (value === true || value === 1 || value === '1' || value === 'true' || value === 'True') {
-                            return true;
-                        }
-                        if (typeof value === 'string' && value.toLowerCase() === 'true') {
-                            return true;
-                        }
-                        return false;
-                    };
-                    
-                    if (liftScaffoldEl) {
-                        liftScaffoldEl.checked = isTruthy(data.sheet_data.lift_scaffold);
-                    }
-                    if (poolScreenEl) {
-                        poolScreenEl.checked = isTruthy(data.sheet_data.pool_screen);
-                    }
-                    if (roofAccessEl) {
-                        roofAccessEl.checked = isTruthy(data.sheet_data.roof_access);
-                    }
-                    if (financeEl) {
-                        financeEl.checked = isTruthy(data.sheet_data.finance);
-                    }
-                }, 100);
+
+            // Mark as saved if measure sheet exists and is a Draft (already saved before)
+            // Finalized sheets don't need to be saved again
+            isMeasureSheetSaved = (data.measure_sheet.measure_sheet_id && measureStatus === 'Draft') || measureStatus === 'Finalized';
+
+            // Enable Submit button if measure sheet already exists (has been saved before)
+            if (data.measure_sheet.measure_sheet_id) {
+                enableSubmitButton();
+            } else {
+                disableSubmitButton();
             }
             
             // Force update review table after a short delay to ensure everything is loaded
@@ -2125,6 +2205,11 @@
             // Hide search results and show form
             document.getElementById('searchResults').style.display = 'none';
             document.getElementById('initialMeasureForm').style.display = 'block';
+
+            // Load change orders for this measure sheet (non-blocking).
+            if (typeof window.loadChangeOrdersForCurrentMeasureSheet === 'function') {
+                window.loadChangeOrdersForCurrentMeasureSheet();
+            }
         }
         
         function showVersionSelection(versions, searchInput) {
@@ -2304,95 +2389,33 @@
                 document.getElementById('createdDate').value = formattedDate;
             }
             
-            // Populate manufacturers - use a small delay to ensure DOM is ready
+            // Populate manufacturers
             const manufacturers = sheetData.manufacturers || [];
-            console.log('🔍 Populating manufacturers:', manufacturers);
-            
-            const populateManufacturers = () => {
-                const manufacturerCheckboxes = document.querySelectorAll('input[name="manufacturers"]');
-                console.log(`   Found ${manufacturerCheckboxes.length} manufacturer checkboxes`);
-                manufacturerCheckboxes.forEach(checkbox => {
-                    const wasChecked = checkbox.checked;
-                    checkbox.checked = manufacturers.includes(checkbox.value);
-                    if (wasChecked !== checkbox.checked) {
-                        console.log(`   ${checkbox.value}: ${wasChecked} -> ${checkbox.checked}`);
-                    }
-                });
-            };
-            
-            // Try immediately, then retry after a short delay if needed
-            populateManufacturers();
-            setTimeout(populateManufacturers, 50);
-            
-            // Populate service options
-            console.log('🔍 Populating service options:', {
-                lift_scaffold: sheetData.lift_scaffold,
-                pool_screen: sheetData.pool_screen,
-                roof_access: sheetData.roof_access,
-                finance: sheetData.finance
+            const manufacturerCheckboxes = document.querySelectorAll('input[name="manufacturers"]');
+            manufacturerCheckboxes.forEach(checkbox => {
+                checkbox.checked = manufacturers.includes(checkbox.value);
             });
-            const liftScaffoldEl = document.getElementById('lift_scaffold');
-            const poolScreenEl = document.getElementById('pool_screen');
-            const roofAccessEl = document.getElementById('roof_access');
-            const financeEl = document.getElementById('finance');
             
-            // Helper function to check if value is truthy
-            const isTruthy = (value) => {
-                if (value === true || value === 1 || value === '1' || value === 'true' || value === 'True') {
-                    return true;
-                }
-                // Also check for string 'true' (case-insensitive)
-                if (typeof value === 'string' && value.toLowerCase() === 'true') {
-                    return true;
-                }
-                return false;
-            };
+            // Populate service option checkboxes
+            const liftScaffoldCheckbox = document.getElementById('lift_scaffold');
+            if (liftScaffoldCheckbox) {
+                liftScaffoldCheckbox.checked = sheetData.lift_scaffold === true || sheetData.lift_scaffold === 1 || sheetData.lift_scaffold === '1';
+            }
             
-            // Helper function to populate service options
-            const populateServiceOptions = () => {
-                const liftScaffoldEl = document.getElementById('lift_scaffold');
-                const poolScreenEl = document.getElementById('pool_screen');
-                const roofAccessEl = document.getElementById('roof_access');
-                const financeEl = document.getElementById('finance');
-                
-                // Handle service options - check for truthy values (1, true, '1', 'true', 'True')
-                if (liftScaffoldEl) {
-                    const value = sheetData.lift_scaffold;
-                    const shouldBeChecked = isTruthy(value);
-                    liftScaffoldEl.checked = shouldBeChecked;
-                    console.log(`   lift_scaffold: value=${value} (type=${typeof value}) -> checked=${shouldBeChecked}`);
-                } else {
-                    console.error('   lift_scaffold element not found!');
-                }
-                if (poolScreenEl) {
-                    const value = sheetData.pool_screen;
-                    const shouldBeChecked = isTruthy(value);
-                    poolScreenEl.checked = shouldBeChecked;
-                    console.log(`   pool_screen: value=${value} (type=${typeof value}) -> checked=${shouldBeChecked}`);
-                } else {
-                    console.error('   pool_screen element not found!');
-                }
-                if (roofAccessEl) {
-                    const value = sheetData.roof_access;
-                    const shouldBeChecked = isTruthy(value);
-                    roofAccessEl.checked = shouldBeChecked;
-                    console.log(`   roof_access: value=${value} (type=${typeof value}) -> checked=${shouldBeChecked}`);
-                } else {
-                    console.error('   roof_access element not found!');
-                }
-                if (financeEl) {
-                    const value = sheetData.finance;
-                    const shouldBeChecked = isTruthy(value);
-                    financeEl.checked = shouldBeChecked;
-                    console.log(`   finance: value=${value} (type=${typeof value}) -> checked=${shouldBeChecked}`);
-                } else {
-                    console.error('   finance element not found!');
-                }
-            };
+            const poolScreenCheckbox = document.getElementById('pool_screen');
+            if (poolScreenCheckbox) {
+                poolScreenCheckbox.checked = sheetData.pool_screen === true || sheetData.pool_screen === 1 || sheetData.pool_screen === '1';
+            }
             
-            // Try immediately, then retry after a short delay if needed
-            populateServiceOptions();
-            setTimeout(populateServiceOptions, 50);
+            const roofAccessCheckbox = document.getElementById('roof_access');
+            if (roofAccessCheckbox) {
+                roofAccessCheckbox.checked = sheetData.roof_access === true || sheetData.roof_access === 1 || sheetData.roof_access === '1';
+            }
+            
+            const financeCheckbox = document.getElementById('finance');
+            if (financeCheckbox) {
+                financeCheckbox.checked = sheetData.finance === true || sheetData.finance === 1 || sheetData.finance === '1';
+            }
             
             // Populate defaults if available
             if (sheetData.defaults) {
@@ -2452,9 +2475,11 @@
                 'sgd_same_glass_rating': 'doorGlass',
                 'sgd_same_glass_makeup': 'doorGlassMakeUp',
                 'sgd_same_glass_color': 'doorGlassColor',
+                'sgd_same_privacy_glass': 'doorPrivacyGlass',
                 'sgd_same_tempered_glass': 'doorTemperedGlass',
                 'sgd_same_hardware_finish': 'doorHardware',
                 'sgd_same_frame_color': 'doorFrameColor',
+                'sgd_same_finish': 'doorFinish',
                 // Swing Door defaults (all 10 fields)
                 'swing_door_same_material': 'swingDoorMaterial',
                 'swing_door_same_frame_color': 'swingDoorFrameColor',
@@ -2474,47 +2499,13 @@
                 'spec_door_same_glass_color': 'specialtyDoorGlassColor',
                 'spec_door_same_privacy_glass': 'specialtyDoorPrivacyGlass',
                 'spec_door_same_tempered_glass': 'specialtyDoorTemperedGlass',
-                'spec_door_same_hardware_finish': 'specialtyDoorHardware'
+                'spec_door_same_hardware_finish': 'specialtyDoorHardware',
+                'spec_door_same_bore_prep': 'specialtyDoorBorePrep',
+                'spec_door_same_prefinish': 'specialtyDoorPrefinished'
             };
             
-            Object.entries(supportingToggles).forEach(([dbField, toggleId]) => {
-                // Handle both boolean and string values from database
-                const dbValue = defaults[dbField];
-                const value = (dbValue === true || dbValue === 1 || dbValue === '1' || dbValue === 'Yes' || dbValue === 'yes') ? 'yes' : 'no';
-                const yesButton = document.querySelector(`[data-target="${toggleId}"][data-value="yes"]`);
-                const noButton = document.querySelector(`[data-target="${toggleId}"][data-value="no"]`);
-                
-                if (yesButton && noButton) {
-                    // Remove active from both buttons and clear inline styles
-                    yesButton.classList.remove('active');
-                    noButton.classList.remove('active');
-                    yesButton.style.backgroundColor = '';
-                    noButton.style.backgroundColor = '';
-                    
-                    // Activate the correct button (CSS will handle styling)
-                    if (value === 'yes') {
-                        yesButton.classList.add('active');
-                        
-                        // Show the dropdown for this toggle
-                        const dropdownId = toggleId + 'Dropdown';
-                        const dropdown = document.getElementById(dropdownId);
-                        if (dropdown) {
-                            dropdown.style.display = 'block';
-                        }
-                    } else {
-                        noButton.classList.add('active');
-                        
-                        // Hide the dropdown for this toggle
-                        const dropdownId = toggleId + 'Dropdown';
-                        const dropdown = document.getElementById(dropdownId);
-                        if (dropdown) {
-                            dropdown.style.display = 'none';
-                        }
-                    }
-                }
-            });
-            
-            // Populate dropdown values
+            // Populate dropdown values FIRST (before setting toggle states)
+            // This ensures values are set even if dropdowns are hidden
             const dropdownMappings = {
                 'default_window_same_material': 'defaultWindowType',
                 'default_window_same_glass_rating': 'defaultWindowGlass',
@@ -2528,9 +2519,11 @@
                 'default_sgd_same_glass_rating': 'defaultDoorGlass',
                 'default_sgd_same_glass_makeup': 'defaultDoorGlassMakeUp',
                 'default_sgd_same_glass_color': 'defaultDoorGlassColor',
+                'default_sgd_same_privacy_glass': 'defaultDoorPrivacyGlass',
                 'default_sgd_same_tempered_glass': 'defaultDoorTemperedGlass',
                 'default_sgd_same_hardware_finish': 'defaultDoorHardware',
                 'default_sgd_same_frame_color': 'defaultDoorFrameColor',
+                'default_sgd_same_finish': 'defaultDoorFinish',
                 // Swing Door defaults (all 10 fields)
                 'default_swing_door_same_material': 'defaultSwingDoorMaterial',
                 'default_swing_door_same_frame_color': 'defaultSwingDoorFrameColor',
@@ -2550,15 +2543,82 @@
                 'default_spec_door_same_glass_color': 'defaultSpecialtyDoorGlassColor',
                 'default_spec_door_same_privacy_glass': 'defaultSpecialtyDoorPrivacyGlass',
                 'default_spec_door_same_tempered_glass': 'defaultSpecialtyDoorTemperedGlass',
-                'default_spec_door_same_hardware_finish': 'defaultSpecialtyDoorHardware'
+                'default_spec_door_same_hardware_finish': 'defaultSpecialtyDoorHardware',
+                'default_spec_door_same_bore_prep': 'defaultSpecialtyDoorBorePrep',
+                'default_spec_door_same_prefinish': 'defaultSpecialtyDoorPrefinished'
             };
             
+            // FIRST set toggle states (this shows/hides dropdowns)
+            // We need dropdowns to be visible before setting values
+            Object.entries(supportingToggles).forEach(([dbField, toggleId]) => {
+                // Handle both boolean and string values from database
+                const dbValue = defaults[dbField];
+                const value = (dbValue === true || dbValue === 1 || dbValue === '1' || dbValue === 'Yes' || dbValue === 'yes') ? 'yes' : 'no';
+                const yesButton = document.querySelector(`[data-target="${toggleId}"][data-value="yes"]`);
+                const noButton = document.querySelector(`[data-target="${toggleId}"][data-value="no"]`);
+                
+                if (yesButton && noButton) {
+                    // Remove active from both buttons and clear inline styles
+                    yesButton.classList.remove('active');
+                    noButton.classList.remove('active');
+                    yesButton.style.backgroundColor = '';
+                    noButton.style.backgroundColor = '';
+                    
+                    // Activate the correct button (CSS will handle styling)
+                    if (value === 'yes') {
+                        yesButton.classList.add('active');
+                        
+                        // Show the dropdown for this toggle BEFORE setting value
+                        const dropdownId = toggleId + 'Dropdown';
+                        const dropdown = document.getElementById(dropdownId);
+                        if (dropdown) {
+                            dropdown.style.display = 'block';
+                        }
+                    } else {
+                        noButton.classList.add('active');
+                        
+                        // Hide the dropdown for this toggle
+                        const dropdownId = toggleId + 'Dropdown';
+                        const dropdown = document.getElementById(dropdownId);
+                        if (dropdown) {
+                            dropdown.style.display = 'none';
+                        }
+                    }
+                }
+            });
+            
+            // NOW set dropdown values AFTER dropdowns are shown/hidden
+            // This ensures values stick when dropdowns are visible
             Object.entries(dropdownMappings).forEach(([dbField, dropdownId]) => {
                 const value = defaults[dbField];
+                // Debug logging to see what's happening
+                if (value) {
+                    console.log(`[populateDefaults] Setting ${dbField} = "${value}" to dropdown ${dropdownId}`);
+                } else {
+                    console.log(`[populateDefaults] No value for ${dbField} (dropdown: ${dropdownId})`);
+                }
                 if (value) {
                     const dropdown = document.getElementById(dropdownId);
                     if (dropdown) {
-                        dropdown.value = value;
+                        // First, ensure the option exists in the dropdown
+                        const optionExists = Array.from(dropdown.options).some(opt => opt.value === value && !opt.disabled);
+                        if (optionExists) {
+                            // Set value - dropdown should be visible if toggle is "yes"
+                            dropdown.value = value;
+                            // Also explicitly set selected attribute on the option to ensure it sticks
+                            Array.from(dropdown.options).forEach(opt => {
+                                opt.selected = (opt.value === value && !opt.disabled);
+                            });
+                            // Force update by dispatching change event to ensure value sticks
+                            dropdown.dispatchEvent(new Event('change', { bubbles: true }));
+                            console.log(`[populateDefaults] ✓ Successfully set ${dropdownId} to "${value}"`);
+                        } else {
+                            // Log this as it indicates a real problem
+                            console.warn(`[populateDefaults] ✗ Value "${value}" not found in dropdown "${dropdownId}" (field: ${dbField}). Available options:`, Array.from(dropdown.options).map(opt => opt.value));
+                        }
+                    } else {
+                        // Only warn if dropdown is expected to exist (not for conditional sections that might be hidden)
+                        console.debug(`[populateDefaults] Dropdown "${dropdownId}" not found in DOM (may be in hidden section)`);
                     }
                 }
             });
@@ -2642,6 +2702,17 @@
             lineItems.forEach((item, index) => {
                 window.addLineItemWithData(item);
             });
+            
+            // Apply defaults to loaded line items for fields that are missing/empty
+            // This ensures defaults are applied even when loading existing line items
+            if (window.lineItems && window.lineItems.length > 0) {
+                window.lineItems.forEach(lineItem => {
+                    const panel = window.accordionPanels.find(p => p.lineItemId === lineItem.id);
+                    if (panel && window.applyDefaultsToLineItem) {
+                        window.applyDefaultsToLineItem(lineItem, panel.product_type);
+                    }
+                });
+            }
             
             // Collapse all accordion panels after loading
             // This ensures all panels start collapsed by default
@@ -2809,14 +2880,22 @@
                 btn.style.pointerEvents = 'auto';
             });
             
-            // Enable action buttons (Save Draft and Submit Measure)
-            const actionButtons = document.querySelectorAll('.action-buttons button');
-            actionButtons.forEach(btn => {
-                btn.disabled = false;
-                btn.style.opacity = '1';
-                btn.style.cursor = 'pointer';
-                btn.style.pointerEvents = 'auto';
-            });
+            // Enable Save Draft button
+            const saveDraftBtn = document.getElementById('saveDraftBtn');
+            if (saveDraftBtn) {
+                saveDraftBtn.disabled = false;
+                saveDraftBtn.style.opacity = '1';
+                saveDraftBtn.style.cursor = 'pointer';
+                saveDraftBtn.style.pointerEvents = 'auto';
+            }
+            
+            // Submit button state depends on whether measure sheet has been saved
+            const measureSheetId = document.getElementById('measureSheetId')?.value;
+            if (measureSheetId) {
+                enableSubmitButton();
+            } else {
+                disableSubmitButton();
+            }
             
             // Remove disabled message if it exists
             const actionButtonsContainer = document.querySelector('.action-buttons');
@@ -2969,6 +3048,9 @@
             window.currentMeasureSheetId = null;
             window.currentMeasureStatus = 'Draft';
             window.currentEditMode = 'edit';
+            
+            // Disable Submit button for new measure sheet
+            disableSubmitButton();
             
             // Remove any mode indicators
             const existingIndicator = document.getElementById('modeIndicator');
@@ -3226,6 +3308,8 @@
                 document.getElementById('projectNumber').value = projectNumber;
                 document.getElementById('version').value = nextVersion;
                 document.getElementById('measureSheetId').value = '';
+                // Disable Submit button for new measure sheet
+                disableSubmitButton();
 
                 // Set today's date for the new version
                 const today = new Date().toISOString().split('T')[0];
@@ -3281,6 +3365,8 @@
 
                     // Clear measure sheet ID (will be auto-generated)
                     document.getElementById('measureSheetId').value = '';
+                // Disable Submit button for new measure sheet
+                disableSubmitButton();
 
                     // DO NOT copy Created By - user should enter it
                     // Leave createdBy empty for user to fill
@@ -3500,6 +3586,13 @@
                 dateField.value = today;
             }
             
+            // Disable Submit button initially (must save draft first)
+            // Check if measure sheet already exists
+            const measureSheetId = document.getElementById('measureSheetId')?.value;
+            if (!measureSheetId) {
+                disableSubmitButton();
+            }
+            
             // Apply conditional section visibility on page load
             setTimeout(() => {
                 applyConditionalSectionVisibility();
@@ -3571,18 +3664,19 @@
         
         // Form validation and submission functions
         async function validateAndSubmit() {
+            // Check if measure sheet has been saved first
+            if (!isMeasureSheetSaved) {
+                customAlert('Please save the measure sheet as a draft before finalizing. Click "Save Draft" first.', 'Save Required', 'warning');
+                return false;
+            }
+
             // Validate and calculate version first
             const versionCheck = await validateAndCalculateVersion();
             if (!versionCheck.valid) {
                 customAlert(versionCheck.error, 'Validation Error', 'error');
                 return false;
             }
-            
-            // Validate required fields first (including Created By)
-            if (!validateRequiredFields()) {
-                return false;
-            }
-            
+
             // Collect form data first
             const formData = collectFormData();
             
@@ -3694,7 +3788,11 @@
                     branch: document.getElementById('branch')?.value || 'Tampa',  // Default to Tampa if not selected
                     project_number: document.getElementById('projectNumber')?.value || '',
                     version: document.getElementById('version')?.value || '1',  // Default to version 1 for new sheets
-                    notes: document.getElementById('notes')?.value || '',
+                    notes: (function() {
+                        const value = document.getElementById('notes')?.value || '';
+                        console.log('[collectFormData] notes value:', value);
+                        return value;
+                    })(),
                     created_by: document.getElementById('createdBy')?.value || '',
                     manufacturers: Array.from(document.querySelectorAll('input[name="manufacturers"]:checked')).map(cb => cb.value)
                 },
@@ -3734,18 +3832,45 @@
                 sgd_same_glass_rating: getToggleValue('doorGlass'),
                 sgd_same_glass_makeup: getToggleValue('doorGlassMakeUp'),
                 sgd_same_glass_color: getToggleValue('doorGlassColor'),
+                sgd_same_privacy_glass: getToggleValue('doorPrivacyGlass'),
                 sgd_same_tempered_glass: getToggleValue('doorTemperedGlass'),
                 sgd_same_hardware_finish: getToggleValue('doorHardware'),
                 sgd_same_frame_color: getToggleValue('doorFrameColor'),
-                sgd_same_door_finish: getToggleValue('doorFinish'),
+                sgd_same_finish: getToggleValue('doorFinish'),
                 default_sgd_same_material: document.getElementById('defaultDoorType')?.value || '',
                 default_sgd_same_glass_rating: document.getElementById('defaultDoorGlass')?.value || '',
-                default_sgd_same_glass_makeup: document.getElementById('defaultDoorGlassMakeUp')?.value || '',
+                default_sgd_same_glass_makeup: (function() {
+                    const dropdown = document.getElementById('defaultDoorGlassMakeUp');
+                    const val = dropdown?.value || '';
+                    console.log(`[collectFormData] default_sgd_same_glass_makeup: dropdown.value="${val}"`);
+                    return val;
+                })(),
                 default_sgd_same_glass_color: document.getElementById('defaultDoorGlassColor')?.value || '',
-                default_sgd_same_tempered_glass: document.getElementById('defaultDoorTemperedGlass')?.value || '',
-                default_sgd_same_hardware_finish: document.getElementById('defaultDoorHardware')?.value || '',
-                default_sgd_same_frame_color: document.getElementById('defaultDoorFrameColor')?.value || '',
-                default_sgd_same_door_finish: document.getElementById('defaultDoorFinish')?.value || '',
+                default_sgd_same_privacy_glass: document.getElementById('defaultDoorPrivacyGlass')?.value || '',
+                default_sgd_same_tempered_glass: (function() {
+                    const dropdown = document.getElementById('defaultDoorTemperedGlass');
+                    const val = dropdown?.value || '';
+                    console.log(`[collectFormData] default_sgd_same_tempered_glass: dropdown.value="${val}"`);
+                    return val;
+                })(),
+                default_sgd_same_hardware_finish: (function() {
+                    const dropdown = document.getElementById('defaultDoorHardware');
+                    const val = dropdown?.value || '';
+                    console.log(`[collectFormData] default_sgd_same_hardware_finish: dropdown.value="${val}"`);
+                    return val;
+                })(),
+                default_sgd_same_frame_color: (function() {
+                    const dropdown = document.getElementById('defaultDoorFrameColor');
+                    const val = dropdown?.value || '';
+                    console.log(`[collectFormData] default_sgd_same_frame_color: dropdown.value="${val}"`);
+                    return val;
+                })(),
+                default_sgd_same_finish: (function() {
+                    const dropdown = document.getElementById('defaultDoorFinish');
+                    const val = dropdown?.value || '';
+                    console.log(`[collectFormData] default_sgd_same_finish: dropdown.value="${val}"`);
+                    return val;
+                })(),
 
                 // Swing door defaults (all 10 fields)
                 swing_door_same_material: getToggleValue('swingDoorMaterial'),
@@ -3786,11 +3911,37 @@
                 default_spec_door_same_tempered_glass: document.getElementById('defaultSpecialtyDoorTemperedGlass')?.value || '',
                 spec_door_same_hardware_finish: getToggleValue('specialtyDoorHardware'),
                 default_spec_door_same_hardware_finish: document.getElementById('defaultSpecialtyDoorHardware')?.value || '',
+                spec_door_same_bore_prep: getToggleValue('specialtyDoorBorePrep'),
+                default_spec_door_same_bore_prep: document.getElementById('defaultSpecialtyDoorBorePrep')?.value || '',
+                spec_door_same_prefinish: getToggleValue('specialtyDoorPrefinished'),
+                default_spec_door_same_prefinish: document.getElementById('defaultSpecialtyDoorPrefinished')?.value || '',
                 
                 
                 // Line items
                 line_items: window.lineItems || []
             };
+            
+            // Debug: Log all SGD defaults being sent
+            console.log('[collectFormData] SGD Defaults being sent:', {
+                'sgd_same_material': formData.sgd_same_material,
+                'default_sgd_same_material': formData.default_sgd_same_material,
+                'sgd_same_glass_rating': formData.sgd_same_glass_rating,
+                'default_sgd_same_glass_rating': formData.default_sgd_same_glass_rating,
+                'sgd_same_glass_makeup': formData.sgd_same_glass_makeup,
+                'default_sgd_same_glass_makeup': formData.default_sgd_same_glass_makeup,
+                'sgd_same_glass_color': formData.sgd_same_glass_color,
+                'default_sgd_same_glass_color': formData.default_sgd_same_glass_color,
+                'sgd_same_privacy_glass': formData.sgd_same_privacy_glass,
+                'default_sgd_same_privacy_glass': formData.default_sgd_same_privacy_glass,
+                'sgd_same_tempered_glass': formData.sgd_same_tempered_glass,
+                'default_sgd_same_tempered_glass': formData.default_sgd_same_tempered_glass,
+                'sgd_same_hardware_finish': formData.sgd_same_hardware_finish,
+                'default_sgd_same_hardware_finish': formData.default_sgd_same_hardware_finish,
+                'sgd_same_frame_color': formData.sgd_same_frame_color,
+                'default_sgd_same_frame_color': formData.default_sgd_same_frame_color,
+                'sgd_same_finish': formData.sgd_same_finish,
+                'default_sgd_same_finish': formData.default_sgd_same_finish
+            });
             
             return formData;
         }
@@ -3799,6 +3950,85 @@
             const yesButton = document.querySelector(`[data-target="${toggleId}"][data-value="yes"]`);
             const isActive = yesButton && yesButton.classList.contains('active');
             return isActive;
+        }
+        
+        // Helper function to filter out placeholder text from default values
+        function getDefaultValue(dropdownId, placeholderText) {
+            const dropdown = document.getElementById(dropdownId);
+            if (!dropdown) {
+                console.warn(`[getDefaultValue] Dropdown not found: ${dropdownId}`);
+                return '';
+            }
+            
+            // Try to get value directly from dropdown.value first (most reliable)
+            const directValue = dropdown.value || '';
+            if (directValue && directValue !== placeholderText) {
+                // Check if this value exists in the options (not placeholder)
+                const optionExists = Array.from(dropdown.options).some(opt => 
+                    opt.value === directValue && !opt.disabled && opt.value !== ''
+                );
+                if (optionExists) {
+                    return directValue;
+                }
+            }
+            
+            // Fallback: Check selectedIndex and all options
+            // Get the selected option value (works even if dropdown is hidden)
+            // Check all options to find the selected one, not just selectedIndex
+            // (selectedIndex might be reset to 0 when dropdown is hidden)
+            let selectedOption = null;
+            let selectedValue = '';
+            
+            // First try selectedIndex (normal case)
+            if (dropdown.selectedIndex >= 0 && dropdown.selectedIndex < dropdown.options.length) {
+                selectedOption = dropdown.options[dropdown.selectedIndex];
+                selectedValue = selectedOption.value || '';
+                
+                // If it's not the placeholder, return it
+                if (selectedValue && !selectedOption.disabled && selectedValue !== placeholderText) {
+                    return selectedValue;
+                }
+            }
+            
+            // If selectedIndex points to placeholder, check all options for a valid selection
+            // This handles cases where the dropdown was hidden and browser reset selectedIndex
+            for (let i = 0; i < dropdown.options.length; i++) {
+                const option = dropdown.options[i];
+                const optionValue = option.value || '';
+                
+                // Skip placeholder option (disabled, empty value, or matches placeholder text)
+                if (option.disabled || !optionValue || optionValue === placeholderText) {
+                    continue;
+                }
+                
+                // Check if this option is actually selected (by checking if it has selected attribute or matches value)
+                if (option.selected || optionValue === dropdown.value) {
+                    return optionValue;
+                }
+            }
+            
+            // If no valid option found, return empty string
+            return '';
+        }
+        
+        function enableSubmitButton() {
+            const submitBtn = document.getElementById('submitMeasureBtn');
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.style.opacity = '1';
+                submitBtn.style.cursor = 'pointer';
+                submitBtn.style.pointerEvents = 'auto';
+            }
+        }
+        
+        function disableSubmitButton() {
+            const submitBtn = document.getElementById('submitMeasureBtn');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.style.opacity = '0.5';
+                submitBtn.style.cursor = 'not-allowed';
+                submitBtn.style.pointerEvents = 'none';
+            }
         }
         
         function submitMeasureSheet(formData) {
@@ -3837,34 +4067,35 @@
                             measureSheetIdField.value = data.measure_sheet_id;
                         }
                     }
+                    
+                    // Enable Submit button after successful Save Draft
+                    if (formData.sheet_metadata.measure_status === 'Draft') {
+                        enableSubmitButton();
+                        isMeasureSheetSaved = true; // Mark as saved after successful draft save
+                    }
 
                     // If finalized, update the UI to reflect the new status
                     if (formData.sheet_metadata.measure_status === 'Finalized') {
-                        // Get the measure sheet ID (either from form or response)
-                        const finalizedMeasureSheetId = document.getElementById('measureSheetId')?.value || data.measure_sheet_id;
-                        
-                        if (finalizedMeasureSheetId) {
-                            // Reload the measure sheet data to show finalized status (read-only)
-                            setTimeout(() => {
-                                loadMeasureSheetReadOnly(finalizedMeasureSheetId);
-                            }, 1000);
-                        } else {
-                            // Fallback: Update status banner and disable fields
-                            const statusBanner = document.querySelector('.status-banner');
-                            if (statusBanner) {
-                                statusBanner.className = 'status-banner status-finalized';
-                                statusBanner.innerHTML = '<strong>View Mode - Finalized Status</strong> | This measure sheet has been finalized and cannot be edited.';
-                            }
-
-                            // Disable all form fields to prevent editing
-                            const formElements = document.querySelectorAll('input, select, textarea, button');
-                            formElements.forEach(element => {
-                                // Don't disable navigation or modal close buttons
-                                if (!element.closest('.modal-buttons') && !element.closest('.navbar')) {
-                                    element.disabled = true;
-                                }
-                            });
+                        // Update status banner
+                        const statusBanner = document.querySelector('.status-banner');
+                        if (statusBanner) {
+                            statusBanner.className = 'status-banner status-finalized';
+                            statusBanner.innerHTML = '<strong>View Mode - Finalized Status</strong> | This measure sheet has been finalized and cannot be edited.';
                         }
+
+                        // Disable all form fields to prevent editing
+                        const formElements = document.querySelectorAll('input, select, textarea, button');
+                        formElements.forEach(element => {
+                            // Don't disable navigation or modal close buttons
+                            if (!element.closest('.modal-buttons') && !element.closest('.navbar')) {
+                                element.disabled = true;
+                            }
+                        });
+
+                        // Reload the page after a short delay to refresh data table and dashboard
+                        setTimeout(() => {
+                            window.location.reload();
+                        }, 2000);
                     }
                 } else {
                     showMessage('Error saving measure sheet: ' + (data.message || 'Unknown error'), 'error');
@@ -4041,7 +4272,10 @@
             if (existingIndicator) {
                 existingIndicator.remove();
             }
-            
+
+            // Reset saved state - form has been reset, so not saved
+            isMeasureSheetSaved = false;
+
             // Reset global variables
             window.currentMeasureStatus = 'Draft';
             window.currentEditMode = 'edit';
@@ -4988,6 +5222,42 @@ Measure Sheet: ${displayId}`;
             </div>
         </div>
     </div>
+
+    <!-- Form Change Detection Script -->
+    <script>
+        // Mark form as unsaved when any changes are made
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('initialMeasureForm');
+            if (form) {
+                // Listen for changes on all form inputs
+                form.addEventListener('input', function(e) {
+                    // Only mark as unsaved if in edit mode (not review mode)
+                    if (window.currentEditMode === 'edit') {
+                        isMeasureSheetSaved = false;
+                    }
+                });
+
+                // Also listen for changes on select dropdowns
+                form.addEventListener('change', function(e) {
+                    // Only mark as unsaved if in edit mode (not review mode)
+                    if (window.currentEditMode === 'edit') {
+                        isMeasureSheetSaved = false;
+                    }
+                });
+            }
+
+            // Mark as unsaved when line items are added, deleted, or duplicated
+            // These functions are called from line_items.js
+            const originalAddLineItem = window.addLineItem;
+            if (originalAddLineItem) {
+                window.addLineItem = function() {
+                    const result = originalAddLineItem.apply(this, arguments);
+                    isMeasureSheetSaved = false;
+                    return result;
+                };
+            }
+        });
+    </script>
 
     <!-- PWA Install Prompt Script -->
     <script>

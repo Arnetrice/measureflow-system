@@ -9,7 +9,9 @@ from fastapi.templating import Jinja2Templates
 import sys
 import os
 from datetime import datetime
+from typing import Optional
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
 
 # Fix Windows console encoding to support emoji/unicode characters
 if os.name == 'nt':  # Windows
@@ -21,6 +23,8 @@ if os.name == 'nt':  # Windows
 sys.path.append(os.path.join(os.path.dirname(__file__), 'src'))
 
 from core.database.measure_sheet_db import MeasureSheetDB
+from core.database.change_order_db import ChangeOrderDB
+from core.database.db import db_manager
 from core.database.customer_db import CustomerDB
 from core.database.inventory_db import InventoryDB
 from core.email.notification_service import EmailNotificationService
@@ -194,6 +198,7 @@ templates = Jinja2Templates(directory=TEMPLATES_DIR)
 db = MeasureSheetDB()
 customer_db = CustomerDB()
 inventory_db = InventoryDB()
+change_order_db = ChangeOrderDB()
 
 # Initialize email and PDF services
 email_service = EmailNotificationService()
@@ -426,6 +431,261 @@ async def get_measure_sheet(measure_id: str):
     except Exception as e:
         return {"success": False, "error": str(e)}
 
+
+def _resolve_measure_sheet_id(measure_id: str) -> Optional[int]:
+    """
+    Resolve a measure identifier (numeric id or project_number like P-12345)
+    into a `measure_sheet_id` integer.
+    """
+    with db_manager.get_session() as session:
+        connection = session.connection()
+        normalized = normalize_measure_id(measure_id)
+
+        # If numeric, try by measure_sheet_id first
+        try:
+            mid = int(str(normalized).strip())
+            query = text("SELECT measure_sheet_id FROM measure_sheets WHERE measure_sheet_id = :mid")
+            row = connection.execute(query, {"mid": mid}).fetchone()
+            if row:
+                return int(row[0])
+        except Exception:
+            pass
+
+        query = text(
+            """
+            SELECT measure_sheet_id
+            FROM measure_sheets
+            WHERE project_number = :project_number
+            LIMIT 1
+            """
+        )
+        row = connection.execute(query, {"project_number": normalized}).fetchone()
+        return int(row[0]) if row else None
+
+
+@app.get("/api/measure-sheet/{measure_id}/change-orders")
+async def list_change_orders(measure_id: str):
+    """List change orders for a measure sheet (newest first)."""
+    try:
+        resolved_id = _resolve_measure_sheet_id(measure_id)
+        if not resolved_id:
+            return {"success": False, "error": "Measure sheet not found"}
+
+        items = change_order_db.list_change_orders_for_measure_sheet(resolved_id)
+        open_co_count = change_order_db.get_open_co_count(resolved_id)
+        return {
+            "success": True,
+            "measure_sheet_id": resolved_id,
+            "open_co_count": open_co_count,
+            "change_orders": items,
+        }
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
+@app.post("/api/measure-sheet/{measure_id}/change-orders")
+async def create_and_submit_change_order(measure_id: str, payload: dict):
+    """
+    Create a Change Order in Draft and attempt Draft -> Submitted transition.
+
+    Email is sent only after confirmed successful transition update, gated by email_sent_at.
+    If email fails, the CO remains Draft (email_sent_at stays NULL) so retry can re-attempt.
+    """
+    try:
+        resolved_id = _resolve_measure_sheet_id(measure_id)
+        if not resolved_id:
+            return {"success": False, "error": "Measure sheet not found"}
+
+        allowed_phases = [
+            "During Initial Measure",
+            "During Final Measure",
+            "During Installation",
+            "Other",
+        ]
+        phase = payload.get("phase")
+        if phase not in allowed_phases:
+            return {"success": False, "error": "Invalid phase"}
+
+        notes = payload.get("notes") or ""
+        if not notes.strip():
+            return {"success": False, "error": "Notes are required"}
+
+        submitted_by = payload.get("submitted_by") or payload.get("created_by") or "Installer"
+        created_by = payload.get("created_by") or submitted_by
+
+        field_changes = payload.get("field_changes") or []
+        if not isinstance(field_changes, list):
+            return {"success": False, "error": "field_changes must be a list"}
+
+        # Ensure field shape (backend will validate field_name against real DB columns).
+        normalized_fields = []
+        for fc in field_changes:
+            if not isinstance(fc, dict):
+                continue
+            if not fc.get("field_name"):
+                continue
+            normalized_fields.append(
+                {
+                    "field_name": fc.get("field_name"),
+                    "old_value": fc.get("old_value"),
+                    "new_value": fc.get("new_value"),
+                }
+            )
+
+        # Create Draft record + fields (no email yet).
+        co_id = change_order_db.create_change_order_draft(
+            measure_sheet_id=resolved_id,
+            phase=phase,
+            notes=notes,
+            created_by=created_by,
+            field_changes=normalized_fields,
+        )
+
+        # Resolve customer name for email content.
+        with db_manager.get_session() as session:
+            connection = session.connection()
+            customer_query = text(
+                """
+                SELECT CONCAT(c.first_name, ' ', c.last_name) as customer_name
+                FROM measure_sheets ms
+                JOIN customers c ON ms.customer_id = c.customer_id
+                WHERE ms.measure_sheet_id = :measure_sheet_id
+                """
+            )
+            customer_row = connection.execute(customer_query, {"measure_sheet_id": resolved_id}).fetchone()
+            customer_name = customer_row[0] if customer_row else "Unknown"
+
+        submitted_at = datetime.now()
+
+        # Idempotency guard: only send when email_sent_at is NULL.
+        co = change_order_db.get_change_order_for_id(co_id)
+        if not co:
+            return {"success": False, "error": "Failed to load created change order"}
+        if co.get("email_sent_at"):
+            # Shouldn't happen for fresh CO, but respects the spec guard.
+            return {"success": True, "change_order_id": co_id, "co_status": co.get("co_status")}
+
+        send_ok = email_service.send_change_order_notification(
+            customer_name=customer_name,
+            measure_sheet_id=resolved_id,
+            phase=phase,
+            notes=notes,
+            submitted_by=submitted_by,
+            submitted_at=submitted_at,
+            field_changes=normalized_fields,
+        )
+
+        if send_ok:
+            # Transition Draft -> Submitted and set email_sent_at only after confirmed send.
+            change_order_db.submit_change_order(
+                change_order_id=co_id,
+                submitted_by=submitted_by,
+                submitted_at=submitted_at,
+                email_sent_at=submitted_at,
+            )
+
+            return {
+                "success": True,
+                "change_order_id": co_id,
+                "co_status": "Submitted",
+            }
+
+        return {
+            "success": True,
+            "change_order_id": co_id,
+            "co_status": "Draft",
+            "email_sent": False,
+            "message": "Email send failed; change order remains Draft for retry.",
+        }
+
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
+@app.post("/api/change-orders/{change_order_id}/submit")
+async def submit_existing_change_order(change_order_id: int, payload: dict):
+    """Retry transition Draft -> Submitted for an existing CO (email gated by email_sent_at)."""
+    try:
+        co = change_order_db.get_change_order_for_id(int(change_order_id))
+        if not co:
+            return {"success": False, "error": "Change order not found"}
+
+        # Only Draft can transition in-app.
+        if co.get("co_status") != "Draft":
+            return {"success": False, "error": "Change order is not in Draft state"}
+
+        # Spec guard: if email_sent_at is set, do not send.
+        if co.get("email_sent_at"):
+            return {"success": True, "change_order_id": change_order_id, "co_status": co.get("co_status")}
+
+        phase = co.get("phase")
+        notes = payload.get("notes") or co.get("notes") or ""
+        submitted_by = payload.get("submitted_by") or "Installer"
+
+        # If caller provided updated notes, update only while still Draft.
+        if payload.get("notes") is not None:
+            change_order_db.update_change_order_notes_if_draft(change_order_id=int(change_order_id), notes=notes)
+
+        measure_sheet_id = co.get("measure_sheet_id")
+
+        # Resolve customer name for email content.
+        with db_manager.get_session() as session:
+            connection = session.connection()
+            customer_query = text(
+                """
+                SELECT CONCAT(c.first_name, ' ', c.last_name) as customer_name
+                FROM measure_sheets ms
+                JOIN customers c ON ms.customer_id = c.customer_id
+                WHERE ms.measure_sheet_id = :measure_sheet_id
+                """
+            )
+            customer_row = connection.execute(customer_query, {"measure_sheet_id": measure_sheet_id}).fetchone()
+            customer_name = customer_row[0] if customer_row else "Unknown"
+
+        # Build field_changes list for email from stored rows.
+        stored_fields = co.get("fields") or []
+        field_changes = [
+            {
+                "field_name": f.get("field_name"),
+                "old_value": f.get("old_value"),
+                "new_value": f.get("new_value"),
+            }
+            for f in stored_fields
+        ]
+
+        submitted_at = datetime.now()
+
+        send_ok = email_service.send_change_order_notification(
+            customer_name=customer_name,
+            measure_sheet_id=measure_sheet_id,
+            phase=phase,
+            notes=notes,
+            submitted_by=submitted_by,
+            submitted_at=submitted_at,
+            field_changes=field_changes,
+        )
+
+        if send_ok:
+            change_order_db.submit_change_order(
+                change_order_id=int(change_order_id),
+                submitted_by=submitted_by,
+                submitted_at=submitted_at,
+                email_sent_at=submitted_at,
+            )
+
+            return {"success": True, "change_order_id": change_order_id, "co_status": "Submitted"}
+
+        return {
+            "success": True,
+            "change_order_id": change_order_id,
+            "co_status": "Draft",
+            "email_sent": False,
+            "message": "Email send failed; change order remains Draft for retry.",
+        }
+
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
 @app.post("/api/measure-sheet/{measure_id}/update-line/{line_id}")
 async def update_measure_line(measure_id: str, line_id: int, data: dict):
     """Update final measurements for a specific line"""
@@ -648,11 +908,15 @@ async def create_initial_measure_sheet(payload: dict):
             # Send email notification
             try:
                 print(f"EMAIL: Sending email with PDF path: {pdf_path}")
+                pn = payload.get('sheet_metadata', {}).get('project_number') or None
+                ms_for_email = db.get_measure_sheet_by_id(str(measure_sheet_id))
                 email_service.send_initial_measure_sheet_notification(
                     measure_sheet_id=measure_sheet_id,
                     customer_name=f"{payload['customer_info']['first_name']} {payload['customer_info']['last_name']}",
                     created_by=payload['sheet_metadata']['created_by'],
-                    pdf_path=pdf_path if pdf_success else None
+                    project_number=pn or (ms_for_email.get('project_number') if ms_for_email else None),
+                    pdf_path=pdf_path if pdf_success else None,
+                    measure_sheet_data=ms_for_email,
                 )
                 print("Email notification sent successfully")
             except Exception as e:
@@ -862,7 +1126,9 @@ async def update_measure_sheet(measure_id: str, payload: dict):
                 email_sent = email_service.send_initial_measure_sheet_notification(
                     measure_sheet_id=measure_id,
                     customer_name=updated_measure_sheet.get('customer_name', 'Unknown'),
-                    created_by=updated_measure_sheet.get('created_by', 'Unknown')
+                    created_by=updated_measure_sheet.get('created_by', 'Unknown'),
+                    project_number=updated_measure_sheet.get('project_number'),
+                    measure_sheet_data=updated_measure_sheet,
                 )
                 if email_sent:
                     print(f"SUCCESS: Email notification sent to admin/supervisor for initial measure sheet finalization")

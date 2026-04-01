@@ -1,0 +1,106 @@
+# Product Group Attribute Ordering (Canonical)
+
+This document defines the canonical ordering of attributes for product groups.
+Common attributes appear in consistent positions across all groups.
+Product-specific attributes are listed at the bottom of each section.
+
+---
+
+## Canonical Attribute Order
+
+1. Unit Type
+2. Material
+3. Frame Type
+4. Frame Depth
+5. Frame Color
+6. Glass Make-Up
+7. Glass Color
+8. Glass Rating
+9. Privacy Glass
+10. Tempered Glass
+11. Grid Type
+12. Hardware Finish
+13. Door Finish
+14. Trim
+15. Manufacturer
+
+---
+
+## Windows
+
+- Unit Type
+- Material
+- Frame Type
+- Frame Color
+- Glass Make-Up
+- Glass Color
+- Glass Rating
+- Privacy Glass
+- Tempered Glass
+- Grid Type
+- Trim
+- Manufacturer
+
+### Windows-Specific Attributes
+- Mulled Units
+- Stucco
+
+---
+
+## Sliding Glass Door
+
+- Unit Type
+- Material
+- Frame Color
+- Glass Make-Up
+- Glass Color
+- Glass Rating
+- Privacy Glass
+- Tempered Glass
+- Grid Type
+- Hardware Finish
+- Door Finish
+- Trim
+- Manufacturer
+
+### Sliding Door-Specific Attributes
+- Track Depth
+
+---
+
+## Swing Door
+
+- Unit Type
+- Material
+- Frame Depth
+- Frame Color
+- Glass Make-Up
+- Glass Color
+- Privacy Glass
+- Tempered Glass
+- Hardware Finish
+- Door Finish
+- Trim
+- Manufacturer
+
+### Swing Door-Specific Attributes
+- Bore Prep
+- Ext. Casing Pattern
+
+---
+
+## Specialty Door
+
+- Unit Type
+- Material
+- Frame Depth
+- Frame Color
+- Glass Make-Up
+- Glass Color
+- Glass Rating
+- Privacy Glass
+- Tempered Glass
+- Hardware Finish
+- Door Finish
+- Trim
+- Manufacturer

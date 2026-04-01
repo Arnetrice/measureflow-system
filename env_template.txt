@@ -15,8 +15,8 @@ SMTP_USERNAME=your-email@gmail.com
 SMTP_PASSWORD=your-app-password
 
 # Email Group Settings
-ADMIN_EMAIL=arnetrice@sthwindows.com
-SUPERVISOR_EMAILS=arnetrice.smith@yahoo.com,info@sthwindows.com
+ADMIN_EMAIL=co@sthwindows.com
+SUPERVISOR_EMAILS=info@sthwindows.com
 
 # Application Settings
 DEBUG=True

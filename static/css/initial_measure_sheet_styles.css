@@ -720,31 +720,6 @@ body {
 }
 
 /* ==========================================================================
-   CHECKBOX STYLES - BLACK CHECKMARKS
-   ========================================================================== */
-
-/* Make checkbox checkmarks black for better visibility */
-input[type="checkbox"] {
-    accent-color: #000000 !important; /* Black checkmark color for modern browsers */
-    width: 18px;
-    height: 18px;
-    cursor: pointer;
-}
-
-/* Custom styling for checkboxes to ensure black checkmarks */
-input[type="checkbox"]:checked {
-    accent-color: #000000 !important;
-    background-color: #000000 !important;
-    border-color: #000000 !important;
-}
-
-/* For Firefox and other browsers */
-input[type="checkbox"]::-moz-checked {
-    background-color: #000000 !important;
-    border-color: #000000 !important;
-}
-
-/* ==========================================================================
    TOGGLE DROPDOWN LAYOUT
    ========================================================================== */
 
@@ -762,7 +737,8 @@ input[type="checkbox"]::-moz-checked {
 
 .toggle-dropdown-group .question-section label {
     font-weight: bold;
-    color: #333;
+    color: #212529; /* Darker color for better visibility */
+    font-size: 15px;
 }
 
 .toggle-dropdown-group .action-section {

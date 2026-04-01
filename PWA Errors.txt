@@ -1,0 +1,109 @@
+Stopping Container
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1]
+INFO:     100.64.0.3:31126 - "GET /static/js/validation.js?v=20251028 HTTP/1.1" 200 OK
+GLOBAL EXCEPTION HANDLER CAUGHT: 'MutableHeaders' object has no attribute 'pop'
+  + Exception Group Traceback (most recent call last):
+  |   File "/opt/venv/lib/python3.12/site-packages/starlette/_utils.py", line 76, in collapse_excgroups
+  |     yield
+  |   File "/opt/venv/lib/python3.12/site-packages/starlette/middleware/base.py", line 177, in __call__
+  |     async with anyio.create_task_group() as task_group:
+  |                ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 781, in __aexit__
+INFO:     100.64.0.3:31126 - "GET /measure-sheet/initial HTTP/1.1" 200 OK
+INFO:     100.64.0.3:31126 - "GET /static/css/initial_measure_sheet_styles.css?v=8 HTTP/1.1" 200 OK
+INFO:     100.64.0.3:31126 - "GET /static/sth-logo.png HTTP/1.1" 200 OK
+INFO:     100.64.0.3:31126 - "GET /static/js/toggles.js?v=20251028 HTTP/1.1" 200 OK
+INFO:     100.64.0.3:31138 - "GET /static/js/materials.js?v=20251028 HTTP/1.1" 200 OK
+INFO:     100.64.0.3:31140 - "GET /static/js/accordion.js?v=20251028 HTTP/1.1" 200 OK
+INFO:     100.64.0.3:31138 - "GET /static/js/review_table.js?v=20251028 HTTP/1.1" 200 OK
+INFO:     100.64.0.3:31140 - "GET /static/js/line_items.js?v=20251028 HTTP/1.1" 200 OK
+    |   File "/opt/venv/lib/python3.12/site-packages/starlette/middleware/base.py", line 176, in __call__
+  |     raise BaseExceptionGroup(
+    |     with recv_stream, send_stream, collapse_excgroups():
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    |                                    ^^^^^^^^^^^^^^^^^^^^
+    |   File "/root/.nix-profile/lib/python3.12/contextlib.py", line 158, in __exit__
+    |     self.gen.throw(value)
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.12/site-packages/starlette/_utils.py", line 82, in collapse_excgroups
+    |   File "/opt/venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 165, in __call__
+    |     await self.app(scope, receive, _send)
+    |     raise exc
+    |   File "/opt/venv/lib/python3.12/site-packages/starlette/middleware/base.py", line 178, in __call__
+    |     response = await self.dispatch_func(request, call_next)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/app/main.py", line 88, in add_cache_control_headers
+    |     response = await call_next(request)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/opt/venv/lib/python3.12/site-packages/starlette/middleware/base.py", line 156, in call_next
+    |     raise app_exc
+    |   File "/opt/venv/lib/python3.12/site-packages/starlette/middleware/base.py", line 141, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "/opt/venv/lib/python3.12/site-packages/starlette/middleware/cors.py", line 85, in __call__
+    |     await self.app(scope, receive, send)
+    |   File "/opt/venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py", line 62, in __call__
+    |     await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+    |   File "/opt/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    |     raise exc
+    |   File "/opt/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    |     await app(scope, receive, sender)
+    |   File "/opt/venv/lib/python3.12/site-packages/starlette/routing.py", line 714, in __call__
+    |     await self.middleware_stack(scope, receive, send)
+    |   File "/opt/venv/lib/python3.12/site-packages/starlette/routing.py", line 734, in app
+    |     await route.handle(scope, receive, send)
+    |   File "/opt/venv/lib/python3.12/site-packages/starlette/routing.py", line 460, in handle
+    |     await self.app(scope, receive, send)
+    await self.app(scope, receive, _send)
+    |   File "/opt/venv/lib/python3.12/site-packages/starlette/staticfiles.py", line 98, in __call__
+  File "/opt/venv/lib/python3.12/site-packages/starlette/middleware/base.py", line 176, in __call__
+    |     response = await self.get_response(path, scope)
+    | AttributeError: 'MutableHeaders' object has no attribute 'pop'
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    with recv_stream, send_stream, collapse_excgroups():
+    +------------------------------------
+Traceback (most recent call last):
+During handling of the above exception, another exception occurred:
+  File "/opt/venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 165, in __call__
+    |   File "/opt/venv/lib/python3.12/site-packages/starlette/staticfiles.py", line 129, in get_response
+                                   ^^^^^^^^^^^^^^^^^^^^
+    |     return self.file_response(full_path, stat_result, scope)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/app/main.py", line 157, in file_response
+    |     response.headers.pop("Pragma", None)
+    |     ^^^^^^^^^^^^^^^^^^^^
+  File "/root/.nix-profile/lib/python3.12/contextlib.py", line 158, in __exit__
+    self.gen.throw(value)
+  File "/opt/venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py", line 62, in __call__
+  File "/opt/venv/lib/python3.12/site-packages/starlette/_utils.py", line 82, in collapse_excgroups
+    raise exc
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/starlette/middleware/base.py", line 178, in __call__
+  File "/opt/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    response = await self.dispatch_func(request, call_next)
+  File "/opt/venv/lib/python3.12/site-packages/starlette/middleware/base.py", line 156, in call_next
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    raise app_exc
+  File "/app/main.py", line 88, in add_cache_control_headers
+  File "/opt/venv/lib/python3.12/site-packages/starlette/middleware/base.py", line 141, in coro
+    response = await call_next(request)
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "/opt/venv/lib/python3.12/site-packages/starlette/middleware/cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+    raise exc
+  File "/opt/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/app/main.py", line 157, in file_response
+  File "/opt/venv/lib/python3.12/site-packages/starlette/routing.py", line 714, in __call__
+    response.headers.pop("Pragma", None)
+    await self.middleware_stack(scope, receive, send)
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/starlette/routing.py", line 734, in app
+    await route.handle(scope, receive, send)
+  File "/opt/venv/lib/python3.12/site-packages/starlette/routing.py", line 460, in handle
+AttributeError: 'MutableHeaders' object has no attribute 'pop'
+    await self.app(scope, receive, send)

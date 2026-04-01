@@ -6,12 +6,29 @@ Unified search controller for all search operations
 
 from typing import Dict, Optional
 from ..services.measure_sheet_search_service import MeasureSheetSearchService
+from ..database.change_order_db import ChangeOrderDB
 
 class SearchController:
     """Unified search controller for all search operations"""
     
     def __init__(self):
         self.measure_search = MeasureSheetSearchService()
+        self.change_orders = ChangeOrderDB()
+
+    def _inject_change_order_badge(self, measure_sheet: Dict) -> Dict:
+        """Add open change order count fields for UI badges."""
+        try:
+            ms_id = measure_sheet.get("measure_sheet_id")
+            if ms_id is None:
+                return measure_sheet
+
+            open_co_count = self.change_orders.get_open_co_count(int(ms_id))
+            measure_sheet["open_co_count"] = open_co_count
+            measure_sheet["has_pending_co"] = open_co_count > 0
+        except Exception:
+            # Badge is non-critical; keep UI working even if CO count fails.
+            pass
+        return measure_sheet
     
     def search_measure_sheets(self, search_type: str, search_value: str, **kwargs) -> dict:
         """Unified measure sheet search"""
@@ -71,6 +88,7 @@ class SearchController:
                 
                 # Single result - proceed as before
                 measure_sheet = result["data"][0]
+                measure_sheet = self._inject_change_order_badge(measure_sheet)
                 
                 # Get initial line items only (for Initial Measure Sheet)
                 line_items_result = self.measure_search.get_initial_line_items(measure_sheet["measure_sheet_id"])
@@ -102,7 +120,7 @@ class SearchController:
                         "created_at": measure_sheet["created_at"],
                         "created_by": measure_sheet["created_by"],
                         "general_notes": measure_sheet["general_notes"],
-                        "manufacturers": measure_sheet.get("manufacturers", []),
+                        "manufacturers": measure_sheet["manufacturers"],
                         "lift_scaffold": measure_sheet.get("lift_scaffold", False),
                         "pool_screen": measure_sheet.get("pool_screen", False),
                         "roof_access": measure_sheet.get("roof_access", False),
@@ -116,33 +134,37 @@ class SearchController:
                             "default_window_same_material": measure_sheet.get("default_window_same_material"),
                             "window_same_glass_rating": measure_sheet.get("window_same_glass_rating"),
                             "default_window_same_glass_rating": measure_sheet.get("default_window_same_glass_rating"),
-                            "window_same_frame_color": measure_sheet.get("window_same_frame_color"),
-                            "default_window_same_frame_color": measure_sheet.get("default_window_same_frame_color"),
-                            "window_same_install_method": measure_sheet.get("window_same_install_method"),
-                            "default_window_same_install_method": measure_sheet.get("default_window_same_install_method"),
                             "window_same_glass_makeup": measure_sheet.get("window_same_glass_makeup"),
                             "default_window_same_glass_makeup": measure_sheet.get("default_window_same_glass_makeup"),
                             "window_same_glass_color": measure_sheet.get("window_same_glass_color"),
                             "default_window_same_glass_color": measure_sheet.get("default_window_same_glass_color"),
                             "window_same_privacy_glass": measure_sheet.get("window_same_privacy_glass"),
                             "default_window_same_privacy_glass": measure_sheet.get("default_window_same_privacy_glass"),
+                            "window_same_frame_color": measure_sheet.get("window_same_frame_color"),
+                            "default_window_same_frame_color": measure_sheet.get("default_window_same_frame_color"),
+                            "window_same_install_method": measure_sheet.get("window_same_install_method"),
+                            "default_window_same_install_method": measure_sheet.get("default_window_same_install_method"),
                             "window_same_tempered_glass": measure_sheet.get("window_same_tempered_glass"),
                             "default_window_same_tempered_glass": measure_sheet.get("default_window_same_tempered_glass"),
                             "sgd_same_material": measure_sheet.get("sgd_same_material"),
                             "default_sgd_same_material": measure_sheet.get("default_sgd_same_material"),
                             "sgd_same_glass_rating": measure_sheet.get("sgd_same_glass_rating"),
                             "default_sgd_same_glass_rating": measure_sheet.get("default_sgd_same_glass_rating"),
-                            "sgd_same_hardware_finish": measure_sheet.get("sgd_same_hardware_finish"),
-                            "default_sgd_same_hardware_finish": measure_sheet.get("default_sgd_same_hardware_finish"),
-                            "sgd_same_frame_color": measure_sheet.get("sgd_same_frame_color"),
-                            "default_sgd_same_frame_color": measure_sheet.get("default_sgd_same_frame_color"),
                             "sgd_same_glass_makeup": measure_sheet.get("sgd_same_glass_makeup"),
                             "default_sgd_same_glass_makeup": measure_sheet.get("default_sgd_same_glass_makeup"),
                             "sgd_same_glass_color": measure_sheet.get("sgd_same_glass_color"),
                             "default_sgd_same_glass_color": measure_sheet.get("default_sgd_same_glass_color"),
+                            "sgd_same_privacy_glass": measure_sheet.get("sgd_same_privacy_glass"),
+                            "default_sgd_same_privacy_glass": measure_sheet.get("default_sgd_same_privacy_glass"),
+                            "sgd_same_hardware_finish": measure_sheet.get("sgd_same_hardware_finish"),
+                            "default_sgd_same_hardware_finish": measure_sheet.get("default_sgd_same_hardware_finish"),
+                            "sgd_same_frame_color": measure_sheet.get("sgd_same_frame_color"),
+                            "default_sgd_same_frame_color": measure_sheet.get("default_sgd_same_frame_color"),
                             "sgd_same_tempered_glass": measure_sheet.get("sgd_same_tempered_glass"),
                             "default_sgd_same_tempered_glass": measure_sheet.get("default_sgd_same_tempered_glass"),
-                            # Swing Door defaults (all 9 fields)
+                            "sgd_same_finish": measure_sheet.get("sgd_same_finish"),
+                            "default_sgd_same_finish": measure_sheet.get("default_sgd_same_finish"),
+                            # Swing Door defaults (all 10 fields)
                             "swing_door_same_material": measure_sheet.get("swing_door_same_material"),
                             "default_swing_door_same_material": measure_sheet.get("default_swing_door_same_material"),
                             "swing_door_same_frame_color": measure_sheet.get("swing_door_same_frame_color"),
@@ -196,6 +218,7 @@ class SearchController:
                     
                     if result["success"] and result["data"]:
                         measure_sheet = result["data"][0]
+                        measure_sheet = self._inject_change_order_badge(measure_sheet)
                         
                         # Get initial line items only (for Initial Measure Sheet)
                         line_items_result = self.measure_search.get_initial_line_items(measure_sheet["measure_sheet_id"])
@@ -324,6 +347,7 @@ class SearchController:
             
             if result["success"] and result["data"]:
                 measure_sheet = result["data"][0]
+                measure_sheet = self._inject_change_order_badge(measure_sheet)
                 
                 # Get line items for initial measures only
                 line_items_result = self.measure_search.get_initial_line_items(measure_sheet["measure_sheet_id"])
@@ -356,6 +380,10 @@ class SearchController:
                         "created_by": measure_sheet["created_by"],
                         "general_notes": measure_sheet["general_notes"],
                         "manufacturers": measure_sheet["manufacturers"],
+                        "lift_scaffold": measure_sheet.get("lift_scaffold", False),
+                        "pool_screen": measure_sheet.get("pool_screen", False),
+                        "roof_access": measure_sheet.get("roof_access", False),
+                        "finance": measure_sheet.get("finance", False),
                         "defaults": {
                             "includes_windows": measure_sheet.get("includes_windows"),
                             "includes_sgd": measure_sheet.get("includes_sgd"),
@@ -365,33 +393,37 @@ class SearchController:
                             "default_window_same_material": measure_sheet.get("default_window_same_material"),
                             "window_same_glass_rating": measure_sheet.get("window_same_glass_rating"),
                             "default_window_same_glass_rating": measure_sheet.get("default_window_same_glass_rating"),
-                            "window_same_frame_color": measure_sheet.get("window_same_frame_color"),
-                            "default_window_same_frame_color": measure_sheet.get("default_window_same_frame_color"),
-                            "window_same_install_method": measure_sheet.get("window_same_install_method"),
-                            "default_window_same_install_method": measure_sheet.get("default_window_same_install_method"),
                             "window_same_glass_makeup": measure_sheet.get("window_same_glass_makeup"),
                             "default_window_same_glass_makeup": measure_sheet.get("default_window_same_glass_makeup"),
                             "window_same_glass_color": measure_sheet.get("window_same_glass_color"),
                             "default_window_same_glass_color": measure_sheet.get("default_window_same_glass_color"),
                             "window_same_privacy_glass": measure_sheet.get("window_same_privacy_glass"),
                             "default_window_same_privacy_glass": measure_sheet.get("default_window_same_privacy_glass"),
+                            "window_same_frame_color": measure_sheet.get("window_same_frame_color"),
+                            "default_window_same_frame_color": measure_sheet.get("default_window_same_frame_color"),
+                            "window_same_install_method": measure_sheet.get("window_same_install_method"),
+                            "default_window_same_install_method": measure_sheet.get("default_window_same_install_method"),
                             "window_same_tempered_glass": measure_sheet.get("window_same_tempered_glass"),
                             "default_window_same_tempered_glass": measure_sheet.get("default_window_same_tempered_glass"),
                             "sgd_same_material": measure_sheet.get("sgd_same_material"),
                             "default_sgd_same_material": measure_sheet.get("default_sgd_same_material"),
                             "sgd_same_glass_rating": measure_sheet.get("sgd_same_glass_rating"),
                             "default_sgd_same_glass_rating": measure_sheet.get("default_sgd_same_glass_rating"),
-                            "sgd_same_hardware_finish": measure_sheet.get("sgd_same_hardware_finish"),
-                            "default_sgd_same_hardware_finish": measure_sheet.get("default_sgd_same_hardware_finish"),
-                            "sgd_same_frame_color": measure_sheet.get("sgd_same_frame_color"),
-                            "default_sgd_same_frame_color": measure_sheet.get("default_sgd_same_frame_color"),
                             "sgd_same_glass_makeup": measure_sheet.get("sgd_same_glass_makeup"),
                             "default_sgd_same_glass_makeup": measure_sheet.get("default_sgd_same_glass_makeup"),
                             "sgd_same_glass_color": measure_sheet.get("sgd_same_glass_color"),
                             "default_sgd_same_glass_color": measure_sheet.get("default_sgd_same_glass_color"),
+                            "sgd_same_privacy_glass": measure_sheet.get("sgd_same_privacy_glass"),
+                            "default_sgd_same_privacy_glass": measure_sheet.get("default_sgd_same_privacy_glass"),
+                            "sgd_same_hardware_finish": measure_sheet.get("sgd_same_hardware_finish"),
+                            "default_sgd_same_hardware_finish": measure_sheet.get("default_sgd_same_hardware_finish"),
+                            "sgd_same_frame_color": measure_sheet.get("sgd_same_frame_color"),
+                            "default_sgd_same_frame_color": measure_sheet.get("default_sgd_same_frame_color"),
                             "sgd_same_tempered_glass": measure_sheet.get("sgd_same_tempered_glass"),
                             "default_sgd_same_tempered_glass": measure_sheet.get("default_sgd_same_tempered_glass"),
-                            # Swing Door defaults (all 9 fields)
+                            "sgd_same_finish": measure_sheet.get("sgd_same_finish"),
+                            "default_sgd_same_finish": measure_sheet.get("default_sgd_same_finish"),
+                            # Swing Door defaults (all 10 fields)
                             "swing_door_same_material": measure_sheet.get("swing_door_same_material"),
                             "default_swing_door_same_material": measure_sheet.get("default_swing_door_same_material"),
                             "swing_door_same_frame_color": measure_sheet.get("swing_door_same_frame_color"),
@@ -475,6 +507,7 @@ class SearchController:
                 
                 # Single result - proceed as before
                 measure_sheet = result["data"][0]
+                measure_sheet = self._inject_change_order_badge(measure_sheet)
 
                 # Note: We no longer block access to non-finalized measure sheets at the API level
                 # The frontend will display an inline warning and disable buttons if not finalized
@@ -527,6 +560,10 @@ class SearchController:
                         "created_by": measure_sheet["created_by"],
                         "general_notes": measure_sheet["general_notes"],
                         "manufacturers": measure_sheet["manufacturers"],
+                        "lift_scaffold": measure_sheet.get("lift_scaffold", False),
+                        "pool_screen": measure_sheet.get("pool_screen", False),
+                        "roof_access": measure_sheet.get("roof_access", False),
+                        "finance": measure_sheet.get("finance", False),
                         "defaults": {
                             "includes_windows": measure_sheet.get("includes_windows"),
                             "includes_sgd": measure_sheet.get("includes_sgd"),
@@ -536,33 +573,37 @@ class SearchController:
                             "default_window_same_material": measure_sheet.get("default_window_same_material"),
                             "window_same_glass_rating": measure_sheet.get("window_same_glass_rating"),
                             "default_window_same_glass_rating": measure_sheet.get("default_window_same_glass_rating"),
-                            "window_same_frame_color": measure_sheet.get("window_same_frame_color"),
-                            "default_window_same_frame_color": measure_sheet.get("default_window_same_frame_color"),
-                            "window_same_install_method": measure_sheet.get("window_same_install_method"),
-                            "default_window_same_install_method": measure_sheet.get("default_window_same_install_method"),
                             "window_same_glass_makeup": measure_sheet.get("window_same_glass_makeup"),
                             "default_window_same_glass_makeup": measure_sheet.get("default_window_same_glass_makeup"),
                             "window_same_glass_color": measure_sheet.get("window_same_glass_color"),
                             "default_window_same_glass_color": measure_sheet.get("default_window_same_glass_color"),
                             "window_same_privacy_glass": measure_sheet.get("window_same_privacy_glass"),
                             "default_window_same_privacy_glass": measure_sheet.get("default_window_same_privacy_glass"),
+                            "window_same_frame_color": measure_sheet.get("window_same_frame_color"),
+                            "default_window_same_frame_color": measure_sheet.get("default_window_same_frame_color"),
+                            "window_same_install_method": measure_sheet.get("window_same_install_method"),
+                            "default_window_same_install_method": measure_sheet.get("default_window_same_install_method"),
                             "window_same_tempered_glass": measure_sheet.get("window_same_tempered_glass"),
                             "default_window_same_tempered_glass": measure_sheet.get("default_window_same_tempered_glass"),
                             "sgd_same_material": measure_sheet.get("sgd_same_material"),
                             "default_sgd_same_material": measure_sheet.get("default_sgd_same_material"),
                             "sgd_same_glass_rating": measure_sheet.get("sgd_same_glass_rating"),
                             "default_sgd_same_glass_rating": measure_sheet.get("default_sgd_same_glass_rating"),
-                            "sgd_same_hardware_finish": measure_sheet.get("sgd_same_hardware_finish"),
-                            "default_sgd_same_hardware_finish": measure_sheet.get("default_sgd_same_hardware_finish"),
-                            "sgd_same_frame_color": measure_sheet.get("sgd_same_frame_color"),
-                            "default_sgd_same_frame_color": measure_sheet.get("default_sgd_same_frame_color"),
                             "sgd_same_glass_makeup": measure_sheet.get("sgd_same_glass_makeup"),
                             "default_sgd_same_glass_makeup": measure_sheet.get("default_sgd_same_glass_makeup"),
                             "sgd_same_glass_color": measure_sheet.get("sgd_same_glass_color"),
                             "default_sgd_same_glass_color": measure_sheet.get("default_sgd_same_glass_color"),
+                            "sgd_same_privacy_glass": measure_sheet.get("sgd_same_privacy_glass"),
+                            "default_sgd_same_privacy_glass": measure_sheet.get("default_sgd_same_privacy_glass"),
+                            "sgd_same_hardware_finish": measure_sheet.get("sgd_same_hardware_finish"),
+                            "default_sgd_same_hardware_finish": measure_sheet.get("default_sgd_same_hardware_finish"),
+                            "sgd_same_frame_color": measure_sheet.get("sgd_same_frame_color"),
+                            "default_sgd_same_frame_color": measure_sheet.get("default_sgd_same_frame_color"),
                             "sgd_same_tempered_glass": measure_sheet.get("sgd_same_tempered_glass"),
                             "default_sgd_same_tempered_glass": measure_sheet.get("default_sgd_same_tempered_glass"),
-                            # Swing Door defaults (all 9 fields)
+                            "sgd_same_finish": measure_sheet.get("sgd_same_finish"),
+                            "default_sgd_same_finish": measure_sheet.get("default_sgd_same_finish"),
+                            # Swing Door defaults (all 10 fields)
                             "swing_door_same_material": measure_sheet.get("swing_door_same_material"),
                             "default_swing_door_same_material": measure_sheet.get("default_swing_door_same_material"),
                             "swing_door_same_frame_color": measure_sheet.get("swing_door_same_frame_color"),
@@ -616,6 +657,7 @@ class SearchController:
                     
                     if result["success"] and result["data"]:
                         measure_sheet = result["data"][0]
+                        measure_sheet = self._inject_change_order_badge(measure_sheet)
                         
                         # Get all line items (both Initial and Final) for Final Measure Sheet
                         line_items_result = self.measure_search.get_all_line_items(measure_sheet["measure_sheet_id"])

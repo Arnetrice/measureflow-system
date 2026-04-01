@@ -126,24 +126,24 @@ self.addEventListener('fetch', (event) => {
 async function handleFetchRequest(request) {
   const url = new URL(request.url);
 
-  // Strategy 1: Network-only for PDF generation and downloads (check FIRST before API calls)
-  if (isPDFRequest(url)) {
-    return networkOnly(request);
-  }
-
-  // Strategy 2: Cache-first for static assets (CSS, JS, images, fonts)
+  // Strategy 1: Cache-first for static assets (CSS, JS, images, fonts)
   if (isStaticAsset(url)) {
     return cacheFirst(request);
   }
 
-  // Strategy 3: Cache-first for external CDN resources
+  // Strategy 2: Cache-first for external CDN resources
   if (isExternalResource(url)) {
     return cacheFirst(request);
   }
 
-  // Strategy 4: Network-first for HTML pages and API calls
+  // Strategy 3: Network-first for HTML pages and API calls
   if (isHTMLPage(url) || isAPICall(url)) {
     return networkFirst(request);
+  }
+
+  // Strategy 4: Network-only for PDF generation and downloads
+  if (isPDFRequest(url)) {
+    return networkOnly(request);
   }
 
   // Default: Network-first strategy
@@ -223,13 +223,7 @@ async function networkFirst(request) {
  * Network-only strategy: Always use network
  */
 async function networkOnly(request) {
-  try {
-    return await fetch(request);
-  } catch (error) {
-    console.error('[Service Worker] Network-only failed:', error);
-    // Re-throw the error so the calling code can handle it
-    throw error;
-  }
+  return fetch(request);
 }
 
 /**

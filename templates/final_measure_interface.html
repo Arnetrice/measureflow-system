@@ -331,6 +331,10 @@
                         <label>Final Measure Status:</label>
                         <div class="readonly-field status-badge" id="finalMeasureStatus">-</div>
                     </div>
+                    <div class="info-group">
+                        <label>Open Change Orders:</label>
+                        <div class="readonly-field status-badge" id="changeOrdersBadge">-</div>
+                    </div>
                     <div class="info-group" style="grid-column: 1 / -1;">
                         <label>Initial Notes (from Initial Measure):</label>
                         <div class="readonly-field" id="generalNotes" style="white-space: pre-wrap; min-height: 40px;">-</div>
@@ -364,7 +368,6 @@
                                 <th>Track Depth</th>
                                 <th>Frame Depth</th>
                                 <th>Stucco</th>
-                                <th>Buck</th>
                                 <th>Fin/Flange</th>
                                 <th>Notes</th>
                             </tr>
@@ -400,6 +403,24 @@
                         These notes will appear on the Final Measure Sheet PDF in the summary section before the approval area.
                     </small>
                 </div>
+            </section>
+
+            <!-- Change Orders Section -->
+            <section id="changeOrdersSection" class="co-section">
+                <div class="co-header">
+                    <h3>
+                        <i class="fas fa-clipboard-list" style="color:#3498db;"></i>
+                        Change Orders
+                    </h3>
+                    <div style="display:flex; gap:10px; align-items:center;">
+                        <button type="button" id="toggleChangeOrdersSectionBtn" class="co-btn">Hide</button>
+                        <button type="button" id="addChangeOrderBtn" class="co-btn">
+                            <i class="fas fa-plus"></i>
+                            Add Change Order
+                        </button>
+                    </div>
+                </div>
+                <div id="changeOrdersList" class="co-list"></div>
             </section>
 
             <!-- Action Buttons Section -->
@@ -467,6 +488,58 @@
                 </div>
             </div>
         </div>
+
+        <!-- Change Order Modal -->
+        <div id="coModalOverlay" class="co-modal-overlay" style="display:none;">
+            <div class="co-modal" role="dialog" aria-modal="true">
+                <div class="co-modal-header">
+                    <div>
+                        <h3 class="co-modal-title">Add Change Order</h3>
+                        <div style="color:#6c757d; font-size:13px; margin-top:4px;" id="coMeasureMeta">
+                            <!-- auto-filled -->
+                        </div>
+                    </div>
+                    <button type="button" id="coCloseBtn" class="co-row-remove" style="border:none; font-size:20px;">&times;</button>
+                </div>
+
+                <div class="co-modal-body">
+                    <div class="co-form-grid">
+                        <div class="co-field">
+                            <label for="coPhase">When</label>
+                            <select id="coPhase">
+                                <!-- options injected by JS -->
+                            </select>
+                        </div>
+
+                        <div class="co-field">
+                            <label for="coNotes">Notes</label>
+                            <textarea id="coNotes" placeholder="Describe the observation / change needed..."></textarea>
+                        </div>
+
+                        <div class="co-field">
+                            <label>Field changes (optional)</label>
+                            <div style="color:#6c757d; font-size:13px; margin-bottom:8px;">
+                                Select a field and enter details (location / qty / notes).
+                            </div>
+                            <div id="coFieldChangesContainer"></div>
+                            <div style="margin-top: 10px;">
+                                <button type="button" id="addFieldChangeBtn" class="co-btn">
+                                    <i class="fas fa-plus"></i>
+                                    Add Field Change
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="coFormMessage" style="margin-top: 12px;"></div>
+                </div>
+
+                <div class="co-modal-footer">
+                    <button type="button" class="co-btn" onclick="closeChangeOrderModal()">Cancel</button>
+                    <button type="button" id="coSubmitBtn" class="co-btn co-btn-primary">Submit</button>
+                </div>
+            </div>
+        </div>
     </main>
 
     <!-- PWA Install Link Footer -->
@@ -478,6 +551,7 @@
     </div>
 
     <!-- External JavaScript Files -->
+    <script src="/static/js/change_orders.js?v=20260332"></script>
     <script src="/static/js/final_measure_sheet.js?v=20251026"></script>
 
     <!-- PWA Install Prompt Script -->

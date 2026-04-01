@@ -65,24 +65,9 @@ function updateReviewTable() {
             <tbody>
     `;
 
-    // Debug: Log all line items being rendered
-    console.log('[updateReviewTable] Rendering table with', window.lineItems.length, 'line items');
-    console.log('[updateReviewTable] Line items:', window.lineItems.map(item => ({
-        id: item.id,
-        line_item_number: item.line_item_number,
-        product_type: window.accordionPanels.find(p => p.lineItemId === item.id)?.product_type,
-        room: item.room,
-        floor: item.floor,
-        unit_type: item.unit_type
-    })));
-    
     window.lineItems.forEach(item => {
-        const panel = window.accordionPanels.find(p => p.lineItemId === item.id);
-        if (!panel) {
-            console.warn('[updateReviewTable] No panel found for line item', item.id);
-        }
-        
         const isDefault = (fieldName) => {
+            const panel = window.accordionPanels.find(p => p.lineItemId === item.id);
             if (!panel) return false;
             const defaults = window.getDefaultValues ? window.getDefaultValues(panel.product_type) : {};
             return defaults[fieldName] === item[fieldName];
@@ -104,7 +89,7 @@ function updateReviewTable() {
 
         tableHTML += `
             <tr onclick="selectReviewTableRow(this, ${item.id})" data-line-id="${item.id}">
-                <td><strong>${item.line_item_number || item.id}</strong></td>
+                <td><strong>${item.id}</strong></td>
                 <td><strong>${item.unit_type || '-'}</strong></td>
                 <td>${item.room || '-'}</td>
                 <td>${item.floor || '-'}</td>

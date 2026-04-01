@@ -1393,7 +1393,9 @@ class MeasureSheetPDF:
         # Get all field names from first item (excluding metadata fields and service options)
         sample_item = items[0]
         # Service options are measure sheet-level, not line item attributes, so exclude them
-        excluded_fields = ['id', 'line_item_number', 'product_type', 'quantity', 
+        # Also exclude database metadata fields (ids, timestamps, etc.) and free-form text fields
+        excluded_fields = ['id', 'line_id', 'line_item_number', 'product_type', 'quantity',
+                          'measure_sheet_id', 'measure_type', 'created_at', 'updated_at', 'notes',
                           'lift_scaffold', 'pool_screen', 'roof_access', 'finance']
         field_names = [key for key in sample_item.keys() if key not in excluded_fields]
 
@@ -1409,12 +1411,63 @@ class MeasureSheetPDF:
                     str_value = str(value)
                     value_counts[str_value] = value_counts.get(str_value, 0) + quantity
 
-            # Only store if we found any values
-            if value_counts:
-                summary['value_distribution'][field_name] = value_counts
+            # Always store the field in value_distribution, even if empty
+            # This ensures key_fields can always find the field and display "None (X)" if needed
+            summary['value_distribution'][field_name] = value_counts
 
-        # Add manufacturer information from measure sheet data (not line items)
+        # Apply measure sheet defaults for fields that don't exist in line items
+        # Generic system that works for ALL default fields across ALL product types
         if measure_sheet_data:
+            # Map product type to prefix for toggle/default field names
+            product_prefix_map = {
+                'Windows': 'window',
+                'Sliding Glass Door': 'sgd',
+                'Swing Door': 'swing_door',
+                'Specialty Door': 'spec_door'
+            }
+            
+            prefix = product_prefix_map.get(product_type, '')
+            if prefix:
+                # Field name transformations: line item field name -> toggle field name
+                # Handles inconsistencies like glass_make_up -> glass_makeup, material_type -> material
+                def get_toggle_field_name(line_item_field):
+                    # Special cases for field name transformations
+                    transformations = {
+                        'glass_make_up': 'glass_makeup',
+                        'material_type': 'material',
+                        'hardware_finish': 'hardware_finish',
+                        'door_finish': 'door_finish',
+                        'frame_color': 'frame_color',
+                        'glass_color': 'glass_color',
+                        'glass_rating': 'glass_rating',
+                        'privacy_glass': 'privacy_glass',
+                        'tempered_glass': 'tempered_glass',
+                        'install_method': 'install_method',
+                        'bore_prep': 'bore_prep',
+                        'prefinish': 'prefinish',
+                        'finish': 'finish'
+                    }
+                    return transformations.get(line_item_field, line_item_field)
+                
+                # Check all fields in value_distribution (from key_fields)
+                # Apply defaults when toggle is ON, regardless of line item values
+                for field_name in summary['value_distribution'].keys():
+                    # Convert line item field name to toggle field name
+                    toggle_field_suffix = get_toggle_field_name(field_name)
+                    toggle_field = f"{prefix}_same_{toggle_field_suffix}"
+                    default_field = f"default_{prefix}_same_{toggle_field_suffix}"
+
+                    # Check if toggle is "yes" and default value exists
+                    toggle_value = measure_sheet_data.get(toggle_field, False)
+                    default_value = measure_sheet_data.get(default_field, '')
+
+                    # Apply default when toggle is ON and default value exists
+                    # This overrides any line item values to ensure consistency
+                    if (toggle_value in [True, 1, '1', 'Yes', 'yes'] and default_value and default_value.strip()):
+                        # Apply default to all items (sum of all quantities)
+                        summary['value_distribution'][field_name] = {default_value: total_quantity}
+            
+            # Add manufacturer information from measure sheet data (not line items)
             manufacturers = measure_sheet_data.get('manufacturers', [])
             if isinstance(manufacturers, str):
                 try:
@@ -1447,7 +1500,7 @@ class MeasureSheetPDF:
         summary_elements = self._create_summary_paragraphs(summary, product_type)
 
         # Add product-specific table
-        table_elements = self._create_product_type_table(product_type, items)
+        table_elements = self._create_product_type_table(product_type, items, measure_sheet_data)
         
         # Keep title, summary, and table together on the same page
         section_content = [
@@ -1517,10 +1570,10 @@ class MeasureSheetPDF:
 
         # Define critical fields for each product type
         critical_fields_by_type = {
-            'Windows': ['material_type', 'frame_color', 'glass_make_up', 'glass_color'],
+            'Windows': ['material_type', 'frame_color', 'glass_make_up', 'glass_color', 'glass_rating'],
             'Sliding Glass Door': ['material_type', 'frame_color', 'glass_make_up', 'glass_rating'],
-            'Swing Door': ['material_type', 'frame_color', 'hardware_finish', 'door_finish'],
-            'Specialty Door': ['material_type', 'frame_color', 'unit_type']
+            'Swing Door': ['material_type', 'frame_color', 'hardware_finish', 'door_finish', 'glass_rating'],
+            'Specialty Door': ['material_type', 'frame_color', 'unit_type', 'glass_rating']
         }
 
         # Add Summary header
@@ -1531,17 +1584,22 @@ class MeasureSheetPDF:
         elements.append(Paragraph(count_text, summary_style))
         
         # KEY SPECIFICATIONS BREAKDOWN - Show counts for important fields
+        # Ordered according to Product Group Attribute Ordering.txt (Canonical)
         key_fields_by_type = {
-            'Windows': ['unit_type', 'frame_color', 'glass_make_up', 'glass_color', 'grid_type', 'material_type', 'mulled', 'trim', 'fin_flange', 'stucco', 'product_mfg'],
-            'Sliding Glass Door': ['unit_type', 'frame_color', 'track_depth', 'glass_make_up', 'glass_color', 'glass_rating', 'grid_type', 'material_type', 'hardware_finish', 'trim', 'product_mfg'],
-            'Swing Door': ['unit_type', 'frame_color', 'frame_depth', 'material_type', 'hardware_finish', 'door_finish', 'bore_prep', 'trim', 'ext_casing_pattern', 'product_mfg'],
-            'Specialty Door': ['unit_type', 'frame_color', 'frame_depth', 'material_type', 'hardware_finish', 'door_finish', 'trim', 'product_mfg']
+            'Windows': ['unit_type', 'material_type', 'fin_flange', 'frame_color', 'glass_make_up', 'glass_color', 'glass_rating', 'privacy_glass', 'tempered_glass', 'grid_type', 'int_trim', 'ext_trim', 'int_casing_pattern', 'ext_casing_pattern', 'product_mfg', 'mulled', 'stucco'],
+            'Sliding Glass Door': ['unit_type', 'material_type', 'frame_color', 'glass_make_up', 'glass_color', 'glass_rating', 'privacy_glass', 'tempered_glass', 'grid_type', 'hardware_finish', 'door_finish', 'int_trim', 'ext_trim', 'int_casing_pattern', 'ext_casing_pattern', 'product_mfg', 'track_depth'],
+            'Swing Door': ['unit_type', 'material_type', 'frame_depth', 'frame_color', 'glass_make_up', 'glass_color', 'glass_rating', 'privacy_glass', 'tempered_glass', 'hardware_finish', 'door_finish', 'int_trim', 'ext_trim', 'int_casing_pattern', 'ext_casing_pattern', 'product_mfg', 'bore_prep'],
+            'Specialty Door': ['unit_type', 'material_type', 'frame_depth', 'frame_color', 'glass_make_up', 'glass_color', 'glass_rating', 'privacy_glass', 'tempered_glass', 'hardware_finish', 'door_finish', 'int_trim', 'ext_trim', 'int_casing_pattern', 'ext_casing_pattern', 'product_mfg', 'bore_prep']
         }
         
         key_fields = key_fields_by_type.get(product_type, [])
         breakdown_parts = []
         
         for field_name in key_fields:
+            # Ensure field exists in value_distribution (initialize if missing)
+            if field_name not in summary['value_distribution']:
+                summary['value_distribution'][field_name] = {}
+            
             values_dict = summary['value_distribution'].get(field_name, {})
             
             # Calculate items with meaningful values vs. items with no value
@@ -1553,6 +1611,7 @@ class MeasureSheetPDF:
             # Calculate count of items with no/empty values
             empty_count = summary['count'] - meaningful_count
             
+            # Always show key fields, even if all values are empty
             if meaningful_values or empty_count > 0:
                 field_label = field_labels.get(field_name, field_name.replace('_', ' ').title())
                 # Format: "Frame Color: White (10), Bronze (3), None (2)"
@@ -1560,6 +1619,10 @@ class MeasureSheetPDF:
                 
                 # Add "None" entry if some items don't have a value for this field
                 if empty_count > 0:
+                    value_parts.append(f"None ({empty_count})")
+                
+                # If all values are empty, show "None (total_count)"
+                if not value_parts and empty_count > 0:
                     value_parts.append(f"None ({empty_count})")
                 
                 breakdown_parts.append(f"<b>{field_label}:</b> {', '.join(value_parts)}")
@@ -1583,15 +1646,28 @@ class MeasureSheetPDF:
                     missing_fields.append(field_labels.get(field_name, field_name.replace('_', ' ')))
 
             if missing_fields:
-                missing_text = f"<b>Missing Fields:</b> No values listed for {', '.join(missing_fields)}. These details are very important and should exist for each line item."
+                missing_text = f"<b>Missing Fields:</b> No values listed for {', '.join(missing_fields)}. These details are very important."
                 elements.append(Paragraph(missing_text, summary_style))
+
+        # Helper function to convert numbers to ordinals (1st, 2nd, 3rd, etc.)
+        def to_ordinal(value):
+            """Convert numeric floor values to ordinal strings (1st, 2nd, 3rd, etc.)"""
+            try:
+                num = int(value)
+                if 10 <= num % 100 <= 20:
+                    suffix = 'th'
+                else:
+                    suffix = {1: 'st', 2: 'nd', 3: 'rd'}.get(num % 10, 'th')
+                return f"{num}{suffix}"
+            except (ValueError, TypeError):
+                return value
 
         # RULE 2: CONSISTENCY COMMENTARY
         # Report fields where ALL items have the same value
         consistency_parts = []
         # Boolean fields that should display as Yes/No
         boolean_fields = ['wocd', 'mulled', 'lift_scaffold', 'pool_screen', 'roof_access', 'cutdown_required', 'oriel_sash']
-        
+
         for field_name, values_dict in summary['value_distribution'].items():
             # Field is consistent if only one unique value across all items
             if len(values_dict) == 1 and summary['count'] > 0:
@@ -1602,7 +1678,7 @@ class MeasureSheetPDF:
                 # Only report if all items have this value (not just some)
                 if value_count == summary['count'] and single_value not in ['', '-', 'N/A']:
                     field_label = field_labels.get(field_name, field_name.replace('_', ' '))
-                    
+
                     # Format boolean values as Yes/No
                     display_value = single_value
                     if field_name in boolean_fields:
@@ -1610,24 +1686,37 @@ class MeasureSheetPDF:
                             display_value = 'Yes'
                         elif str(single_value) in ['0', 'False', 'false', 0, False]:
                             display_value = 'No'
-                    
-                    consistency_parts.append(f"All items use {display_value} for {field_label}.")
+
+                    # Format floor values as ordinals (1st, 2nd, 3rd)
+                    if field_name == 'floor':
+                        display_value = to_ordinal(single_value)
+
+                    # Store as "value field_label" for natural language
+                    consistency_parts.append(f"{display_value} {field_label.lower()}")
 
         if consistency_parts:
-            consistency_text = "<b>Consistency:</b> " + " ".join(consistency_parts)
+            # Join parts with commas and "and" for the last item
+            if len(consistency_parts) == 1:
+                joined = consistency_parts[0]
+            elif len(consistency_parts) == 2:
+                joined = f"{consistency_parts[0]} and {consistency_parts[1]}"
+            else:
+                joined = ", ".join(consistency_parts[:-1]) + f", and {consistency_parts[-1]}"
+
+            consistency_text = f"<b>Consistency:</b> All items have {joined}."
             elements.append(Paragraph(consistency_text, summary_style))
 
         # RULE 3: DIFFERENCE COMMENTARY
-        # Report fields where values vary across line items
+        # Report fields where values vary
         variation_parts = []
         # Boolean fields that should display as Yes/No
         boolean_fields = ['wocd', 'mulled', 'lift_scaffold', 'pool_screen', 'roof_access', 'cutdown_required', 'oriel_sash']
-        
+
         for field_name, values_dict in summary['value_distribution'].items():
             # Field varies if more than one unique value
             if len(values_dict) > 1:
                 field_label = field_labels.get(field_name, field_name.replace('_', ' '))
-                # Format values, converting booleans to Yes/No
+                # Format values, converting booleans to Yes/No and floor to ordinals
                 formatted_values = []
                 for val, count in sorted(values_dict.items(), key=lambda x: -x[1]):
                     display_val = val
@@ -1636,12 +1725,25 @@ class MeasureSheetPDF:
                             display_val = 'Yes'
                         elif str(val) in ['0', 'False', 'false', 0, False]:
                             display_val = 'No'
+                    elif field_name == 'floor':
+                        display_val = to_ordinal(val)
                     formatted_values.append(f"{display_val} ({count})")
-                # Format: "Frame Type varies: Fin (3), None (2)"
-                variation_parts.append(f"{field_label} varies across line items: {', '.join(formatted_values)}.")
+
+                # Format as natural language sentence
+                if len(formatted_values) == 2:
+                    # "Frame color varies between White (10) and Bronze (3)"
+                    variation_text = f"{field_label} varies between {formatted_values[0]} and {formatted_values[1]}"
+                else:
+                    # "Frame color varies with White (10), Bronze (3), and Tan (2)"
+                    joined_values = ", ".join(formatted_values[:-1]) + f", and {formatted_values[-1]}"
+                    variation_text = f"{field_label} varies with {joined_values}"
+
+                variation_parts.append(variation_text)
 
         if variation_parts:
-            variation_text = "<b>Variations:</b> " + " ".join(variation_parts)
+            # Join all variation sentences with periods
+            variations_sentence = ". ".join(variation_parts) + "."
+            variation_text = f"<b>Variations:</b> {variations_sentence}"
             elements.append(Paragraph(variation_text, summary_style))
 
         # RULE 4: SPECIAL COMMENTARY - Product-specific notes
@@ -1672,7 +1774,7 @@ class MeasureSheetPDF:
                     if len(meaningful_stucco) == 1:
                         # All same stucco type
                         stucco_type = list(meaningful_stucco.keys())[0]
-                        stucco_text = f"<b>Stucco:</b> Stucco pattern is {stucco_type} for all items; verify compatibility with Fin type."
+                        stucco_text = f"<b>Stucco:</b> Stucco pattern is {stucco_type}; verify compatibility with Fin type."
                     else:
                         # Multiple stucco types
                         stucco_parts = [f"{val} ({count})" for val, count in sorted(meaningful_stucco.items())]
@@ -1692,7 +1794,7 @@ class MeasureSheetPDF:
                 if meaningful_bore:
                     if len(meaningful_bore) == 1:
                         bore_type = list(meaningful_bore.keys())[0]
-                        bore_text = f"<b>Bore Prep:</b> All items use {bore_type} bore prep. Verify hardware compatibility."
+                        bore_text = f"<b>Bore Prep:</b> {bore_type} bore prep. Verify hardware compatibility."
                     else:
                         bore_parts = [f"{val} ({count})" for val, count in sorted(meaningful_bore.items())]
                         bore_text = f"<b>Bore Prep:</b> Bore prep varies: {', '.join(bore_parts)}. Verify hardware compatibility for each type."
@@ -1707,7 +1809,7 @@ class MeasureSheetPDF:
                 if meaningful_units:
                     if len(meaningful_units) == 1:
                         unit_type = list(meaningful_units.keys())[0]
-                        unit_text = f"<b>Unit Type:</b> All items are {unit_type} type. Verify specifications match requirements."
+                        unit_text = f"<b>Unit Type:</b> {unit_type} type. Verify specifications match requirements."
                     else:
                         unit_parts = [f"{val} ({count})" for val, count in sorted(meaningful_units.items())]
                         unit_text = f"<b>Unit Type:</b> Multiple unit types: {', '.join(unit_parts)}. Review specifications for each type."
@@ -1841,10 +1943,19 @@ class MeasureSheetPDF:
 
         return field_configs.get(product_type, [])
 
-    def _create_product_type_table(self, product_type: str, items: List) -> List:
+    def _create_product_type_table(self, product_type: str, items: List, measure_sheet_data: Dict = None) -> List:
         """Create a table for a specific product type with only relevant fields"""
         print(f"🔍 PDF Debug - _create_product_type_table called: product_type='{product_type}', items_count={len(items)}", flush=True)
         elements = []
+        
+        # Map product type to prefix for default field names
+        product_prefix_map = {
+            'Windows': 'window',
+            'Sliding Glass Door': 'sgd',
+            'Swing Door': 'swing_door',
+            'Specialty Door': 'spec_door'
+        }
+        prefix = product_prefix_map.get(product_type, '')
 
         # Get field configuration for this product type
         field_configs = self._get_product_type_fields(product_type)
@@ -1921,6 +2032,23 @@ class MeasureSheetPDF:
                 elif field_name == 'glass':
                     privacy_glass_value = item.get('privacy_glass', '')
                     tempered_glass_value = item.get('tempered_glass', '')
+                    
+                    # Apply defaults if values are missing and measure_sheet_data is available
+                    if measure_sheet_data and prefix:
+                        # Check for privacy_glass default if missing
+                        if not privacy_glass_value or privacy_glass_value in [None, '', 'None']:
+                            privacy_toggle = measure_sheet_data.get(f"{prefix}_same_privacy_glass", False)
+                            privacy_default = measure_sheet_data.get(f"default_{prefix}_same_privacy_glass", '')
+                            if privacy_toggle in [True, 1, '1', 'Yes', 'yes'] and privacy_default and privacy_default.strip():
+                                privacy_glass_value = privacy_default
+                        
+                        # Check for tempered_glass default if missing
+                        if not tempered_glass_value or tempered_glass_value in [None, '', 'None']:
+                            tempered_toggle = measure_sheet_data.get(f"{prefix}_same_tempered_glass", False)
+                            tempered_default = measure_sheet_data.get(f"default_{prefix}_same_tempered_glass", '')
+                            if tempered_toggle in [True, 1, '1', 'Yes', 'yes'] and tempered_default and tempered_default.strip():
+                                tempered_glass_value = tempered_default
+                    
                     # Format empty/None values - handle boolean values (Yes/No, 1/0, True/False)
                     if privacy_glass_value in [1, '1', True, 'Yes', 'yes']:
                         privacy_glass = 'Yes'

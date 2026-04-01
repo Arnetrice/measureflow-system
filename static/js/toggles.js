@@ -123,7 +123,10 @@ function initializeYesNoToggles() {
                 dropdown.style.display = value === 'yes' ? 'block' : 'none';
             } else if (target === 'specialtyDoorHardware') {
                 const dropdown = document.getElementById('specialtyDoorHardwareDropdown');
-                dropdown.style.display = value === 'yes' ? 'block' : 'none';
+                if (dropdown) {
+                    dropdown.style.display = value === 'yes' ? 'block' : 'none';
+                    // Don't clear the value when hiding - preserve it for saving
+                }
             } else if (target === 'specialtyDoorGlassMakeUp') {
                 const dropdown = document.getElementById('specialtyDoorGlassMakeUpDropdown');
                 dropdown.style.display = value === 'yes' ? 'block' : 'none';
@@ -135,7 +138,10 @@ function initializeYesNoToggles() {
                 dropdown.style.display = value === 'yes' ? 'block' : 'none';
             } else if (target === 'specialtyDoorTemperedGlass') {
                 const dropdown = document.getElementById('specialtyDoorTemperedGlassDropdown');
-                dropdown.style.display = value === 'yes' ? 'block' : 'none';
+                if (dropdown) {
+                    dropdown.style.display = value === 'yes' ? 'block' : 'none';
+                    // Don't clear the value when hiding - preserve it for saving
+                }
             } else if (target === 'specialtyDoorMaterial') {
                 const dropdown = document.getElementById('specialtyDoorMaterialDropdown');
                 dropdown.style.display = value === 'yes' ? 'block' : 'none';

@@ -25,43 +25,10 @@ class MeasureSheetDB:
     
     def get_measure_sheet_by_id(self, measure_id: str) -> Optional[Dict]:
         """Get measure sheet details by ID"""
-        print("="*80)
-        print(f"🚨 get_measure_sheet_by_id CALLED with measure_id: {measure_id} (type: {type(measure_id)})")
-        print("="*80)
         try:
-            measure_id_str = str(measure_id).strip() if measure_id else None
-            if not measure_id_str:
-                print(f"❌ get_measure_sheet_by_id: Empty measure_id provided")
-                return None
-                
-            print(f"🔍 get_measure_sheet_by_id: Looking for measure_id: '{measure_id_str}' (type: {type(measure_id)})")
-            
             with db_manager.get_session() as session:
                 connection = session.connection()
-                
-                # First, check if measure sheet exists (without JOIN to avoid JOIN issues)
-                check_query = text("""
-                    SELECT measure_sheet_id, project_number, customer_id 
-                    FROM measure_sheets 
-                    WHERE CAST(measure_sheet_id AS CHAR) = :measure_id 
-                       OR project_number = :measure_id
-                    LIMIT 1
-                """)
-                
-                try:
-                    check_result = connection.execute(check_query, {"measure_id": measure_id_str}).fetchone()
-                    print(f"🔍 get_measure_sheet_by_id: Check query result: {check_result}")
-                except Exception as e:
-                    print(f"❌ get_measure_sheet_by_id: Error in check query: {e}")
-                    import traceback
-                    traceback.print_exc()
-                    return None
-                
-                if not check_result:
-                    print(f"❌ get_measure_sheet_by_id: Measure sheet not found in database for: {measure_id_str}")
-                    return None
-                
-                # If found, get full details with JOIN
+                # Get measure sheet details
                 query = text("""
                 SELECT
                     ms.measure_sheet_id,
@@ -78,20 +45,13 @@ class MeasureSheetDB:
                     c.email,
                     ms.general_notes,
                     ms.manufacturers,
-                    ms.lift_scaffold,
-                    ms.pool_screen,
-                    ms.roof_access,
-                    ms.finance,
                     ms.includes_windows,
                     ms.includes_sgd,
+                    -- Window defaults (8 pairs = 16 fields)
                     ms.window_same_material,
                     ms.default_window_same_material,
                     ms.window_same_glass_rating,
                     ms.default_window_same_glass_rating,
-                    ms.window_same_frame_color,
-                    ms.default_window_same_frame_color,
-                    ms.window_same_install_method,
-                    ms.default_window_same_install_method,
                     ms.window_same_glass_makeup,
                     ms.default_window_same_glass_makeup,
                     ms.window_same_glass_color,
@@ -100,20 +60,30 @@ class MeasureSheetDB:
                     ms.default_window_same_privacy_glass,
                     ms.window_same_tempered_glass,
                     ms.default_window_same_tempered_glass,
+                    ms.window_same_frame_color,
+                    ms.default_window_same_frame_color,
+                    ms.window_same_install_method,
+                    ms.default_window_same_install_method,
+                    -- SGD defaults (9 pairs = 18 fields)
                     ms.sgd_same_material,
                     ms.default_sgd_same_material,
                     ms.sgd_same_glass_rating,
                     ms.default_sgd_same_glass_rating,
-                    ms.sgd_same_hardware_finish,
-                    ms.default_sgd_same_hardware_finish,
-                    ms.sgd_same_frame_color,
-                    ms.default_sgd_same_frame_color,
                     ms.sgd_same_glass_makeup,
                     ms.default_sgd_same_glass_makeup,
                     ms.sgd_same_glass_color,
                     ms.default_sgd_same_glass_color,
+                    ms.sgd_same_privacy_glass,
+                    ms.default_sgd_same_privacy_glass,
                     ms.sgd_same_tempered_glass,
                     ms.default_sgd_same_tempered_glass,
+                    ms.sgd_same_hardware_finish,
+                    ms.default_sgd_same_hardware_finish,
+                    ms.sgd_same_frame_color,
+                    ms.default_sgd_same_frame_color,
+                    ms.sgd_same_finish,
+                    ms.default_sgd_same_finish,
+                    -- Swing Door defaults (10 pairs = 20 fields)
                     ms.includes_swing_door,
                     ms.swing_door_same_material,
                     ms.default_swing_door_same_material,
@@ -127,14 +97,15 @@ class MeasureSheetDB:
                     ms.default_swing_door_same_glass_color,
                     ms.swing_door_same_privacy_glass,
                     ms.default_swing_door_same_privacy_glass,
-                    ms.swing_door_same_prefinish,
-                    ms.default_swing_door_same_prefinish,
+                    ms.swing_door_same_tempered_glass,
+                    ms.default_swing_door_same_tempered_glass,
                     ms.swing_door_same_hardware_finish,
                     ms.default_swing_door_same_hardware_finish,
                     ms.swing_door_same_bore_prep,
                     ms.default_swing_door_same_bore_prep,
-                    ms.swing_door_same_tempered_glass,
-                    ms.default_swing_door_same_tempered_glass,
+                    ms.swing_door_same_prefinish,
+                    ms.default_swing_door_same_prefinish,
+                    -- Specialty Door defaults (10 pairs = 20 fields)
                     ms.includes_spec_door,
                     ms.spec_door_same_material,
                     ms.default_spec_door_same_material,
@@ -148,37 +119,29 @@ class MeasureSheetDB:
                     ms.default_spec_door_same_glass_color,
                     ms.spec_door_same_privacy_glass,
                     ms.default_spec_door_same_privacy_glass,
-                    ms.spec_door_same_prefinish,
-                    ms.default_spec_door_same_prefinish,
+                    ms.spec_door_same_tempered_glass,
+                    ms.default_spec_door_same_tempered_glass,
                     ms.spec_door_same_hardware_finish,
                     ms.default_spec_door_same_hardware_finish,
                     ms.spec_door_same_bore_prep,
                     ms.default_spec_door_same_bore_prep,
-                    ms.spec_door_same_tempered_glass,
-                    ms.default_spec_door_same_tempered_glass,
+                    ms.spec_door_same_prefinish,
+                    ms.default_spec_door_same_prefinish,
                     ms.final_notes
                 FROM measure_sheets ms
-                LEFT JOIN customers c ON ms.customer_id = c.customer_id
-                WHERE CAST(ms.measure_sheet_id AS CHAR) = :measure_id 
-                   OR ms.project_number = :measure_id
-                LIMIT 1
+                JOIN customers c ON ms.customer_id = c.customer_id
+                WHERE ms.measure_sheet_id = :measure_id OR ms.project_number = :measure_id
                 """)
                 
-                result = connection.execute(query, {"measure_id": measure_id_str}).fetchone()
-                print(f"🔍 get_measure_sheet_by_id: Full query result: {result is not None}")
-                if result:
-                    print(f"🔍 get_measure_sheet_by_id: Service options from DB:")
-                    print(f"   lift_scaffold: {result[14]} (type: {type(result[14])})")
-                    print(f"   pool_screen: {result[15]} (type: {type(result[15])})")
-                    print(f"   roof_access: {result[16]} (type: {type(result[16])})")
-                    print(f"   finance: {result[17]} (type: {type(result[17])})")
+                result = connection.execute(query, {"measure_id": measure_id}).fetchone()
                 
                 if not result:
                     return None
                     
                 # Convert boolean values back to readable strings
-                includes_windows = 'Yes' if result[18] == 1 else 'No' if result[18] == 0 else 'Yes'
-                includes_sgd = 'Yes' if result[19] == 1 else 'No' if result[19] == 0 else 'Yes'
+                # Row indices: 0-13=basic, 14=includes_windows, 15=includes_sgd, 16-31=windows, 32-49=sgd, 50=includes_swing_door, 51-70=swing, 71=includes_spec_door, 72-91=spec, 92=final_notes
+                includes_windows = 'Yes' if result[14] == 1 else 'No' if result[14] == 0 else 'Yes'
+                includes_sgd = 'Yes' if result[15] == 1 else 'No' if result[15] == 0 else 'Yes'
                 includes_swing_door = 'Yes' if result[50] == 1 else 'No' if result[50] == 0 else 'Yes'
                 includes_spec_door = 'Yes' if result[71] == 1 else 'No' if result[71] == 0 else 'Yes'
 
@@ -198,88 +161,88 @@ class MeasureSheetDB:
                     # Project specifications from database
                     'general_notes': result[12] or '',
                     'manufacturers': json.loads(result[13]) if result[13] else [],
-                    'lift_scaffold': bool(result[14]) if result[14] is not None else False,
-                    'pool_screen': bool(result[15]) if result[15] is not None else False,
-                    'roof_access': bool(result[16]) if result[16] is not None else False,
-                    'finance': bool(result[17]) if result[17] is not None else False,
                     'includes_windows': includes_windows,
                     'includes_sgd': includes_sgd,
                     'includes_swing_door': includes_swing_door,
                     'includes_spec_door': includes_spec_door,
-                    # Window defaults
-                    'window_same_material': result[20] or False,
-                    'default_window_same_material': result[21] or '',
-                    'window_same_glass_rating': result[22] or False,
-                    'default_window_same_glass_rating': result[23] or '',
-                    'window_same_frame_color': result[24] or False,
-                    'default_window_same_frame_color': result[25] or '',
-                    'window_same_install_method': result[26] or False,
-                    'default_window_same_install_method': result[27] or '',
-                    'window_same_glass_makeup': result[28] or False,
-                    'default_window_same_glass_makeup': result[29] or '',
-                    'window_same_glass_color': result[30] or False,
-                    'default_window_same_glass_color': result[31] or '',
-                    'window_same_privacy_glass': result[32] or False,
-                    'default_window_same_privacy_glass': result[33] or '',
-                    'window_same_tempered_glass': result[34] or False,
-                    'default_window_same_tempered_glass': result[35] or '',
-                    # Sliding Glass Door defaults
-                    'sgd_same_material': result[36] or False,
-                    'default_sgd_same_material': result[37] or '',
-                    'sgd_same_glass_rating': result[38] or False,
-                    'default_sgd_same_glass_rating': result[39] or '',
-                    'sgd_same_hardware_finish': result[40] or False,
-                    'default_sgd_same_hardware_finish': result[41] or '',
-                    'sgd_same_frame_color': result[42] or False,
-                    'default_sgd_same_frame_color': result[43] or '',
-                    'sgd_same_glass_makeup': result[44] or False,
-                    'default_sgd_same_glass_makeup': result[45] or '',
-                    'sgd_same_glass_color': result[46] or False,
-                    'default_sgd_same_glass_color': result[47] or '',
-                    'sgd_same_tempered_glass': result[48] or False,
-                    'default_sgd_same_tempered_glass': result[49] or '',
-                    # Swing Door defaults
-                    'swing_door_same_material': result[51] or False,
+                    # Window defaults (16 fields: 16-31)
+                    'window_same_material': bool(result[16]) if result[16] is not None else False,
+                    'default_window_same_material': result[17] or '',
+                    'window_same_glass_rating': bool(result[18]) if result[18] is not None else False,
+                    'default_window_same_glass_rating': result[19] or '',
+                    'window_same_glass_makeup': bool(result[20]) if result[20] is not None else False,
+                    'default_window_same_glass_makeup': result[21] or '',
+                    'window_same_glass_color': bool(result[22]) if result[22] is not None else False,
+                    'default_window_same_glass_color': result[23] or '',
+                    'window_same_privacy_glass': bool(result[24]) if result[24] is not None else False,
+                    'default_window_same_privacy_glass': result[25] or '',
+                    'window_same_tempered_glass': bool(result[26]) if result[26] is not None else False,
+                    'default_window_same_tempered_glass': result[27] or '',
+                    'window_same_frame_color': bool(result[28]) if result[28] is not None else False,
+                    'default_window_same_frame_color': result[29] or '',
+                    'window_same_install_method': bool(result[30]) if result[30] is not None else False,
+                    'default_window_same_install_method': result[31] or '',
+                    # Sliding Glass Door defaults (18 fields: 32-49)
+                    'sgd_same_material': bool(result[32]) if result[32] is not None else False,
+                    'default_sgd_same_material': result[33] or '',
+                    'sgd_same_glass_rating': bool(result[34]) if result[34] is not None else False,
+                    'default_sgd_same_glass_rating': result[35] or '',
+                    'sgd_same_glass_makeup': bool(result[36]) if result[36] is not None else False,
+                    'default_sgd_same_glass_makeup': result[37] or '',
+                    'sgd_same_glass_color': bool(result[38]) if result[38] is not None else False,
+                    'default_sgd_same_glass_color': result[39] or '',
+                    'sgd_same_privacy_glass': bool(result[40]) if result[40] is not None else False,
+                    'default_sgd_same_privacy_glass': result[41] or '',
+                    'sgd_same_tempered_glass': bool(result[42]) if result[42] is not None else False,
+                    'default_sgd_same_tempered_glass': result[43] or '',
+                    'sgd_same_hardware_finish': bool(result[44]) if result[44] is not None else False,
+                    'default_sgd_same_hardware_finish': result[45] or '',
+                    'sgd_same_frame_color': bool(result[46]) if result[46] is not None else False,
+                    'default_sgd_same_frame_color': result[47] or '',
+                    'sgd_same_finish': bool(result[48]) if result[48] is not None else False,
+                    'default_sgd_same_finish': result[49] or '',
+                    # Swing Door defaults (20 fields: 51-70, includes_swing_door at 50)
+                    'swing_door_same_material': bool(result[51]) if result[51] is not None else False,
                     'default_swing_door_same_material': result[52] or '',
-                    'swing_door_same_frame_color': result[53] or False,
+                    'swing_door_same_frame_color': bool(result[53]) if result[53] is not None else False,
                     'default_swing_door_same_frame_color': result[54] or '',
-                    'swing_door_same_glass_rating': result[55] or False,
+                    'swing_door_same_glass_rating': bool(result[55]) if result[55] is not None else False,
                     'default_swing_door_same_glass_rating': result[56] or '',
-                    'swing_door_same_glass_makeup': result[57] or False,
+                    'swing_door_same_glass_makeup': bool(result[57]) if result[57] is not None else False,
                     'default_swing_door_same_glass_makeup': result[58] or '',
-                    'swing_door_same_glass_color': result[59] or False,
+                    'swing_door_same_glass_color': bool(result[59]) if result[59] is not None else False,
                     'default_swing_door_same_glass_color': result[60] or '',
-                    'swing_door_same_privacy_glass': result[61] or False,
+                    'swing_door_same_privacy_glass': bool(result[61]) if result[61] is not None else False,
                     'default_swing_door_same_privacy_glass': result[62] or '',
-                    'swing_door_same_prefinish': result[63] or False,
-                    'default_swing_door_same_prefinish': result[64] or '',
-                    'swing_door_same_hardware_finish': result[65] or False,
+                    'swing_door_same_tempered_glass': bool(result[63]) if result[63] is not None else False,
+                    'default_swing_door_same_tempered_glass': result[64] or '',
+                    'swing_door_same_hardware_finish': bool(result[65]) if result[65] is not None else False,
                     'default_swing_door_same_hardware_finish': result[66] or '',
-                    'swing_door_same_bore_prep': result[67] or False,
+                    'swing_door_same_bore_prep': bool(result[67]) if result[67] is not None else False,
                     'default_swing_door_same_bore_prep': result[68] or '',
-                    'swing_door_same_tempered_glass': result[69] or False,
-                    'default_swing_door_same_tempered_glass': result[70] or '',
-                    # Specialty Door defaults
-                    'spec_door_same_material': result[72] or False,
+                    'swing_door_same_prefinish': bool(result[69]) if result[69] is not None else False,
+                    'default_swing_door_same_prefinish': result[70] or '',
+                    # Specialty Door defaults (20 fields: 72-91, includes_spec_door at 71)
+                    'spec_door_same_material': bool(result[72]) if result[72] is not None else False,
                     'default_spec_door_same_material': result[73] or '',
-                    'spec_door_same_frame_color': result[74] or False,
+                    'spec_door_same_frame_color': bool(result[74]) if result[74] is not None else False,
                     'default_spec_door_same_frame_color': result[75] or '',
-                    'spec_door_same_glass_rating': result[76] or False,
+                    'spec_door_same_glass_rating': bool(result[76]) if result[76] is not None else False,
                     'default_spec_door_same_glass_rating': result[77] or '',
-                    'spec_door_same_glass_makeup': result[78] or False,
+                    'spec_door_same_glass_makeup': bool(result[78]) if result[78] is not None else False,
                     'default_spec_door_same_glass_makeup': result[79] or '',
-                    'spec_door_same_glass_color': result[80] or False,
+                    'spec_door_same_glass_color': bool(result[80]) if result[80] is not None else False,
                     'default_spec_door_same_glass_color': result[81] or '',
-                    'spec_door_same_privacy_glass': result[82] or False,
+                    'spec_door_same_privacy_glass': bool(result[82]) if result[82] is not None else False,
                     'default_spec_door_same_privacy_glass': result[83] or '',
-                    'spec_door_same_prefinish': result[84] or False,
-                    'default_spec_door_same_prefinish': result[85] or '',
-                    'spec_door_same_hardware_finish': result[86] or False,
+                    'spec_door_same_tempered_glass': bool(result[84]) if result[84] is not None else False,
+                    'default_spec_door_same_tempered_glass': result[85] or '',
+                    'spec_door_same_hardware_finish': bool(result[86]) if result[86] is not None else False,
                     'default_spec_door_same_hardware_finish': result[87] or '',
-                    'spec_door_same_bore_prep': result[88] or False,
+                    'spec_door_same_bore_prep': bool(result[88]) if result[88] is not None else False,
                     'default_spec_door_same_bore_prep': result[89] or '',
-                    'spec_door_same_tempered_glass': result[90] or False,
-                    'default_spec_door_same_tempered_glass': result[91] or '',
+                    'spec_door_same_prefinish': bool(result[90]) if result[90] is not None else False,
+                    'default_spec_door_same_prefinish': result[91] or '',
                     'final_notes': result[92] or ''
                 }
                 
@@ -325,13 +288,24 @@ class MeasureSheetDB:
                         'measure_type': line[12],
                         'is_final_complete': line[13]
                     })
-                
+
+                # Add change order badge counts without altering the large SELECT column ordering above.
+                open_co_count_query = text(
+                    """
+                    SELECT COUNT(*)
+                    FROM change_orders
+                    WHERE measure_sheet_id = :measure_id
+                      AND co_status = 'Submitted'
+                    """
+                )
+                open_co_count = connection.execute(open_co_count_query, {"measure_id": measure_id}).scalar()
+                open_co_count_int = int(open_co_count or 0)
+                measure_sheet["open_co_count"] = open_co_count_int
+                measure_sheet["has_pending_co"] = open_co_count_int > 0
+
                 return measure_sheet
                 
         except Exception as e:
-            print(f"❌❌❌ EXCEPTION in get_measure_sheet_by_id: {str(e)}")
-            import traceback
-            traceback.print_exc()
             logger.error(f"Error getting measure sheet: {str(e)}")
             return None
     
@@ -439,32 +413,6 @@ class MeasureSheetDB:
             with db_manager.get_session() as session:
                 connection = session.connection()
                 
-                # First, get the numeric measure_sheet_id from the database
-                # measure_id could be a project_number (P-01472) or numeric ID
-                print(f"🔍 Looking up measure_sheet_id for: {measure_id} (type: {type(measure_id)})")
-                
-                id_query = text("""
-                    SELECT measure_sheet_id 
-                    FROM measure_sheets 
-                    WHERE CAST(measure_sheet_id AS CHAR) = :measure_id 
-                       OR project_number = :measure_id
-                    LIMIT 1
-                """)
-                
-                # Use the measure_id as-is (could be string or numeric)
-                id_result = connection.execute(id_query, {"measure_id": str(measure_id)}).fetchone()
-                
-                if not id_result:
-                    print(f"❌ No measure sheet found for: {measure_id}")
-                    return {
-                        "success": False,
-                        "error": f"Measure sheet not found: {measure_id}",
-                        "message": f"Could not find measure sheet with ID {measure_id}"
-                    }
-                
-                numeric_measure_sheet_id = int(id_result[0])
-                print(f"✅ Found measure_sheet_id: {numeric_measure_sheet_id} for measure_id: {measure_id}")
-                
                 success_count = 0
                 error_count = 0
                 errors = []
@@ -487,10 +435,9 @@ class MeasureSheetDB:
                             track_depth = :track_depth,
                             frame_depth = :frame_depth,
                             stucco = :stucco,
-                            buck = :buck,
                             fin_flange = :fin_flange,
                             notes = :final_notes
-                        WHERE measure_sheet_id = :measure_sheet_id
+                        WHERE measure_sheet_id = :measure_id
                           AND line_id = :line_id
                           AND measure_type = 'Final'
                         """)
@@ -502,10 +449,9 @@ class MeasureSheetDB:
                             "track_depth": measurement.get('track_depth'),
                             "frame_depth": measurement.get('frame_depth'),
                             "stucco": measurement.get('stucco'),
-                            "buck": measurement.get('buck'),
                             "fin_flange": measurement.get('fin_flange'),
                             "final_notes": measurement.get('final_notes'),
-                            "measure_sheet_id": numeric_measure_sheet_id,
+                            "measure_id": measure_id,
                             "line_id": line_id
                         }
                         
@@ -534,9 +480,9 @@ class MeasureSheetDB:
                         notes_query = text("""
                         UPDATE measure_sheets 
                         SET final_notes = :final_notes
-                        WHERE measure_sheet_id = :measure_sheet_id
+                        WHERE measure_sheet_id = :measure_id
                         """)
-                        connection.execute(notes_query, {"final_notes": final_notes, "measure_sheet_id": numeric_measure_sheet_id})
+                        connection.execute(notes_query, {"final_notes": final_notes, "measure_id": measure_id})
                         print(f"✅ Updated measure sheet {measure_id} final notes")
                     except Exception as e:
                         print(f"⚠️ Error updating measure sheet final notes: {str(e)}")
@@ -547,9 +493,9 @@ class MeasureSheetDB:
                         final_status_query = text("""
                         UPDATE measure_sheets 
                         SET final_measure_status = 'Completed'
-                        WHERE measure_sheet_id = :measure_sheet_id
+                        WHERE measure_sheet_id = :measure_id
                         """)
-                        connection.execute(final_status_query, {"measure_sheet_id": numeric_measure_sheet_id})
+                        connection.execute(final_status_query, {"measure_id": measure_id})
                         print(f"✅ Updated measure sheet {measure_id} final status to Completed")
                     except Exception as e:
                         print(f"⚠️ Error updating final measure status: {str(e)}")
@@ -911,17 +857,6 @@ class MeasureSheetDB:
             with db_manager.get_session() as session:
                 connection = session.connection()
                 
-                # Extract sheet metadata for validation
-                sheet_metadata = payload.get('sheet_metadata', {})
-                
-                # Validate required fields before updating
-                if not sheet_metadata.get('created_by') or not sheet_metadata.get('created_by', '').strip():
-                    return {
-                        "success": False,
-                        "error": "Created by is required",
-                        "message": "Cannot update measure sheet without 'Created By' field"
-                    }
-                
                 # Update customer info - handle both formats
                 customer_info = payload.get('customer_info', {})
                 property_info = payload.get('property_info', {})
@@ -983,7 +918,8 @@ class MeasureSheetDB:
                         "measure_id": measure_id
                     })
                 
-                # Update measure sheet metadata (already extracted above for validation)
+                # Update measure sheet metadata
+                sheet_metadata = payload.get('sheet_metadata', {})
                 manufacturers = sheet_metadata.get('manufacturers', [])
                 manufacturers_json = json.dumps(manufacturers) if manufacturers else None
                 
@@ -1004,7 +940,7 @@ class MeasureSheetDB:
                 """), {
                     "project_number": sheet_metadata.get('project_number', ''),
                     "version": sheet_metadata.get('version', ''),
-                    "general_notes": sheet_metadata.get('notes') or sheet_metadata.get('general_notes', ''),
+                    "general_notes": sheet_metadata.get('notes', ''),
                     "manufacturers": manufacturers_json,
                     "measure_status": measure_status,
                     "created_by": sheet_metadata.get('created_by', ''),
@@ -1014,10 +950,6 @@ class MeasureSheetDB:
                 
                 # Debug: Log what we're about to save
                 print(f"💾 DEBUG: About to save toggle values:")
-                print(f"   lift_scaffold: {payload.get('lift_scaffold')} -> {1 if payload.get('lift_scaffold') else 0}")
-                print(f"   pool_screen: {payload.get('pool_screen')} -> {1 if payload.get('pool_screen') else 0}")
-                print(f"   roof_access: {payload.get('roof_access')} -> {1 if payload.get('roof_access') else 0}")
-                print(f"   finance: {payload.get('finance')} -> {1 if payload.get('finance') else 0}")
                 print(f"   includes_windows: {payload.get('includes_windows')} -> {1 if payload.get('includes_windows') else 0}")
                 print(f"   includes_sgd: {payload.get('includes_sgd')} -> {1 if payload.get('includes_sgd') else 0}")
                 print(f"   includes_swing_door: {payload.get('includes_swing_door')} -> {1 if payload.get('includes_swing_door') else 0}")
@@ -1038,27 +970,21 @@ class MeasureSheetDB:
                         includes_swing_door = :includes_swing_door,
                         includes_spec_door = :includes_spec_door,
                         
-                        -- Service options
-                        lift_scaffold = :lift_scaffold,
-                        pool_screen = :pool_screen,
-                        roof_access = :roof_access,
-                        finance = :finance,
-                        
                         -- Window defaults
                         window_same_material = :window_same_material,
                         default_window_same_material = :default_window_same_material,
                         window_same_glass_rating = :window_same_glass_rating,
                         default_window_same_glass_rating = :default_window_same_glass_rating,
-                        window_same_frame_color = :window_same_frame_color,
-                        default_window_same_frame_color = :default_window_same_frame_color,
-                        window_same_install_method = :window_same_install_method,
-                        default_window_same_install_method = :default_window_same_install_method,
                         window_same_glass_makeup = :window_same_glass_makeup,
                         default_window_same_glass_makeup = :default_window_same_glass_makeup,
                         window_same_glass_color = :window_same_glass_color,
                         default_window_same_glass_color = :default_window_same_glass_color,
                         window_same_privacy_glass = :window_same_privacy_glass,
                         default_window_same_privacy_glass = :default_window_same_privacy_glass,
+                        window_same_frame_color = :window_same_frame_color,
+                        default_window_same_frame_color = :default_window_same_frame_color,
+                        window_same_install_method = :window_same_install_method,
+                        default_window_same_install_method = :default_window_same_install_method,
                         window_same_tempered_glass = :window_same_tempered_glass,
                         default_window_same_tempered_glass = :default_window_same_tempered_glass,
                         
@@ -1067,16 +993,20 @@ class MeasureSheetDB:
                         default_sgd_same_material = :default_sgd_same_material,
                         sgd_same_glass_rating = :sgd_same_glass_rating,
                         default_sgd_same_glass_rating = :default_sgd_same_glass_rating,
-                        sgd_same_hardware_finish = :sgd_same_hardware_finish,
-                        default_sgd_same_hardware_finish = :default_sgd_same_hardware_finish,
-                        sgd_same_frame_color = :sgd_same_frame_color,
-                        default_sgd_same_frame_color = :default_sgd_same_frame_color,
                         sgd_same_glass_makeup = :sgd_same_glass_makeup,
                         default_sgd_same_glass_makeup = :default_sgd_same_glass_makeup,
                         sgd_same_glass_color = :sgd_same_glass_color,
                         default_sgd_same_glass_color = :default_sgd_same_glass_color,
+                        sgd_same_privacy_glass = :sgd_same_privacy_glass,
+                        default_sgd_same_privacy_glass = :default_sgd_same_privacy_glass,
+                        sgd_same_hardware_finish = :sgd_same_hardware_finish,
+                        default_sgd_same_hardware_finish = :default_sgd_same_hardware_finish,
+                        sgd_same_frame_color = :sgd_same_frame_color,
+                        default_sgd_same_frame_color = :default_sgd_same_frame_color,
                         sgd_same_tempered_glass = :sgd_same_tempered_glass,
                         default_sgd_same_tempered_glass = :default_sgd_same_tempered_glass,
+                        sgd_same_finish = :sgd_same_finish,
+                        default_sgd_same_finish = :default_sgd_same_finish,
                         
                         -- Swing Door defaults
                         swing_door_same_material = :swing_door_same_material,
@@ -1128,26 +1058,22 @@ class MeasureSheetDB:
                     "includes_sgd": 1 if payload.get('includes_sgd') else 0,
                     "includes_swing_door": 1 if payload.get('includes_swing_door') else 0,
                     "includes_spec_door": 1 if payload.get('includes_spec_door') else 0,
-                    "lift_scaffold": 1 if payload.get('lift_scaffold') else 0,
-                    "pool_screen": 1 if payload.get('pool_screen') else 0,
-                    "roof_access": 1 if payload.get('roof_access') else 0,
-                    "finance": 1 if payload.get('finance') else 0,
                     
                     # Window defaults
                     "window_same_material": 1 if payload.get('window_same_material') else 0,
                     "default_window_same_material": payload.get('default_window_same_material', ''),
                     "window_same_glass_rating": 1 if payload.get('window_same_glass_rating') else 0,
                     "default_window_same_glass_rating": payload.get('default_window_same_glass_rating', ''),
-                    "window_same_frame_color": 1 if payload.get('window_same_frame_color') else 0,
-                    "default_window_same_frame_color": payload.get('default_window_same_frame_color', ''),
-                    "window_same_install_method": 1 if payload.get('window_same_install_method') else 0,
-                    "default_window_same_install_method": payload.get('default_window_same_install_method', ''),
                     "window_same_glass_makeup": 1 if payload.get('window_same_glass_makeup') else 0,
                     "default_window_same_glass_makeup": payload.get('default_window_same_glass_makeup', ''),
                     "window_same_glass_color": 1 if payload.get('window_same_glass_color') else 0,
                     "default_window_same_glass_color": payload.get('default_window_same_glass_color', ''),
                     "window_same_privacy_glass": 1 if payload.get('window_same_privacy_glass') else 0,
                     "default_window_same_privacy_glass": payload.get('default_window_same_privacy_glass', ''),
+                    "window_same_frame_color": 1 if payload.get('window_same_frame_color') else 0,
+                    "default_window_same_frame_color": payload.get('default_window_same_frame_color', ''),
+                    "window_same_install_method": 1 if payload.get('window_same_install_method') else 0,
+                    "default_window_same_install_method": payload.get('default_window_same_install_method', ''),
                     "window_same_tempered_glass": 1 if payload.get('window_same_tempered_glass') else 0,
                     "default_window_same_tempered_glass": payload.get('default_window_same_tempered_glass', ''),
                     
@@ -1156,16 +1082,20 @@ class MeasureSheetDB:
                     "default_sgd_same_material": payload.get('default_sgd_same_material', ''),
                     "sgd_same_glass_rating": 1 if payload.get('sgd_same_glass_rating') else 0,
                     "default_sgd_same_glass_rating": payload.get('default_sgd_same_glass_rating', ''),
-                    "sgd_same_hardware_finish": 1 if payload.get('sgd_same_hardware_finish') else 0,
-                    "default_sgd_same_hardware_finish": payload.get('default_sgd_same_hardware_finish', ''),
-                    "sgd_same_frame_color": 1 if payload.get('sgd_same_frame_color') else 0,
-                    "default_sgd_same_frame_color": payload.get('default_sgd_same_frame_color', ''),
                     "sgd_same_glass_makeup": 1 if payload.get('sgd_same_glass_makeup') else 0,
                     "default_sgd_same_glass_makeup": payload.get('default_sgd_same_glass_makeup', ''),
                     "sgd_same_glass_color": 1 if payload.get('sgd_same_glass_color') else 0,
                     "default_sgd_same_glass_color": payload.get('default_sgd_same_glass_color', ''),
+                    "sgd_same_privacy_glass": 1 if payload.get('sgd_same_privacy_glass') else 0,
+                    "default_sgd_same_privacy_glass": payload.get('default_sgd_same_privacy_glass', ''),
+                    "sgd_same_hardware_finish": 1 if payload.get('sgd_same_hardware_finish') else 0,
+                    "default_sgd_same_hardware_finish": payload.get('default_sgd_same_hardware_finish', ''),
+                    "sgd_same_frame_color": 1 if payload.get('sgd_same_frame_color') else 0,
+                    "default_sgd_same_frame_color": payload.get('default_sgd_same_frame_color', ''),
                     "sgd_same_tempered_glass": 1 if payload.get('sgd_same_tempered_glass') else 0,
                     "default_sgd_same_tempered_glass": payload.get('default_sgd_same_tempered_glass', ''),
+                    "sgd_same_finish": 1 if payload.get('sgd_same_finish') else 0,
+                    "default_sgd_same_finish": payload.get('default_sgd_same_finish', ''),
                     
                     # Swing Door defaults
                     "swing_door_same_material": 1 if payload.get('swing_door_same_material') else 0,
@@ -1210,7 +1140,6 @@ class MeasureSheetDB:
                     "default_spec_door_same_prefinish": payload.get('default_spec_door_same_prefinish', ''),
                     "spec_door_same_tempered_glass": 1 if payload.get('spec_door_same_tempered_glass') else 0,
                     "default_spec_door_same_tempered_glass": payload.get('default_spec_door_same_tempered_glass', ''),
-                    
                     "measure_id": measure_id
                 })
                 
@@ -1522,6 +1451,8 @@ class MeasureSheetDB:
                 default_sgd_same_hardware_finish = :default_sgd_same_hardware_finish,
                 sgd_same_frame_color = :sgd_same_frame_color,
                 default_sgd_same_frame_color = :default_sgd_same_frame_color,
+                sgd_same_finish = :sgd_same_finish,
+                default_sgd_same_finish = :default_sgd_same_finish,
                 
                 -- Swing Door defaults
                 swing_door_same_prefinish = :swing_door_same_prefinish,
@@ -1534,6 +1465,8 @@ class MeasureSheetDB:
                 -- Specialty Door defaults
                 spec_door_same_prefinish = :spec_door_same_prefinish,
                 default_spec_door_same_prefinish = :default_spec_door_same_prefinish,
+                spec_door_same_tempered_glass = :spec_door_same_tempered_glass,
+                default_spec_door_same_tempered_glass = :default_spec_door_same_tempered_glass,
                 spec_door_same_hardware_finish = :spec_door_same_hardware_finish,
                 default_spec_door_same_hardware_finish = :default_spec_door_same_hardware_finish,
                 spec_door_same_bore_prep = :spec_door_same_bore_prep,
@@ -1575,7 +1508,9 @@ class MeasureSheetDB:
             "default_sgd_same_hardware_finish": payload.get('default_sgd_same_hardware_finish', ''),
             "sgd_same_frame_color": 1 if payload.get('sgd_same_frame_color') is True else 0,
             "default_sgd_same_frame_color": payload.get('default_sgd_same_frame_color', ''),
-
+            "sgd_same_finish": 1 if payload.get('sgd_same_finish') is True else 0,
+            "default_sgd_same_finish": payload.get('default_sgd_same_finish', ''),
+            
             # Swing Door defaults - convert boolean to 1/0
             "swing_door_same_prefinish": 1 if payload.get('swing_door_same_prefinish') is True else 0,
             "default_swing_door_same_prefinish": payload.get('default_swing_door_same_prefinish', ''),
@@ -1587,6 +1522,8 @@ class MeasureSheetDB:
             # Specialty Door defaults - convert boolean to 1/0
             "spec_door_same_prefinish": 1 if payload.get('spec_door_same_prefinish') is True else 0,
             "default_spec_door_same_prefinish": payload.get('default_spec_door_same_prefinish', ''),
+            "spec_door_same_tempered_glass": 1 if payload.get('spec_door_same_tempered_glass') is True else 0,
+            "default_spec_door_same_tempered_glass": payload.get('default_spec_door_same_tempered_glass', ''),
             "spec_door_same_hardware_finish": 1 if payload.get('spec_door_same_hardware_finish') is True else 0,
             "default_spec_door_same_hardware_finish": payload.get('default_spec_door_same_hardware_finish', ''),
             "spec_door_same_bore_prep": 1 if payload.get('spec_door_same_bore_prep') is True else 0,
@@ -1603,44 +1540,50 @@ class MeasureSheetDB:
         print(f"DEBUG: _create_measure_line called for line {line_item_number}")
         print(f"DEBUG: Raw line_item data: {line_item}")
 
-        # Get measure sheet defaults from database
+        # Get measure sheet defaults from database - ALL 37 default field pairs
         defaults_query = text("""
             SELECT
+                -- Windows (8 pairs = 16 fields)
                 window_same_material, default_window_same_material,
                 window_same_glass_rating, default_window_same_glass_rating,
-                window_same_frame_color, default_window_same_frame_color,
-                window_same_install_method, default_window_same_install_method,
                 window_same_glass_makeup, default_window_same_glass_makeup,
                 window_same_glass_color, default_window_same_glass_color,
                 window_same_privacy_glass, default_window_same_privacy_glass,
                 window_same_tempered_glass, default_window_same_tempered_glass,
+                window_same_frame_color, default_window_same_frame_color,
+                window_same_install_method, default_window_same_install_method,
+                -- SGD (9 pairs = 18 fields)
                 sgd_same_material, default_sgd_same_material,
                 sgd_same_glass_rating, default_sgd_same_glass_rating,
-                sgd_same_hardware_finish, default_sgd_same_hardware_finish,
-                sgd_same_frame_color, default_sgd_same_frame_color,
                 sgd_same_glass_makeup, default_sgd_same_glass_makeup,
                 sgd_same_glass_color, default_sgd_same_glass_color,
+                sgd_same_privacy_glass, default_sgd_same_privacy_glass,
                 sgd_same_tempered_glass, default_sgd_same_tempered_glass,
+                sgd_same_hardware_finish, default_sgd_same_hardware_finish,
+                sgd_same_frame_color, default_sgd_same_frame_color,
+                sgd_same_finish, default_sgd_same_finish,
+                -- Swing Door (10 pairs = 20 fields)
                 swing_door_same_material, default_swing_door_same_material,
                 swing_door_same_frame_color, default_swing_door_same_frame_color,
                 swing_door_same_glass_rating, default_swing_door_same_glass_rating,
                 swing_door_same_glass_makeup, default_swing_door_same_glass_makeup,
                 swing_door_same_glass_color, default_swing_door_same_glass_color,
                 swing_door_same_privacy_glass, default_swing_door_same_privacy_glass,
+                swing_door_same_tempered_glass, default_swing_door_same_tempered_glass,
                 swing_door_same_hardware_finish, default_swing_door_same_hardware_finish,
                 swing_door_same_bore_prep, default_swing_door_same_bore_prep,
                 swing_door_same_prefinish, default_swing_door_same_prefinish,
-                swing_door_same_tempered_glass, default_swing_door_same_tempered_glass,
+                -- Specialty Door (10 pairs = 20 fields)
                 spec_door_same_material, default_spec_door_same_material,
                 spec_door_same_frame_color, default_spec_door_same_frame_color,
                 spec_door_same_glass_rating, default_spec_door_same_glass_rating,
                 spec_door_same_glass_makeup, default_spec_door_same_glass_makeup,
                 spec_door_same_glass_color, default_spec_door_same_glass_color,
                 spec_door_same_privacy_glass, default_spec_door_same_privacy_glass,
+                spec_door_same_tempered_glass, default_spec_door_same_tempered_glass,
                 spec_door_same_hardware_finish, default_spec_door_same_hardware_finish,
                 spec_door_same_bore_prep, default_spec_door_same_bore_prep,
-                spec_door_same_prefinish, default_spec_door_same_prefinish,
-                spec_door_same_tempered_glass, default_spec_door_same_tempered_glass
+                spec_door_same_prefinish, default_spec_door_same_prefinish
             FROM measure_sheets
             WHERE measure_sheet_id = :measure_sheet_id
         """)
@@ -1704,7 +1647,7 @@ class MeasureSheetDB:
             logger.info(f"📋 Applying defaults for product type: {product_type}")
 
             if product_type == 'Windows':
-                # Apply window defaults
+                # Apply window defaults - ALL 8 fields
                 if defaults_result[0] and not line_item.get('material_type'):  # window_same_material
                     line_item['material_type'] = defaults_result[1] or ''  # default_window_same_material
                     logger.info(f"  ✓ Applied window material_type: {line_item['material_type']}")
@@ -1713,42 +1656,32 @@ class MeasureSheetDB:
                     line_item['glass_rating'] = defaults_result[3] or ''  # default_window_same_glass_rating
                     logger.info(f"  ✓ Applied window glass_rating: {line_item['glass_rating']}")
 
-                if defaults_result[4] and not line_item.get('frame_color'):  # window_same_frame_color
-                    line_item['frame_color'] = defaults_result[5] or ''  # default_window_same_frame_color
-                    logger.info(f"  ✓ Applied window frame_color: {line_item['frame_color']}")
-
-                if defaults_result[6] and not line_item.get('fin_flange'):  # window_same_install_method
-                    line_item['fin_flange'] = defaults_result[7] or ''  # default_window_same_install_method
-                    logger.info(f"  ✓ Applied window fin_flange: {line_item['fin_flange']}")
-
-                if defaults_result[8] and not line_item.get('glass_make_up'):  # window_same_glass_makeup
-                    line_item['glass_make_up'] = defaults_result[9] or ''  # default_window_same_glass_makeup
+                if defaults_result[4] and not line_item.get('glass_make_up'):  # window_same_glass_makeup
+                    line_item['glass_make_up'] = defaults_result[5] or ''  # default_window_same_glass_makeup
                     logger.info(f"  ✓ Applied window glass_make_up: {line_item['glass_make_up']}")
 
-                if defaults_result[10] and not line_item.get('glass_color'):  # window_same_glass_color
-                    line_item['glass_color'] = defaults_result[11] or ''  # default_window_same_glass_color
+                if defaults_result[6] and not line_item.get('glass_color'):  # window_same_glass_color
+                    line_item['glass_color'] = defaults_result[7] or ''  # default_window_same_glass_color
                     logger.info(f"  ✓ Applied window glass_color: {line_item['glass_color']}")
 
-                if defaults_result[12] and not line_item.get('privacy_glass'):  # window_same_privacy_glass
-                    line_item['privacy_glass'] = defaults_result[13] or ''  # default_window_same_privacy_glass
+                if defaults_result[8] and not line_item.get('privacy_glass'):  # window_same_privacy_glass
+                    line_item['privacy_glass'] = defaults_result[9] or ''  # default_window_same_privacy_glass
                     logger.info(f"  ✓ Applied window privacy_glass: {line_item['privacy_glass']}")
 
-                # Apply tempered glass default: if toggle is Yes, use default value; if No, set to None
-                if not line_item.get('tempered_glass'):
-                    if defaults_result[14]:  # window_same_tempered_glass is Yes
-                        default_tempered = defaults_result[15] or ''
-                        if default_tempered:
-                            line_item['tempered_glass'] = default_tempered
-                            logger.info(f"  ✓ Applied window tempered_glass default: {line_item['tempered_glass']}")
-                        else:
-                            logger.info(f"  ⚠ Window tempered_glass toggle is Yes but no default value set")
-                    else:
-                        # Toggle is No - set to None so checkbox is unchecked
-                        line_item['tempered_glass'] = None
-                        logger.info(f"  ✓ Set window tempered_glass to None (default toggle is No)")
+                if defaults_result[10] and not line_item.get('tempered_glass'):  # window_same_tempered_glass
+                    line_item['tempered_glass'] = defaults_result[11] or ''  # default_window_same_tempered_glass
+                    logger.info(f"  ✓ Applied window tempered_glass: {line_item['tempered_glass']}")
+
+                if defaults_result[12] and not line_item.get('frame_color'):  # window_same_frame_color
+                    line_item['frame_color'] = defaults_result[13] or ''  # default_window_same_frame_color
+                    logger.info(f"  ✓ Applied window frame_color: {line_item['frame_color']}")
+
+                if defaults_result[14] and not line_item.get('fin_flange'):  # window_same_install_method
+                    line_item['fin_flange'] = defaults_result[15] or ''  # default_window_same_install_method
+                    logger.info(f"  ✓ Applied window fin_flange: {line_item['fin_flange']}")
 
             elif product_type == 'Sliding Glass Door':
-                # Apply sliding glass door defaults
+                # Apply sliding glass door defaults - ALL 9 fields
                 if defaults_result[16] and not line_item.get('material_type'):  # sgd_same_material
                     line_item['material_type'] = defaults_result[17] or ''  # default_sgd_same_material
                     logger.info(f"  ✓ Applied SGD material_type: {line_item['material_type']}")
@@ -1757,139 +1690,117 @@ class MeasureSheetDB:
                     line_item['glass_rating'] = defaults_result[19] or ''  # default_sgd_same_glass_rating
                     logger.info(f"  ✓ Applied SGD glass_rating: {line_item['glass_rating']}")
 
-                if defaults_result[20] and not line_item.get('hardware_finish'):  # sgd_same_hardware_finish
-                    line_item['hardware_finish'] = defaults_result[21] or ''  # default_sgd_same_hardware_finish
-                    logger.info(f"  ✓ Applied SGD hardware_finish: {line_item['hardware_finish']}")
-
-                if defaults_result[22] and not line_item.get('frame_color'):  # sgd_same_frame_color
-                    line_item['frame_color'] = defaults_result[23] or ''  # default_sgd_same_frame_color
-                    logger.info(f"  ✓ Applied SGD frame_color: {line_item['frame_color']}")
-
-                if defaults_result[24] and not line_item.get('glass_make_up'):  # sgd_same_glass_makeup
-                    line_item['glass_make_up'] = defaults_result[25] or ''  # default_sgd_same_glass_makeup
+                if defaults_result[20] and not line_item.get('glass_make_up'):  # sgd_same_glass_makeup
+                    line_item['glass_make_up'] = defaults_result[21] or ''  # default_sgd_same_glass_makeup
                     logger.info(f"  ✓ Applied SGD glass_make_up: {line_item['glass_make_up']}")
 
-                if defaults_result[26] and not line_item.get('glass_color'):  # sgd_same_glass_color
-                    line_item['glass_color'] = defaults_result[27] or ''  # default_sgd_same_glass_color
+                if defaults_result[22] and not line_item.get('glass_color'):  # sgd_same_glass_color
+                    line_item['glass_color'] = defaults_result[23] or ''  # default_sgd_same_glass_color
                     logger.info(f"  ✓ Applied SGD glass_color: {line_item['glass_color']}")
 
-                # Apply tempered glass default: if toggle is Yes, use default value; if No, set to None
-                if not line_item.get('tempered_glass'):
-                    if defaults_result[28]:  # sgd_same_tempered_glass is Yes
-                        default_tempered = defaults_result[29] or ''
-                        if default_tempered:
-                            line_item['tempered_glass'] = default_tempered
-                            logger.info(f"  ✓ Applied SGD tempered_glass default: {line_item['tempered_glass']}")
-                        else:
-                            logger.info(f"  ⚠ SGD tempered_glass toggle is Yes but no default value set")
-                    else:
-                        # Toggle is No - set to None so checkbox is unchecked
-                        line_item['tempered_glass'] = None
-                        logger.info(f"  ✓ Set SGD tempered_glass to None (default toggle is No)")
+                if defaults_result[24] and not line_item.get('privacy_glass'):  # sgd_same_privacy_glass
+                    line_item['privacy_glass'] = defaults_result[25] or ''  # default_sgd_same_privacy_glass
+                    logger.info(f"  ✓ Applied SGD privacy_glass: {line_item['privacy_glass']}")
+
+                if defaults_result[26] and not line_item.get('tempered_glass'):  # sgd_same_tempered_glass
+                    line_item['tempered_glass'] = defaults_result[27] or ''  # default_sgd_same_tempered_glass
+                    logger.info(f"  ✓ Applied SGD tempered_glass: {line_item['tempered_glass']}")
+
+                if defaults_result[28] and not line_item.get('hardware_finish'):  # sgd_same_hardware_finish
+                    line_item['hardware_finish'] = defaults_result[29] or ''  # default_sgd_same_hardware_finish
+                    logger.info(f"  ✓ Applied SGD hardware_finish: {line_item['hardware_finish']}")
+
+                if defaults_result[30] and not line_item.get('frame_color'):  # sgd_same_frame_color
+                    line_item['frame_color'] = defaults_result[31] or ''  # default_sgd_same_frame_color
+                    logger.info(f"  ✓ Applied SGD frame_color: {line_item['frame_color']}")
+
+                if defaults_result[32] and not line_item.get('door_finish'):  # sgd_same_finish
+                    line_item['door_finish'] = defaults_result[33] or ''  # default_sgd_same_finish
+                    logger.info(f"  ✓ Applied SGD door_finish: {line_item['door_finish']}")
 
             elif product_type == 'Swing Door':
-                # Apply swing door defaults
-                if defaults_result[30] and not line_item.get('material_type'):  # swing_door_same_material
-                    line_item['material_type'] = defaults_result[31] or ''  # default_swing_door_same_material
+                # Apply swing door defaults - ALL 10 fields
+                if defaults_result[34] and not line_item.get('material_type'):  # swing_door_same_material
+                    line_item['material_type'] = defaults_result[35] or ''  # default_swing_door_same_material
                     logger.info(f"  ✓ Applied Swing Door material_type: {line_item['material_type']}")
 
-                if defaults_result[32] and not line_item.get('frame_color'):  # swing_door_same_frame_color
-                    line_item['frame_color'] = defaults_result[33] or ''  # default_swing_door_same_frame_color
+                if defaults_result[36] and not line_item.get('frame_color'):  # swing_door_same_frame_color
+                    line_item['frame_color'] = defaults_result[37] or ''  # default_swing_door_same_frame_color
                     logger.info(f"  ✓ Applied Swing Door frame_color: {line_item['frame_color']}")
 
-                if defaults_result[34] and not line_item.get('glass_rating'):  # swing_door_same_glass_rating
-                    line_item['glass_rating'] = defaults_result[35] or ''  # default_swing_door_same_glass_rating
+                if defaults_result[38] and not line_item.get('glass_rating'):  # swing_door_same_glass_rating
+                    line_item['glass_rating'] = defaults_result[39] or ''  # default_swing_door_same_glass_rating
                     logger.info(f"  ✓ Applied Swing Door glass_rating: {line_item['glass_rating']}")
 
-                if defaults_result[36] and not line_item.get('glass_make_up'):  # swing_door_same_glass_makeup
-                    line_item['glass_make_up'] = defaults_result[37] or ''  # default_swing_door_same_glass_makeup
+                if defaults_result[40] and not line_item.get('glass_make_up'):  # swing_door_same_glass_makeup
+                    line_item['glass_make_up'] = defaults_result[41] or ''  # default_swing_door_same_glass_makeup
                     logger.info(f"  ✓ Applied Swing Door glass_make_up: {line_item['glass_make_up']}")
 
-                if defaults_result[38] and not line_item.get('glass_color'):  # swing_door_same_glass_color
-                    line_item['glass_color'] = defaults_result[39] or ''  # default_swing_door_same_glass_color
+                if defaults_result[42] and not line_item.get('glass_color'):  # swing_door_same_glass_color
+                    line_item['glass_color'] = defaults_result[43] or ''  # default_swing_door_same_glass_color
                     logger.info(f"  ✓ Applied Swing Door glass_color: {line_item['glass_color']}")
 
-                if defaults_result[40] and not line_item.get('privacy_glass'):  # swing_door_same_privacy_glass
-                    line_item['privacy_glass'] = defaults_result[41] or ''  # default_swing_door_same_privacy_glass
+                if defaults_result[44] and not line_item.get('privacy_glass'):  # swing_door_same_privacy_glass
+                    line_item['privacy_glass'] = defaults_result[45] or ''  # default_swing_door_same_privacy_glass
                     logger.info(f"  ✓ Applied Swing Door privacy_glass: {line_item['privacy_glass']}")
 
-                if defaults_result[42] and not line_item.get('hardware_finish'):  # swing_door_same_hardware_finish
-                    line_item['hardware_finish'] = defaults_result[43] or ''  # default_swing_door_same_hardware_finish
+                if defaults_result[46] and not line_item.get('tempered_glass'):  # swing_door_same_tempered_glass
+                    line_item['tempered_glass'] = defaults_result[47] or ''  # default_swing_door_same_tempered_glass
+                    logger.info(f"  ✓ Applied Swing Door tempered_glass: {line_item['tempered_glass']}")
+
+                if defaults_result[48] and not line_item.get('hardware_finish'):  # swing_door_same_hardware_finish
+                    line_item['hardware_finish'] = defaults_result[49] or ''  # default_swing_door_same_hardware_finish
                     logger.info(f"  ✓ Applied Swing Door hardware_finish: {line_item['hardware_finish']}")
 
-                if defaults_result[44] and not line_item.get('bore_prep'):  # swing_door_same_bore_prep
-                    line_item['bore_prep'] = defaults_result[45] or ''  # default_swing_door_same_bore_prep
+                if defaults_result[50] and not line_item.get('bore_prep'):  # swing_door_same_bore_prep
+                    line_item['bore_prep'] = defaults_result[51] or ''  # default_swing_door_same_bore_prep
                     logger.info(f"  ✓ Applied Swing Door bore_prep: {line_item['bore_prep']}")
 
-                if defaults_result[46] and not line_item.get('door_finish'):  # swing_door_same_prefinish
-                    line_item['door_finish'] = defaults_result[47] or ''  # default_swing_door_same_prefinish
+                if defaults_result[52] and not line_item.get('door_finish'):  # swing_door_same_prefinish
+                    line_item['door_finish'] = defaults_result[53] or ''  # default_swing_door_same_prefinish
                     logger.info(f"  ✓ Applied Swing Door door_finish: {line_item['door_finish']}")
 
-                # Apply tempered glass default: if toggle is Yes, use default value; if No, set to None
-                if not line_item.get('tempered_glass'):
-                    if defaults_result[48]:  # swing_door_same_tempered_glass is Yes
-                        default_tempered = defaults_result[49] or ''
-                        if default_tempered:
-                            line_item['tempered_glass'] = default_tempered
-                            logger.info(f"  ✓ Applied Swing Door tempered_glass default: {line_item['tempered_glass']}")
-                        else:
-                            logger.info(f"  ⚠ Swing Door tempered_glass toggle is Yes but no default value set")
-                    else:
-                        # Toggle is No - set to None so checkbox is unchecked
-                        line_item['tempered_glass'] = None
-                        logger.info(f"  ✓ Set Swing Door tempered_glass to None (default toggle is No)")
-
             elif product_type == 'Specialty Door':
-                # Apply specialty door defaults
-                if defaults_result[50] and not line_item.get('material_type'):  # spec_door_same_material
-                    line_item['material_type'] = defaults_result[51] or ''  # default_spec_door_same_material
+                # Apply specialty door defaults - ALL 10 fields
+                if defaults_result[54] and not line_item.get('material_type'):  # spec_door_same_material
+                    line_item['material_type'] = defaults_result[55] or ''  # default_spec_door_same_material
                     logger.info(f"  ✓ Applied Specialty Door material_type: {line_item['material_type']}")
 
-                if defaults_result[52] and not line_item.get('frame_color'):  # spec_door_same_frame_color
-                    line_item['frame_color'] = defaults_result[53] or ''  # default_spec_door_same_frame_color
+                if defaults_result[56] and not line_item.get('frame_color'):  # spec_door_same_frame_color
+                    line_item['frame_color'] = defaults_result[57] or ''  # default_spec_door_same_frame_color
                     logger.info(f"  ✓ Applied Specialty Door frame_color: {line_item['frame_color']}")
 
-                if defaults_result[54] and not line_item.get('glass_rating'):  # spec_door_same_glass_rating
-                    line_item['glass_rating'] = defaults_result[55] or ''  # default_spec_door_same_glass_rating
+                if defaults_result[58] and not line_item.get('glass_rating'):  # spec_door_same_glass_rating
+                    line_item['glass_rating'] = defaults_result[59] or ''  # default_spec_door_same_glass_rating
                     logger.info(f"  ✓ Applied Specialty Door glass_rating: {line_item['glass_rating']}")
 
-                if defaults_result[56] and not line_item.get('glass_make_up'):  # spec_door_same_glass_makeup
-                    line_item['glass_make_up'] = defaults_result[57] or ''  # default_spec_door_same_glass_makeup
+                if defaults_result[60] and not line_item.get('glass_make_up'):  # spec_door_same_glass_makeup
+                    line_item['glass_make_up'] = defaults_result[61] or ''  # default_spec_door_same_glass_makeup
                     logger.info(f"  ✓ Applied Specialty Door glass_make_up: {line_item['glass_make_up']}")
 
-                if defaults_result[58] and not line_item.get('glass_color'):  # spec_door_same_glass_color
-                    line_item['glass_color'] = defaults_result[59] or ''  # default_spec_door_same_glass_color
+                if defaults_result[62] and not line_item.get('glass_color'):  # spec_door_same_glass_color
+                    line_item['glass_color'] = defaults_result[63] or ''  # default_spec_door_same_glass_color
                     logger.info(f"  ✓ Applied Specialty Door glass_color: {line_item['glass_color']}")
 
-                if defaults_result[60] and not line_item.get('privacy_glass'):  # spec_door_same_privacy_glass
-                    line_item['privacy_glass'] = defaults_result[61] or ''  # default_spec_door_same_privacy_glass
+                if defaults_result[64] and not line_item.get('privacy_glass'):  # spec_door_same_privacy_glass
+                    line_item['privacy_glass'] = defaults_result[65] or ''  # default_spec_door_same_privacy_glass
                     logger.info(f"  ✓ Applied Specialty Door privacy_glass: {line_item['privacy_glass']}")
 
-                if defaults_result[62] and not line_item.get('hardware_finish'):  # spec_door_same_hardware_finish
-                    line_item['hardware_finish'] = defaults_result[63] or ''  # default_spec_door_same_hardware_finish
+                if defaults_result[66] and not line_item.get('tempered_glass'):  # spec_door_same_tempered_glass
+                    line_item['tempered_glass'] = defaults_result[67] or ''  # default_spec_door_same_tempered_glass
+                    logger.info(f"  ✓ Applied Specialty Door tempered_glass: {line_item['tempered_glass']}")
+
+                if defaults_result[68] and not line_item.get('hardware_finish'):  # spec_door_same_hardware_finish
+                    line_item['hardware_finish'] = defaults_result[69] or ''  # default_spec_door_same_hardware_finish
                     logger.info(f"  ✓ Applied Specialty Door hardware_finish: {line_item['hardware_finish']}")
 
-                if defaults_result[64] and not line_item.get('bore_prep'):  # spec_door_same_bore_prep
-                    line_item['bore_prep'] = defaults_result[65] or ''  # default_spec_door_same_bore_prep
+                if defaults_result[70] and not line_item.get('bore_prep'):  # spec_door_same_bore_prep
+                    line_item['bore_prep'] = defaults_result[71] or ''  # default_spec_door_same_bore_prep
                     logger.info(f"  ✓ Applied Specialty Door bore_prep: {line_item['bore_prep']}")
 
-                if defaults_result[66] and not line_item.get('door_finish'):  # spec_door_same_prefinish
-                    line_item['door_finish'] = defaults_result[67] or ''  # default_spec_door_same_prefinish
+                if defaults_result[72] and not line_item.get('door_finish'):  # spec_door_same_prefinish
+                    line_item['door_finish'] = defaults_result[73] or ''  # default_spec_door_same_prefinish
                     logger.info(f"  ✓ Applied Specialty Door door_finish: {line_item['door_finish']}")
-
-                # Apply tempered glass default: if toggle is Yes, use default value; if No, set to None
-                if not line_item.get('tempered_glass'):
-                    if defaults_result[68]:  # spec_door_same_tempered_glass is Yes
-                        default_tempered = defaults_result[69] or ''
-                        if default_tempered:
-                            line_item['tempered_glass'] = default_tempered
-                            logger.info(f"  ✓ Applied Specialty Door tempered_glass default: {line_item['tempered_glass']}")
-                        else:
-                            logger.info(f"  ⚠ Specialty Door tempered_glass toggle is Yes but no default value set")
-                    else:
-                        # Toggle is No - set to None so checkbox is unchecked
-                        line_item['tempered_glass'] = None
-                        logger.info(f"  ✓ Set Specialty Door tempered_glass to None (default toggle is No)")
 
         # Prepare the comprehensive data for insertion with V1/V2 compatibility
         line_data = {
@@ -1926,12 +1837,8 @@ class MeasureSheetDB:
             "track_depth": safe_float(line_item.get('track_depth')),
             "swing_handing": line_item.get('swing_handing', ''),
             "spec_door_decorative_glass": line_item.get('decorative_glass', ''),
-            # Convert wocd to integer: handle '1', 1, True as 1, everything else as 0
-            "wocd": 1 if line_item.get('wocd') in ['1', 1, True, 'true', 'True'] else 0,
-            # Convert mulled to integer: handle '1', 1, True as 1, everything else as 0
-            "mulled": 1 if line_item.get('mulled') in ['1', 1, True, 'true', 'True'] else 0,
-            # Convert oriel_sash to integer: handle '1', 1, True as 1, everything else as 0
-            "oriel_sash": 1 if line_item.get('oriel_sash') in ['1', 1, True, 'true', 'True'] else 0,
+            "wocd": 1 if line_item.get('wocd', False) else 0,
+            "mulled": 1 if line_item.get('mulled', False) else 0,
             "fin_flange": line_item.get('fin_flange', ''),
             "int_trim": line_item.get('int_trim', ''),
             "int_casing_pattern": line_item.get('int_casing_pattern', ''),
@@ -1959,7 +1866,7 @@ class MeasureSheetDB:
                 measure_sheet_id, line_item_number, room, product_type, width_initial, height_initial,
                 quantity, notes, measure_type, floor, size_code, rough_width, rough_height, leg_height_initial, cutdown_height, cutdown_required,
                 unit_type, material_type, frame_color, glass_make_up, glass_rating, glass_color, privacy_glass, tempered_glass,
-                grid_type, grid_vertical_qty, grid_horizontal_qty, hardware_finish, door_finish, bore_prep, frame_depth, track_depth, swing_handing, spec_door_decorative_glass, wocd, mulled, oriel_sash,
+                grid_type, grid_vertical_qty, grid_horizontal_qty, hardware_finish, door_finish, bore_prep, frame_depth, track_depth, swing_handing, spec_door_decorative_glass, wocd, mulled,
                 fin_flange, int_trim, int_casing_pattern, ext_trim, ext_casing_pattern, drywall, stucco, lift_scaffold, pool_screen,
                 roof_access, product_mfg
             )
@@ -1967,7 +1874,7 @@ class MeasureSheetDB:
                 :measure_sheet_id, :line_item_number, :room, :product_type, :width_initial, :height_initial, :quantity, :notes, 'Initial',
                 :floor, :size_code, :rough_width, :rough_height, :leg_height_initial, :cutdown_height, :cutdown_required, :unit_type, :material_type, :frame_color,
                 :glass_make_up, :glass_rating, :glass_color, :privacy_glass, :tempered_glass, :grid_type, :grid_vertical_qty, :grid_horizontal_qty,
-                :hardware_finish, :door_finish, :bore_prep, :frame_depth, :track_depth, :swing_handing, :spec_door_decorative_glass, :wocd, :mulled, :oriel_sash, :fin_flange, :int_trim, :int_casing_pattern, :ext_trim, :ext_casing_pattern,
+                :hardware_finish, :door_finish, :bore_prep, :frame_depth, :track_depth, :swing_handing, :spec_door_decorative_glass, :wocd, :mulled, :fin_flange, :int_trim, :int_casing_pattern, :ext_trim, :ext_casing_pattern,
                 :drywall, :stucco, :lift_scaffold, :pool_screen, :roof_access, :product_mfg
             )
         """), line_data)
@@ -1986,7 +1893,7 @@ class MeasureSheetDB:
                 measure_sheet_id, line_item_number, room, product_type, width_initial, height_initial,
                 quantity, notes, measure_type, floor, size_code, rough_width, rough_height, leg_height_initial, cutdown_height, cutdown_required,
                 unit_type, material_type, frame_color, glass_make_up, glass_rating, glass_color, privacy_glass, tempered_glass,
-                grid_type, grid_vertical_qty, grid_horizontal_qty, hardware_finish, door_finish, bore_prep, frame_depth, track_depth, swing_handing, spec_door_decorative_glass, wocd, mulled, oriel_sash,
+                grid_type, grid_vertical_qty, grid_horizontal_qty, hardware_finish, door_finish, bore_prep, frame_depth, track_depth, swing_handing, spec_door_decorative_glass, wocd, mulled,
                 fin_flange, int_trim, int_casing_pattern, ext_trim, ext_casing_pattern, drywall, stucco, lift_scaffold, pool_screen,
                 roof_access, product_mfg
             )
@@ -1994,7 +1901,7 @@ class MeasureSheetDB:
                 :measure_sheet_id, :line_item_number, :room, :product_type, :width_initial, :height_initial, :quantity, :notes, 'Final',
                 :floor, :size_code, :rough_width, :rough_height, :leg_height_initial, :cutdown_height, :cutdown_required, :unit_type, :material_type, :frame_color,
                 :glass_make_up, :glass_rating, :glass_color, :privacy_glass, :tempered_glass, :grid_type, :grid_vertical_qty, :grid_horizontal_qty,
-                :hardware_finish, :door_finish, :bore_prep, :frame_depth, :track_depth, :swing_handing, :spec_door_decorative_glass, :wocd, :mulled, :oriel_sash, :fin_flange, :int_trim, :int_casing_pattern, :ext_trim, :ext_casing_pattern,
+                :hardware_finish, :door_finish, :bore_prep, :frame_depth, :track_depth, :swing_handing, :spec_door_decorative_glass, :wocd, :mulled, :fin_flange, :int_trim, :int_casing_pattern, :ext_trim, :ext_casing_pattern,
                 :drywall, :stucco, :lift_scaffold, :pool_screen, :roof_access, :product_mfg
             )
         """), final_line_data)
