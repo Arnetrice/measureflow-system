@@ -1287,6 +1287,24 @@ async def resend_measure_email(measure_id: str, payload: dict):
         from src.core.email.notification_service import EmailNotificationService
         email_service = EmailNotificationService()
 
+        # Generate PDF for attachment
+        pdf_path = None
+        pdf_success = False
+        try:
+            os.makedirs("temp", exist_ok=True)
+            if email_type == 'initial':
+                pdf_path = pdf_service.generate_initial_measure_sheet_pdf(measure_id)
+            else:
+                pdf_filename = f"measure_sheet_{measure_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+                pdf_path = f"temp/{pdf_filename}"
+                pdf_success_result = pdf_service.generate_measure_sheet_pdf(measure_sheet, pdf_path)
+                pdf_path = pdf_path if pdf_success_result else None
+            if pdf_path and os.path.exists(pdf_path):
+                pdf_success = True
+        except Exception as e:
+            print(f"PDF generation error during resend: {e}")
+            pdf_path = None
+
         if email_type == 'initial':
             email_sent = email_service.send_initial_measure_sheet_notification(
                 measure_sheet_id=measure_id,
@@ -1294,12 +1312,21 @@ async def resend_measure_email(measure_id: str, payload: dict):
                 created_by=measure_sheet.get('created_by', 'Unknown'),
                 project_number=measure_sheet.get('project_number'),
                 measure_sheet_data=measure_sheet,
+                pdf_path=pdf_path if pdf_success else None,
             )
         else:
             email_sent = email_service.send_final_measure_notification(
                 measure_sheet_data=measure_sheet,
-                submitted_by="Installer"
+                submitted_by="Installer",
+                pdf_path=pdf_path if pdf_success else None,
             )
+
+        # Clean up temp PDF
+        if pdf_path and os.path.exists(pdf_path):
+            try:
+                os.remove(pdf_path)
+            except Exception:
+                pass
 
         if email_sent:
             return {"success": True, "message": "Email resent successfully"}
