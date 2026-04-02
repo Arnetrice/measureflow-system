@@ -127,9 +127,11 @@ class MeasureSheetDB:
                     ms.default_spec_door_same_bore_prep,
                     ms.spec_door_same_prefinish,
                     ms.default_spec_door_same_prefinish,
-                    ms.final_notes
+                    ms.final_notes,
+                    CONCAT_WS(', ', NULLIF(TRIM(p.address), ''), NULLIF(TRIM(p.city), ''), NULLIF(CONCAT_WS(' ', NULLIF(TRIM(p.state), ''), NULLIF(TRIM(p.zip), '')), '')) as property_full_address
                 FROM measure_sheets ms
                 JOIN customers c ON ms.customer_id = c.customer_id
+                LEFT JOIN properties p ON ms.property_id = p.property_id
                 WHERE ms.measure_sheet_id = :measure_id OR ms.project_number = :measure_id
                 """)
                 
@@ -156,6 +158,7 @@ class MeasureSheetDB:
                     'final_measure_status': result[7],
                     'customer_name': result[8],
                     'address': result[9],
+                    'full_address': result[93],
                     'phone': result[10],
                     'email': result[11],
                     # Project specifications from database
