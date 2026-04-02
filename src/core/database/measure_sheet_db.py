@@ -435,6 +435,7 @@ class MeasureSheetDB:
                             track_depth = :track_depth,
                             frame_depth = :frame_depth,
                             stucco = :stucco,
+                            buck = :buck,
                             fin_flange = :fin_flange,
                             notes = :final_notes
                         WHERE measure_sheet_id = :measure_id
@@ -449,6 +450,7 @@ class MeasureSheetDB:
                             "track_depth": measurement.get('track_depth'),
                             "frame_depth": measurement.get('frame_depth'),
                             "stucco": measurement.get('stucco'),
+                            "buck": measurement.get('buck'),
                             "fin_flange": measurement.get('fin_flange'),
                             "final_notes": measurement.get('final_notes'),
                             "measure_id": measure_id,

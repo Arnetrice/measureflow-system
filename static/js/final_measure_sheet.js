@@ -437,9 +437,16 @@ function populateFinalMeasureLines(lineItems) {
                 <div class="initial-value">${initialLine ? (initialLine.stucco || 'N/A') : 'N/A'}</div>
                 <select class="installation-select" onchange="updateVisualIndicators(${line.line_id}, 'stucco')">
                     <option value="">Select</option>
-                    <option value="Flat" ${line.stucco === 'Flat' ? 'selected' : ''}>Flat</option>
-                    <option value="Textured" ${line.stucco === 'Textured' ? 'selected' : ''}>Textured</option>
-                    <option value="None" ${line.stucco === 'None' ? 'selected' : ''}>None</option>
+                    <option value="Yes" ${line.stucco === 'Yes' ? 'selected' : ''}>Yes</option>
+                    <option value="No" ${line.stucco === 'No' ? 'selected' : ''}>No</option>
+                </select>
+            </td>
+            <td class="buck-cell">
+                <div class="initial-value">N/A</div>
+                <select class="installation-select">
+                    <option value="">Select</option>
+                    <option value="Yes" ${line.buck === 'Yes' ? 'selected' : ''}>Yes</option>
+                    <option value="No" ${line.buck === 'No' ? 'selected' : ''}>No</option>
                 </select>
             </td>
             <td class="fin-flange-cell">
@@ -574,6 +581,7 @@ function collectFinalMeasureData() {
         const trackDepth = row.querySelector('.track-depth-input').value;
         const frameDepth = row.querySelector('.frame-depth-input').value;
         const stucco = row.querySelector('.stucco-cell select').value;
+        const buck = row.querySelector('.buck-cell select').value;
         const finFlange = row.querySelector('.fin-flange-cell select').value;
         const notes = row.querySelector('.notes-cell .notes-input').value;
         
@@ -586,6 +594,7 @@ function collectFinalMeasureData() {
             track_depth: trackDepth ? parseFloat(trackDepth) : null,
             frame_depth: frameDepth ? parseFloat(frameDepth) : null,
             stucco: stucco || null,
+            buck: buck || null,
             fin_flange: finFlange || null,
             final_notes: notes || null
         });
@@ -716,7 +725,11 @@ async function submitFinalMeasure() {
         if (!measurement.stucco || measurement.stucco === '') {
             validationErrors.push(`Line ${lineNumber}: Stucco is required`);
         }
-        
+
+        if (!measurement.buck || measurement.buck === '') {
+            validationErrors.push(`Line ${lineNumber}: Buck is required`);
+        }
+
         if (!measurement.fin_flange || measurement.fin_flange === '') {
             validationErrors.push(`Line ${lineNumber}: Fin/Flange is required`);
         }
