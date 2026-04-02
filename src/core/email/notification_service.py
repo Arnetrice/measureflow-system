@@ -33,7 +33,7 @@ class EmailNotificationService:
         
         # Recipient configuration
         self.admin_email = os.getenv('ADMIN_EMAIL', 'co@sthwindows.com')
-        supervisor_emails_str = os.getenv('SUPERVISOR_EMAILS', 'supervisor@sthwindows.com')
+        supervisor_emails_str = os.getenv('SUPERVISOR_EMAILS', 'reywindow@hotmail.com')
         self.supervisor_emails = [
             e.strip() for e in supervisor_emails_str.split(',') if e.strip()
         ]
@@ -103,7 +103,7 @@ class EmailNotificationService:
         try:
             
             # Create email message
-            msg = MIMEMultipart('alternative')
+            msg = MIMEMultipart('mixed')
             msg['From'] = self.from_email
             project_number = measure_sheet_data.get('project_number') or 'N/A'
             customer_name = measure_sheet_data.get('customer_name', 'Unknown')
@@ -173,7 +173,7 @@ class EmailNotificationService:
         try:
             
             # Create email message
-            msg = MIMEMultipart('alternative')
+            msg = MIMEMultipart('mixed')
             msg['From'] = self.from_email
             data: Dict[str, Any] = dict(measure_sheet_data) if measure_sheet_data else {}
             data.setdefault('customer_name', customer_name)
