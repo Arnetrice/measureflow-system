@@ -834,16 +834,43 @@ async def submit_final_measurements(measure_id: str, data: dict):
             updated_measure_sheet = db.get_measure_sheet_by_id(measure_id)
             print(f"INFO: Re-fetched measure sheet data")
 
-            # Generate PDF
-            pdf_filename = f"measure_sheet_{measure_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+            # Generate PDF using same data assembly as /api/generate-pdf
+            pdf_filename = f"final_measure_sheet_{measure_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
             pdf_path = f"temp/{pdf_filename}"
             print(f"PDF: Generating PDF: {pdf_path}")
-            
+
             # Ensure temp directory exists
             os.makedirs("temp", exist_ok=True)
-            
+
             try:
-                pdf_success = pdf_service.generate_measure_sheet_pdf(updated_measure_sheet, pdf_path)
+                from src.core.services.measure_sheet_search_service import MeasureSheetSearchService
+                from src.core.controllers.search_controller import SearchController
+                search_service = MeasureSheetSearchService()
+                search_controller = SearchController()
+                ms_result = search_service.search_by_id(measure_id)
+                ms_data = ms_result.get('data', [{}])[0] if ms_result and ms_result.get('data') else {}
+                line_items_result = search_controller.search_for_final_measure_population(measure_id)
+                pdf_data = {
+                    'measure_sheet_id': ms_data.get('measure_sheet_id'),
+                    'customer_name': ms_data.get('customer_name', 'N/A'),
+                    'project_number': ms_data.get('project_number', 'N/A'),
+                    'version': ms_data.get('version', '1'),
+                    'full_address': ms_data.get('full_address', 'N/A'),
+                    'customer_email': ms_data.get('customer_email', 'N/A'),
+                    'customer_phone': ms_data.get('customer_phone', 'N/A'),
+                    'created_by': ms_data.get('created_by', 'N/A'),
+                    'manufacturers': ms_data.get('manufacturers', []),
+                    'general_notes': ms_data.get('general_notes', ''),
+                    'final_notes': ms_data.get('final_notes', ''),
+                    'final_measure_status': ms_data.get('final_measure_status', 'Not Started'),
+                    'branch': ms_data.get('branch', 'Tampa'),
+                    'lift_scaffold': ms_data.get('lift_scaffold', False),
+                    'pool_screen': ms_data.get('pool_screen', False),
+                    'roof_access': ms_data.get('roof_access', False),
+                    'finance': ms_data.get('finance', False),
+                    'lines': line_items_result.get('line_items', [])
+                }
+                pdf_success = pdf_service.generate_measure_sheet_pdf(pdf_data, pdf_path)
                 print(f"PDF: PDF generation result: {pdf_success}")
             except Exception as e:
                 print(f"PDF generation error: {e}")
