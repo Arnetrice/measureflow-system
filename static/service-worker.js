@@ -1,7 +1,8 @@
 // STH ERP Service Worker
 // Version: 1.0.0
 
-const CACHE_VERSION = 'v1.0.0';
+// Bump this on every deploy that changes cached assets so old caches are deleted.
+const CACHE_VERSION = 'v1.1.0';
 const STATIC_CACHE_NAME = `sth-erp-static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE_NAME = `sth-erp-dynamic-${CACHE_VERSION}`;
 const OFFLINE_PAGE = '/offline';
@@ -126,7 +127,13 @@ self.addEventListener('fetch', (event) => {
 async function handleFetchRequest(request) {
   const url = new URL(request.url);
 
-  // Strategy 1: Cache-first for static assets (CSS, JS, images, fonts)
+  // App JavaScript: network-first so online users always get latest deploy after refresh.
+  // (Cache-first JS caused stale Final Measure / Initial UIs across devices.)
+  if (url.pathname.startsWith('/static/js/') && url.pathname.endsWith('.js')) {
+    return networkFirst(request);
+  }
+
+  // Strategy 1: Cache-first for static assets (CSS, images, fonts — not /static/js/)
   if (isStaticAsset(url)) {
     return cacheFirst(request);
   }
@@ -259,6 +266,7 @@ function isExternalResource(url) {
 function isHTMLPage(url) {
   return url.pathname.startsWith('/dashboard') ||
          url.pathname.startsWith('/measure-sheet/') ||
+         url.pathname.startsWith('/final-measure-sheet') ||
          url.pathname.startsWith('/pdf-generation') ||
          url.pathname === '/' ||
          url.pathname.startsWith('/configure/');
