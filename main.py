@@ -1322,7 +1322,7 @@ async def resend_measure_email(measure_id: str, payload: dict):
                     'finance': ms_data.get('finance', False),
                     'lines': line_items_result.get('line_items', [])
                 }
-                pdf_filename = f"measure_sheet_{measure_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+                pdf_filename = f"final_measure_sheet_{measure_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
                 pdf_path = f"temp/{pdf_filename}"
                 if not pdf_service.generate_measure_sheet_pdf(pdf_data, pdf_path):
                     pdf_path = None
