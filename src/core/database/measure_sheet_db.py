@@ -290,16 +290,19 @@ class MeasureSheetDB:
                     })
 
                 # Add change order badge counts without altering the large SELECT column ordering above.
-                open_co_count_query = text(
-                    """
-                    SELECT COUNT(*)
-                    FROM change_orders
-                    WHERE measure_sheet_id = :measure_id
-                      AND co_status = 'Submitted'
-                    """
-                )
-                open_co_count = connection.execute(open_co_count_query, {"measure_id": measure_id}).scalar()
-                open_co_count_int = int(open_co_count or 0)
+                try:
+                    open_co_count_query = text(
+                        """
+                        SELECT COUNT(*)
+                        FROM change_orders
+                        WHERE measure_sheet_id = :measure_id
+                          AND co_status = 'Submitted'
+                        """
+                    )
+                    open_co_count = connection.execute(open_co_count_query, {"measure_id": measure_id}).scalar()
+                    open_co_count_int = int(open_co_count or 0)
+                except Exception:
+                    open_co_count_int = 0
                 measure_sheet["open_co_count"] = open_co_count_int
                 measure_sheet["has_pending_co"] = open_co_count_int > 0
 
