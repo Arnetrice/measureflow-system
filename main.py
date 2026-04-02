@@ -1270,6 +1270,46 @@ async def save_final_measurements(measure_id: str, payload: dict):
             "message": "An error occurred while saving final measurements"
         }
 
+@app.post("/api/measure-sheet/{measure_id}/resend-email")
+async def resend_measure_email(measure_id: str, payload: dict):
+    """Resend email notification for an initial or final measure sheet without changing any data or status"""
+    try:
+        measure_id = normalize_measure_id(measure_id)
+        email_type = payload.get('type')
+
+        if email_type not in ('initial', 'final'):
+            return {"success": False, "error": "type must be 'initial' or 'final'"}
+
+        measure_sheet = db.get_measure_sheet_by_id(measure_id)
+        if not measure_sheet:
+            return {"success": False, "error": f"Measure sheet {measure_id} not found"}
+
+        from src.core.email.notification_service import EmailNotificationService
+        email_service = EmailNotificationService()
+
+        if email_type == 'initial':
+            email_sent = email_service.send_initial_measure_sheet_notification(
+                measure_sheet_id=measure_id,
+                customer_name=measure_sheet.get('customer_name', 'Unknown'),
+                created_by=measure_sheet.get('created_by', 'Unknown'),
+                project_number=measure_sheet.get('project_number'),
+                measure_sheet_data=measure_sheet,
+            )
+        else:
+            email_sent = email_service.send_final_measure_notification(
+                measure_sheet_data=measure_sheet,
+                submitted_by="Installer"
+            )
+
+        if email_sent:
+            return {"success": True, "message": "Email resent successfully"}
+        else:
+            return {"success": False, "error": "Email failed to send"}
+
+    except Exception as e:
+        print(f"Error resending email: {e}")
+        return {"success": False, "error": str(e)}
+
 # Dashboard and Status Management Endpoints
 @app.get("/api/dashboard/stats")
 async def get_dashboard_stats():

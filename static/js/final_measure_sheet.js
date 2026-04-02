@@ -31,6 +31,7 @@ function isDoorUnit(unitType) {
 function updateButtonStates(finalMeasureStatus) {
     const submitBtn = document.getElementById('submitFinalBtn');
     const saveDraftBtn = document.getElementById('saveDraftBtn');
+    const resendBtn = document.getElementById('resendEmailBtn');
 
     if (finalMeasureStatus === 'Completed') {
         // Disable Submit button when Completed
@@ -45,6 +46,9 @@ function updateButtonStates(finalMeasureStatus) {
         saveDraftBtn.style.cursor = 'not-allowed';
         saveDraftBtn.title = 'This measure sheet has already been completed';
 
+        // Show Resend Email button
+        if (resendBtn) resendBtn.style.display = 'flex';
+
         console.log('Buttons disabled - measure sheet is Completed');
     } else {
         // Enable both buttons for other statuses
@@ -57,6 +61,31 @@ function updateButtonStates(finalMeasureStatus) {
         saveDraftBtn.style.opacity = '1';
         saveDraftBtn.style.cursor = 'pointer';
         saveDraftBtn.title = 'Save progress as draft';
+
+        // Hide Resend Email button
+        if (resendBtn) resendBtn.style.display = 'none';
+    }
+}
+
+async function resendEmail() {
+    if (!currentMeasureSheet) return;
+    const projectNumber = currentMeasureSheet.project_number || 'this measure sheet';
+    if (!confirm(`Resend final measure email for ${projectNumber}?`)) return;
+
+    try {
+        const response = await fetch(`/api/measure-sheet/${currentMeasureSheet.measure_sheet_id}/resend-email`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type: 'final' })
+        });
+        const result = await response.json();
+        if (result.success) {
+            showMessage('Email resent successfully.', 'success');
+        } else {
+            showMessage(`Failed to resend email: ${result.error}`, 'error');
+        }
+    } catch (e) {
+        showMessage('An error occurred while resending the email.', 'error');
     }
 }
 
