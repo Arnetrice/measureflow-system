@@ -2554,16 +2554,23 @@ class MeasureSheetPDF:
             
             # Check if value changed (for red highlighting)
             is_different = False
-            if initial_value and final_value:
-                if field.get('format') == 'decimal':
-                    # For numeric fields, check if difference > 0.5
+            if field.get('format') == 'decimal':
+                # For numeric fields, require both values and check if difference > 0.5
+                if initial_value and final_value:
                     try:
                         diff = abs(float(final_value) - float(initial_value))
                         is_different = diff > 0.5
                     except (ValueError, TypeError):
                         is_different = str(final_value) != str(initial_value)
-                else:
-                    # For text fields, check exact match
+            elif field_name == 'final_notes':
+                # For notes, highlight if either side has content and they differ
+                initial_str = str(initial_value).strip() if initial_value else ''
+                final_str = str(final_value).strip() if final_value else ''
+                if initial_str or final_str:
+                    is_different = initial_str != final_str
+            else:
+                # For other text fields, require both values and check exact match
+                if initial_value and final_value:
                     is_different = str(final_value) != str(initial_value)
             
             # Apply red highlighting if different
