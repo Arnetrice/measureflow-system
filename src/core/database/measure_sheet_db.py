@@ -1845,8 +1845,8 @@ class MeasureSheetDB:
             "track_depth": safe_float(line_item.get('track_depth')),
             "swing_handing": line_item.get('swing_handing', ''),
             "spec_door_decorative_glass": line_item.get('decorative_glass', ''),
-            "wocd": 1 if line_item.get('wocd', False) else 0,
-            "mulled": 1 if line_item.get('mulled', False) else 0,
+            "wocd": 1 if line_item.get('wocd') in (1, True, '1') else 0,
+            "mulled": 1 if line_item.get('mulled') in (1, True, '1') else 0,
             "fin_flange": line_item.get('fin_flange', ''),
             "int_trim": line_item.get('int_trim', ''),
             "int_casing_pattern": line_item.get('int_casing_pattern', ''),
@@ -1854,8 +1854,8 @@ class MeasureSheetDB:
             "ext_casing_pattern": line_item.get('ext_casing_pattern', ''),
             "drywall": line_item.get('drywall', ''),
             "stucco": line_item.get('stucco', ''),
-            "lift_scaffold": 1 if line_item.get('lift_scaffold', False) else 0,
-            "pool_screen": 1 if line_item.get('pool_screen', False) else 0,
+            "lift_scaffold": 1 if line_item.get('lift_scaffold') in (1, True, '1') else 0,
+            "pool_screen": 1 if line_item.get('pool_screen') in (1, True, '1') else 0,
             "roof_access": 1 if line_item.get('roof_access') == 'Yes' else 0,
             "product_mfg": line_item.get('manufacturer', '')
         }
