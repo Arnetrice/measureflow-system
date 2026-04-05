@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Database connection and configuration for STH_ERP_V2
-Supports Railway MySQL database connection
+Database connection and configuration for Measureflow
+Supports local MySQL and hosted (e.g. Railway) MySQL
 """
 
 import os
@@ -27,7 +27,7 @@ logger = logging.getLogger(__name__)
 Base = declarative_base()
 
 class DatabaseManager:
-    """Database connection manager for STH_ERP_V2"""
+    """Database connection manager for Measureflow"""
     
     def __init__(self):
         self.engine = None
@@ -37,19 +37,19 @@ class DatabaseManager:
         self._initialize_connection()
     
     def _initialize_connection(self):
-        """Initialize database connection with Railway MySQL"""
+        """Initialize database connection from MYSQL* environment variables"""
         try:
             # Get database configuration from environment variables
             mysql_user = os.getenv("MYSQLUSER")
-            mysql_password = os.getenv("MYSQLPASSWORD")
+            mysql_password = os.getenv("MYSQLPASSWORD", "")
             mysql_host = os.getenv("MYSQLHOST")
             mysql_port = os.getenv("MYSQLPORT", "3306")
             mysql_database = os.getenv("MYSQLDATABASE")
             
-            # Validate required environment variables
-            if not all([mysql_user, mysql_password, mysql_host, mysql_database]):
+            # Validate required environment variables (password may be empty for local dev)
+            if not mysql_user or not mysql_host or not mysql_database:
                 logger.error("❌ Missing required MySQL database environment variables")
-                logger.error("Required: MYSQLUSER, MYSQLPASSWORD, MYSQLHOST, MYSQLDATABASE")
+                logger.error("Required: MYSQLUSER, MYSQLHOST, MYSQLDATABASE (MYSQLPASSWORD optional if empty)")
                 raise ValueError("Missing required MySQL database environment variables")
             
             # Create MySQL connection strings
@@ -232,7 +232,7 @@ def create_tables():
 
 if __name__ == "__main__":
     # Test the database connection
-    print("🔍 Testing STH_ERP_V2 database connection...")
+    print("🔍 Testing Measureflow database connection...")
     
     if test_db_connection():
         print("✅ Database connection successful!")
